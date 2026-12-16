@@ -169,31 +169,32 @@ export const awards = [
 ] as const
 
 /* Order matters: the wall fills each column from top to bottom. */
+// Photos fill rows from left to right. This order keeps the rows close to the same height.
 export const wall = [
   { src: 'times-square', alt: 'Ernest jumping in the middle of Times Square', caption: 'Times Square, at peak altitude' },
-  { src: 'stitch-lego', alt: 'Stitch the tabby cat lying beside a grey LEGO starship', caption: 'Stitch, guarding the fleet' },
   { src: 'golden-gate', alt: 'Ernest in an ALEASAT hoodie in front of the Golden Gate Bridge', caption: 'ALEASAT hoodie, San Francisco' },
   { src: 'salmon', alt: 'Ernest on a boat holding a large salmon', caption: 'Salmon fishing, July 2026' },
-  { src: 'stitch-tunnel', alt: 'Stitch looking out of a rainbow play tunnel', caption: 'Stitch, in the pipeline' },
-  { src: 'scotland', alt: 'Ernest and three flatmates holding the Scottish flag outside a stone cottage', caption: 'Glasgow flatmates, Scotland' },
   { src: 'stitch-sit', alt: 'Stitch sitting upright with one leg out', caption: 'Good posture' },
   { src: 'duck', alt: 'Ernest in a shiny yellow duck costume between two friends in black', caption: 'Dress code: formal' },
+  { src: 'stitch-tunnel', alt: 'Stitch looking out of a rainbow play tunnel', caption: 'Stitch, in the pipeline' },
+  { src: 'scotland', alt: 'Ernest and three flatmates holding the Scottish flag outside a stone cottage', caption: 'Glasgow flatmates, Scotland' },
+  { src: 'stitch-lego', alt: 'Stitch the tabby cat lying beside a grey LEGO starship', caption: 'Stitch, guarding the fleet' },
 ] as const
 
 export const morePhotos = [
   { src: 'liberty', alt: 'Ernest with arms wide in front of the Statue of Liberty', caption: 'Liberty Island' },
-  { src: 'stitch-laptop', alt: 'Stitch resting his chin on a closed laptop', caption: 'Code review' },
   { src: 'soldering', alt: 'A breadboard and perfboard covered in coloured wires beside a soldering iron', caption: 'Soldering night, July 2024' },
-  { src: 'balloon-review', alt: 'The balloon team around a screen that reads Balloon 4 CDR', caption: 'Critical design review, May 2024' },
+  { src: 'stitch-laptop', alt: 'Stitch resting his chin on a closed laptop', caption: 'Code review' },
+  { src: 'antenna', alt: 'A ground station antenna on a rooftop under a blue sky', caption: 'Ground station antenna' },
+  { src: 'glasgow-cloisters', alt: 'Stone arches of the University of Glasgow cloisters', caption: 'University of Glasgow' },
+  { src: 'cubesat', alt: 'CubeSat electronics and camera bolted to a round metal test fixture', caption: 'Hardware testing with ESA' },
+  { src: 'sfu-fas', alt: 'Ernest and a teammate in front of giant light-up letters spelling FAS', caption: 'SFU Applied Sciences' },
+  { src: 'stitch-gift', alt: 'Stitch sitting on top of a wrapped present', caption: 'Not for you' },
+  { src: 'police-academy', alt: 'Field school group in front of a castle with a Scottish flag', caption: 'Scottish Police Academy, cybercrime field school' },
+  { src: 'ottawa', alt: 'View over an Ottawa plaza between two grand stone buildings', caption: 'Office view, Ottawa' },
+  { src: 'y-combinator', alt: 'Ernest pointing at the Y Combinator sign', caption: 'SFU’s Silicon Valley trip' },
   { src: 'club-bbq', alt: 'Ernest helping at the grill while students sit and chat on a campus deck', caption: 'Satellite team barbecue' },
   { src: 'sony-tour', alt: 'A large student group posing with web-shooting hands in the Sony office lobby', caption: 'Capstone class tour of Sony’s office' },
-  { src: 'y-combinator', alt: 'Ernest pointing at the Y Combinator sign', caption: 'SFU’s Silicon Valley trip' },
-  { src: 'cubesat', alt: 'CubeSat electronics and camera bolted to a round metal test fixture', caption: 'Hardware testing with ESA' },
-  { src: 'police-academy', alt: 'Field school group in front of a castle with a Scottish flag', caption: 'Scottish Police Academy, cybercrime field school' },
   { src: 'dubhacks-hall', alt: 'A dark hall full of students at the DubHacks closing ceremony', caption: 'DubHacks closing ceremony' },
-  { src: 'glasgow-cloisters', alt: 'Stone arches of the University of Glasgow cloisters', caption: 'University of Glasgow' },
-  { src: 'antenna', alt: 'A ground station antenna on a rooftop under a blue sky', caption: 'Ground station antenna' },
-  { src: 'sfu-fas', alt: 'Ernest and a teammate in front of giant light-up letters spelling FAS', caption: 'SFU Applied Sciences' },
-  { src: 'ottawa', alt: 'View over an Ottawa plaza between two grand stone buildings', caption: 'Office view, Ottawa' },
-  { src: 'stitch-gift', alt: 'Stitch sitting on top of a wrapped present', caption: 'Not for you' },
+  { src: 'balloon-review', alt: 'The balloon team around a screen that reads Balloon 4 CDR', caption: 'Critical design review, May 2024' },
 ] as const

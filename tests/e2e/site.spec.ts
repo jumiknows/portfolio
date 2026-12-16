@@ -88,20 +88,32 @@ test('every control is big enough to hit', async ({ page }) => {
 
 test('keyboard focus is always visible and never under the header', async ({ page }) => {
   test.skip(isPhone(page), 'Phones have no Tab key')
+  test.slow() // Visits every control on the page
   const hidden: string[] = []
-  for (let i = 0; i < 140; i += 1) {
+  let stops = 0
+  for (; stops < 400; stops += 1) {
     await page.keyboard.press('Tab')
-    const state = await page.evaluate(() => {
+    const state = await page.evaluate(async () => {
       const element = document.activeElement as HTMLElement | null
-      if (!element || element === document.body) return null
-      const box = element.getBoundingClientRect()
-      const covered = !element.closest('header') && box.bottom <= 52 && !element.matches('.skip-link')
-      return { name: (element.getAttribute('aria-label') ?? element.textContent ?? '').slice(0, 40), bad: covered || box.top >= window.innerHeight || getComputedStyle(element).outlineStyle === 'none' }
+      // After the last control, some browsers leave the page and others start again at the top
+      if (!element || element === document.body || element.dataset.visited) return null
+      element.dataset.visited = 'yes'
+      const isBad = () => {
+        const box = element.getBoundingClientRect()
+        const covered = !element.closest('header') && box.bottom <= 52 && !element.matches('.skip-link')
+        return covered || box.top >= window.innerHeight || getComputedStyle(element).outlineStyle === 'none'
+      }
+      // Safari moves focus first and scrolls to it a few frames later
+      const giveUp = performance.now() + 1000
+      while (isBad() && performance.now() < giveUp) await new Promise(requestAnimationFrame)
+      return { name: (element.getAttribute('aria-label') ?? element.textContent ?? '').slice(0, 40), bad: isBad() }
     })
     if (!state) break
     if (state.bad) hidden.push(state.name)
   }
   expect(hidden).toEqual([])
+  expect(stops).toBeGreaterThan(50)
+  expect(stops, 'Tab reaches the end of the page').toBeLessThan(400)
 })
 
 test('each project has its own link', async ({ page }) => {

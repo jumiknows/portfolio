@@ -36,6 +36,7 @@ The route is made up. The real Balloon4 did not come down in English Bay.
 - Projects are one set of markup with two layouts. Wide screens get a single row of tabs. Phones get an accordion, because hidden tabs are easy to miss on a small screen
 - The strongest project is open by default. Every project has its own link, and the browser's find in page opens the project that holds the match
 - Photos beyond the first eight are one click away instead of in everyone's path
+- The photo wall fills even rows instead of CSS columns. Tab moves left to right, and Safari scrolls to the wrong place inside columns
 
 Based on Nielsen Norman Group's research on tabs and scroll effects, and the Vercel Web Interface Guidelines.
 

@@ -66,8 +66,10 @@ figcaption { padding-top: var(--s2); font-size: var(--size-small); line-height: 
 .more-code ul { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s6) var(--s7); margin-top: var(--s5); }
 .more-code p { margin-top: var(--s2); }
 
-.wall { columns: 3; column-gap: var(--s4); padding: var(--s7) var(--gutter) 0; }
-.wall figure { break-inside: avoid; margin-bottom: var(--s5); }
+/* Rows of equal height, filled from each photo's shape. Not CSS columns: Safari scrolls to the wrong
+   place when a control inside columns gets focus. */
+.wall { --share: 22%; display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s5) var(--s4); padding: var(--s7) var(--gutter) 0; }
+.wall figure { flex: var(--shape) 1 calc(var(--shape) * var(--share)); min-width: 0; }
 .more-photos summary { width: fit-content; margin: var(--s4) var(--gutter) 0; padding: var(--s3) var(--s5); border: 2px solid var(--ink); border-radius: var(--corner); font-weight: 700; }
 .more-photos summary:hover { background: var(--ink); color: var(--paper); }
 .more-photos .wall { padding-top: var(--s5); }

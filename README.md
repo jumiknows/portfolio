@@ -62,4 +62,4 @@ Add a panel to the `projects` list in `src/components/Projects.tsx`. The label s
 
 ## Update the photos
 
-Export photos as WebP into `public/photos/`, add each name and size to `src/photoSizes.json`, and use `<Photo>`. Remove location data first. The quality check fails the build if a photo still has EXIF data or `resume.pdf` is truncated.
+Export photos as WebP into `public/photos/`, add each name and size to `src/photoSizes.json`, and use `<Photo>`. The wall fills rows in the order of the list in `src/content.ts`, so if one photo ends up alone and huge, swap it with a neighbour. Remove location data first. The quality check fails the build if a photo still has EXIF data or `resume.pdf` is truncated.

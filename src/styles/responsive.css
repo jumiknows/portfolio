@@ -60,7 +60,7 @@
   .instruction { grid-template-columns: 7rem 1fr; gap: var(--s1) var(--s4); min-width: 0; }
   .instruction + .instruction { margin-top: var(--s3); }
   .instruction ol { grid-column: 1 / -1; height: 1.4rem; }
-  .wall { columns: 2; column-gap: var(--s3); }
+  .wall { --share: 44%; gap: var(--s4) var(--s3); }
   .quick h2, .quick dl, .quick .actions { padding-left: var(--s5); padding-right: var(--s5); }
   .quick dl > div { display: block; }
 }
