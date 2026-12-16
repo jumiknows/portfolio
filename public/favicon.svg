@@ -1,7 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="8" fill="#060a0e"/>
-  <path d="M5 14H59M5 50H59M14 5V59M50 5V59" fill="none" stroke="#203440" stroke-width="1"/>
-  <path d="M8 48C20 27 36 19 57 23" fill="none" stroke="#66e3ff" stroke-width="2.5" stroke-linecap="round"/>
-  <circle cx="48" cy="17" r="5" fill="#c2ff5c"/>
-  <text x="29" y="42" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="700" fill="#edf4f8">EW</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="6" fill="#0a1430"/><path d="M7 30C8 13 18 5 32 5s24 8 25 25c-6-3.500-10.500-3.500-16.500 0-5.500-3.500-11.500-3.500-17 0C17.500 26.500 13 26.500 7 30z" fill="#ff9a1a"/><path d="M7 30c.4-5.500 1.700-10 3.800-13.600 13-5 29.400-5 42.400 0C55.300 20 56.600 24.500 57 30c-6-3.500-10.500-3.500-16.500 0-5.500-3.500-11.500-3.500-17 0C17.500 26.500 13 26.500 7 30z" fill="#d5232f"/><path d="M7 30l16 13M57 30L41 43M23.500 30l4 13M40.500 30l-4 13" stroke="#fff" stroke-width="2"/><rect x="21" y="42" width="22" height="18" rx="1" fill="#fff"/><path d="M21 45h6M37 45h6M21 57h6M37 57h6" stroke="#f6b81f" stroke-width="3"/><rect x="28" y="46" width="8" height="10" fill="#0a1430"/></svg>

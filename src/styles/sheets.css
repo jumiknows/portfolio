@@ -1,0 +1,91 @@
+/* Sheets stand against the left edge. The right third stays open for the fall. */
+.sheet { width: var(--sheet); padding: var(--s8) 0; background: var(--paper); overflow: clip; }
+.inner { padding: 0 var(--gutter); }
+.inner + .inner, .inner + .block, .block + .inner, .inner + .bleed, .browser + .inner { margin-top: var(--s8); }
+.inner + .beside { margin-top: var(--s7); }
+.sheet > .bleed:last-child { margin-bottom: calc(-1 * var(--s5)); }
+.intro { max-width: 34em; margin-top: var(--s5); font-size: var(--size-lead); line-height: 1.5; }
+.prose { max-width: 36em; margin-top: var(--s4); }
+.prose p + p { margin-top: var(--s4); }
+.role { margin-top: var(--s3); color: var(--quiet); }
+.beside { display: grid; grid-template-columns: 1.7fr 1fr; gap: var(--s7); align-items: start; }
+.beside-even { grid-template-columns: 1fr 1fr; }
+.beside figure + figure { margin-top: var(--s5); }
+
+.photo { display: block; width: 100%; border: 0; background: #dbe3ef; cursor: zoom-in; overflow: clip; }
+.photo img { width: 100%; height: auto; }
+.photo:focus-visible { outline-offset: -6px; }
+figcaption { padding-top: var(--s2); font-size: var(--size-small); line-height: 1.4; color: var(--quiet); }
+.bleed .photo { aspect-ratio: 2.2; }
+.bleed .photo img { height: 100%; object-fit: cover; object-position: 50% 62%; }
+.bleed figcaption { padding: var(--s2) var(--gutter) 0; }
+.photos { display: grid; gap: var(--s4); margin-top: var(--s6); }
+.photos-2 { grid-template-columns: 1fr 1fr; }
+.photos-3 { grid-template-columns: repeat(3, 1fr); }
+.photos .photo { aspect-ratio: 4 / 3; }
+.photos .photo img { height: 100%; object-fit: cover; }
+
+.block { padding: var(--s8) var(--gutter); background: var(--ink); color: var(--paper); }
+.oakmont { background: var(--board); }
+.oakmont .role, .oakmont figcaption { color: inherit; }
+.oakmont > figure { margin-top: var(--s7); }
+.flow { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: var(--s7); color: var(--ink); line-height: 1.35; }
+.flow li { padding: var(--s4) var(--s5) var(--s4) var(--s6); background: var(--paper); clip-path: polygon(0 0, calc(100% - 1rem) 0, 100% 50%, calc(100% - 1rem) 100%, 0 100%, 1rem 50%); margin-right: calc(-1 * var(--s2)); }
+.flow li:first-child { padding-left: var(--s4); clip-path: polygon(0 0, calc(100% - 1rem) 0, 100% 50%, calc(100% - 1rem) 100%, 0 100%); }
+.flow li:last-child { margin-right: 0; background: var(--tape); clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 1rem 50%); }
+.flow b, .flow span { display: block; }
+.flow span { margin-top: var(--s1); font-size: var(--size-small); }
+.loop { max-width: 36em; margin-top: var(--s5); }
+
+.job { display: grid; grid-template-columns: 15rem 1fr; gap: 0 var(--s7); }
+.job + .job { margin-top: var(--s8); }
+.job h3 { grid-column: 1 / -1; }
+.job ul { max-width: 36em; margin-top: var(--s3); }
+.job li + li { margin-top: var(--s3); }
+.job .photos { grid-column: 1 / -1; }
+
+/* Projects. Wide: every heading sits in row one and the open panel fills row two, like tabs.
+   Narrow: the same markup stacks as an accordion (responsive.css). */
+.browser { display: grid; grid-template-columns: repeat(6, 1fr); margin-top: var(--s7); padding: 0 var(--gutter); }
+.project { display: contents; }
+.project h3 { grid-row: 1; font: inherit; font-stretch: inherit; }
+.project h3 button { width: 100%; height: 100%; min-height: 3.5rem; padding: var(--s2) var(--s1); border: 0; border-top: 5px solid transparent; border-bottom: 2px solid var(--ink); background: var(--mist); font-size: var(--size-small); line-height: 1.2; }
+.project h3 button:hover { background: #cfdaec; }
+.project h3 button[aria-expanded='true'] { border: 2px solid var(--ink); border-top: 5px solid var(--chute); border-bottom-color: var(--paper); background: var(--paper); font-weight: 700; }
+.panel { grid-row: 2; grid-column: 1 / -1; }
+/* Closed panels share the open panel's grid cell. Without this they stretch over it and block clicks. */
+.panel[data-open='false'] { align-self: start; pointer-events: none; }
+.panel-body { padding: var(--s6) 0 0; }
+.panel-body > figure, .panel-body .block { margin-top: var(--s6); }
+.panel-body .block { padding: var(--s6) var(--s5); }
+.panel-body .beside { margin-top: var(--s4); }
+.panel-body .beside .prose { margin-top: 0; }
+
+.pairs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5) var(--s7); margin-top: var(--s5); }
+.pairs dt { font-weight: 700; }
+.more-code ul { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s6) var(--s7); margin-top: var(--s5); }
+.more-code p { margin-top: var(--s2); }
+
+/* Rows of equal height, filled from each photo's shape. Not CSS columns: Safari scrolls to the wrong
+   place when a control inside columns gets focus. */
+.wall { --share: 22%; display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s5) var(--s4); padding: var(--s7) var(--gutter) 0; }
+.wall figure { flex: var(--shape) 1 calc(var(--shape) * var(--share)); min-width: 0; }
+.more-photos summary { width: fit-content; margin: var(--s4) var(--gutter) 0; padding: var(--s3) var(--s5); border: 2px solid var(--ink); border-radius: var(--corner); font-weight: 700; }
+.more-photos summary:hover { background: var(--ink); color: var(--paper); }
+.more-photos .wall { padding-top: var(--s5); }
+
+.quick, .lightbox { margin: auto; border: 0; background: var(--paper); color: var(--ink); overscroll-behavior: contain; }
+.quick::backdrop, .lightbox::backdrop { background: rgb(6 11 30 / .82); }
+.quick { width: min(58rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); overflow: auto; }
+.quick > div { display: grid; grid-template-columns: 15rem 1fr; }
+.quick img { width: 100%; height: 100%; object-fit: cover; grid-row: 1 / span 3; }
+.quick h2 { padding: var(--s6) var(--s6) 0; font-size: var(--size-heading); }
+.quick dl { padding: var(--s5) var(--s6) 0; line-height: 1.45; }
+.quick dl > div { display: grid; grid-template-columns: 7.5rem 1fr; gap: var(--s4); }
+.quick dl > div + div { margin-top: var(--s3); }
+.quick dt { font-weight: 700; }
+.quick .actions { padding: var(--s5) var(--s6) var(--s6); }
+.lightbox { max-width: min(72rem, calc(100vw - 2rem)); padding: var(--s4); }
+.lightbox img { width: auto; max-height: calc(100dvh - 11rem); margin: 0 auto; }
+.lightbox .button { margin-top: var(--s3); }
+.broken { margin: var(--s6) var(--gutter); padding: var(--s4) var(--s5); background: var(--mist); }

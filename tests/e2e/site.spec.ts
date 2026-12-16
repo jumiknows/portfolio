@@ -1,0 +1,206 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test, type Page } from '@playwright/test'
+
+const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 992
+
+async function scrollThrough(page: Page) {
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.documentElement.scrollHeight; y += window.innerHeight) {
+      window.scrollTo(0, y)
+      await new Promise((done) => setTimeout(done, 60))
+    }
+  })
+}
+
+test.beforeEach(async ({ page }) => {
+  const problems: string[] = []
+  page.on('pageerror', (error) => problems.push(error.message))
+  page.on('console', (message) => { if (message.type() === 'error') problems.push(message.text()) })
+  page.on('response', (response) => { if (response.status() >= 400) problems.push(`${response.status()} ${response.url()}`) })
+  Object.assign(page, { problems })
+  await page.goto('/')
+})
+
+test.afterEach(({ page }) => {
+  expect((page as Page & { problems: string[] }).problems).toEqual([])
+})
+
+test('the first screen says who, what, when and how to reach him', async ({ page }) => {
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(isPhone(page) ? 'Hi, I’m Ernest Wong.' : 'Hi, I’m Ernest.', { useInnerText: true })
+  for (const fact of [/graduating December 2028/, /internships for summer 2028/]) await expect(page.locator('.hero-facts').getByText(fact)).toBeInViewport()
+  await expect(page.locator('.hero').getByRole('link', { name: 'Resume (PDF)' })).toBeInViewport()
+})
+
+test('his full name shows once on the first screen', async ({ page }) => {
+  const shown = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('header a, .hero h1, .hero p')]
+    .filter((element) => element.checkVisibility() && element.innerText.includes('Ernest Wong')).length)
+  expect(shown).toBe(1)
+  await expect(page.locator('.hero').getByRole('link', { name: 'GitHub' })).toBeInViewport()
+  await expect(page.locator('.hero').getByText(/Interning at/)).toBeInViewport()
+})
+
+test('every resume link opens the PDF', async ({ page }) => {
+  const links = page.getByRole('link', { name: /^Resume/, includeHidden: true })
+  expect(await links.count()).toBeGreaterThanOrEqual(3)
+  for (const link of await links.all()) await expect(link).toHaveAttribute('href', './resume.pdf')
+})
+
+test('the resume is a real PDF', async ({ page, request }) => {
+  const response = await request.get(new URL('./resume.pdf', page.url()).href)
+  expect(response.headers()['content-type']).toContain('pdf')
+  expect((await response.body()).subarray(-1024).toString('latin1')).toContain('%%EOF')
+})
+
+// A page that jumps under the mouse turns a click on one thing into a click on another
+test('nothing jumps while you scroll', async ({ page }) => {
+  const headings = () => page.evaluate(async () => {
+    await document.fonts.ready
+    return [...document.querySelectorAll('main h2, main h3')].filter((heading) => heading.getClientRects().length).map((heading) => heading.getBoundingClientRect().top + window.scrollY)
+  })
+  const before = await headings()
+  await scrollThrough(page)
+  await page.waitForLoadState('networkidle')
+  const after = await headings()
+  expect(Math.max(...after.map((top, i) => Math.abs(top - before[i])))).toBeLessThan(2)
+})
+
+test('meets WCAG 2.2 AA with every project open', async ({ page }) => {
+  test.slow() // Six full audits
+  await scrollThrough(page)
+  const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']
+  for (const id of ['cpu-simulator', 'wildfire-model', 'arm-flap-game', 'screen-privacy', 'image-lab', 'street-in-3d']) {
+    const button = page.locator(`#${id} button`)
+    if (await button.getAttribute('aria-expanded') !== 'true') await button.click()
+    const { violations } = await new AxeBuilder({ page }).withTags(tags).analyze()
+    expect(violations.map((v) => `${id}: ${v.id} on ${v.nodes[0].target}`)).toEqual([])
+  }
+})
+
+test('every control is big enough to hit', async ({ page }) => {
+  const smallest = isPhone(page) ? 44 : 24
+  const small = await page.evaluate((min) => [...document.querySelectorAll<HTMLElement>('a, button, input, select, summary, textarea')]
+    .filter((element) => element.checkVisibility({ contentVisibilityAuto: true }) && element.offsetParent && !element.closest('dialog'))
+    .map((element) => ({ name: element.getAttribute('aria-label') ?? element.textContent, box: (element.closest('label') ?? element).getBoundingClientRect() }))
+    .filter(({ box }) => box.width > 0 && (Math.round(box.height) < min || Math.round(box.width) < min))
+    .map(({ name, box }) => `${name} ${Math.round(box.width)}x${Math.round(box.height)}`), smallest)
+  expect(small).toEqual([])
+})
+
+test('keyboard focus is always visible and never under the header', async ({ page }) => {
+  test.skip(isPhone(page), 'Phones have no Tab key')
+  test.slow() // Visits every control on the page
+  const hidden: string[] = []
+  let stops = 0
+  for (; stops < 400; stops += 1) {
+    await page.keyboard.press('Tab')
+    const state = await page.evaluate(async () => {
+      const element = document.activeElement as HTMLElement | null
+      // After the last control, some browsers leave the page and others start again at the top
+      if (!element || element === document.body || element.dataset.visited) return null
+      element.dataset.visited = 'yes'
+      const isBad = () => {
+        const box = element.getBoundingClientRect()
+        const covered = !element.closest('header') && box.bottom <= 52 && !element.matches('.skip-link')
+        return covered || box.top >= window.innerHeight || getComputedStyle(element).outlineStyle === 'none'
+      }
+      // Safari moves focus first and scrolls to it a few frames later
+      const giveUp = performance.now() + 1000
+      while (isBad() && performance.now() < giveUp) await new Promise(requestAnimationFrame)
+      return { name: (element.getAttribute('aria-label') ?? element.textContent ?? '').slice(0, 40), bad: isBad() }
+    })
+    if (!state) break
+    if (state.bad) hidden.push(state.name)
+  }
+  expect(hidden).toEqual([])
+  expect(stops).toBeGreaterThan(50)
+  expect(stops, 'Tab reaches the end of the page').toBeLessThan(400)
+})
+
+test('each project has its own link', async ({ page }) => {
+  await page.goto('/#image-lab')
+  await expect(page.locator('#image-lab button')).toHaveAttribute('aria-expanded', 'true')
+  await expect(page.locator('#image-lab')).toBeInViewport()
+  await page.locator('#wildfire-model button').click()
+  await expect(page).toHaveURL(/#wildfire-model$/)
+  await expect(page.locator('#image-lab button')).toHaveAttribute('aria-expanded', 'false')
+  await expect(page.getByText('58% of the fires')).toBeVisible()
+})
+
+test('flight computer: the 2024 loop hangs, the 2026 one recovers', async ({ page }) => {
+  const distance = page.locator('.sensors li').last()
+  const cable = distance.getByRole('button')
+  await cable.scrollIntoViewIfNeeded()
+  await expect(distance.locator('.reading')).toContainText('cm')
+  await cable.click()
+  await expect(distance).toHaveAttribute('data-state', 'stuck')
+  await cable.click()
+  await page.waitForTimeout(5500)
+  await expect(distance).toHaveAttribute('data-state', 'stuck')
+
+  await page.getByRole('button', { name: '2026 code' }).click()
+  await cable.click()
+  await expect(distance).toHaveAttribute('data-state', 'retrying')
+  await cable.click()
+  await expect(distance).toHaveAttribute('data-state', 'logging', { timeout: 7000 })
+})
+
+// The C++ counts one last cycle that empties the pipeline, so 8 simple instructions take 8 + 4 + 1
+test('CPU simulator runs the C++ build', async ({ page }) => {
+  await page.locator('.pipeline').scrollIntoViewIfNeeded()
+  await expect(page.locator('.score')).toContainText('16 cycles')
+  await page.getByRole('button', { name: 'Straight line' }).click()
+  await expect(page.locator('.score')).toContainText('13 cycles')
+})
+
+test('screen privacy demo covers secrets as you type', async ({ page }) => {
+  await page.locator('#screen-privacy button').click()
+  const box = page.locator('.guard textarea')
+  await expect(page.locator('.guard mark')).toHaveCount(3)
+  await box.fill((await box.inputValue()).replace('4241', '4242'))
+  await expect(page.locator('.guard mark')).toHaveCount(4)
+})
+
+test('dialogs open, close with Escape and give focus back', async ({ page }) => {
+  const opener = page.getByRole('button', { name: '30-second version' })
+  await opener.click()
+  await expect(page.getByRole('dialog', { name: 'Ernest, in 30 seconds' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.quick')).not.toBeVisible()
+  await expect(opener).toBeFocused()
+})
+
+test('nothing scrolls sideways, down to 320 pixels', async ({ page }) => {
+  for (const width of [320, 360, 768, 1000, 1100, 1920]) {
+    await page.setViewportSize({ width, height: 800 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `${width} wide`).toBeLessThanOrEqual(0)
+  }
+})
+
+test('text still fits with the spacing some readers need', async ({ page }) => {
+  await page.addStyleTag({ content: '* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important } p { margin-bottom: 2em !important }' })
+  const cut = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('h1, h2, h3, h4, p, a, button, li, dd')]
+    .filter((element) => element.checkVisibility() && getComputedStyle(element).overflowX === 'hidden' && element.scrollWidth > element.clientWidth + 1)
+    .map((element) => element.textContent))
+  expect(cut).toEqual([])
+})
+
+test.describe('without motion', () => {
+  test.use({ contextOptions: { reducedMotion: 'reduce' } })
+  test('shows stills and never downloads the 3D scene', async ({ page }) => {
+    const files: string[] = []
+    page.on('request', (request) => files.push(request.url()))
+    await page.reload()
+    await scrollThrough(page)
+    await expect(page.locator('.descent picture.is-shown')).toHaveCount(1)
+    expect(files.filter((url) => /assets\/flight/.test(url))).toEqual([])
+  })
+})
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false })
+  test('every project is readable', async ({ page }) => {
+    for (const title of ['Processor pipeline simulator', 'ESPER', 'Flap or Flop', 'ShareGuard', 'Multimedia Lab', 'Walk a street before it’s built']) {
+      await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible()
+    }
+  })
+})

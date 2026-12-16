@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "jsx-a11y", "typescript", "unicorn", "oxc"],
+  "categories": { "correctness": "error", "suspicious": "error" },
+  "rules": {
+    "react/react-in-jsx-scope": "off",
+    // output, fieldset and section change layout or meaning here. The roles are deliberate and axe checks them.
+    "jsx-a11y/prefer-tag-over-role": "off",
+    // Scrolling regions must be reachable by keyboard, so some blocks need a tab stop.
+    "jsx-a11y/no-noninteractive-tabindex": "off",
+    // Clicking outside a dialog closes it. Escape and the Close button do that for keyboards.
+    "jsx-a11y/click-events-have-key-events": "off",
+    "jsx-a11y/no-noninteractive-element-interactions": "off",
+    "unicorn/consistent-function-scoping": "off",
+    // _initialize is the name WebAssembly gives it.
+    "eslint/no-underscore-dangle": ["error", { "allow": ["_initialize"] }]
+  },
+  "ignorePatterns": ["dist", "node_modules"]
+}

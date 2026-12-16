@@ -42,12 +42,9 @@ const cssSource = [...sourceByFile]
 
 const requiredComponentMarkers = [
   ['skip link', 'Skip to content'],
-  ['portfolio work section', 'Projects'],
-  ['current role', 'Elections Canada'],
-  ['audiobook interaction', 'Clean for listening'],
-  ['keyboard friendly project tabs', 'ArrowRight:'],
+  ['graduation date', 'graduating December 2028'],
   ['contact email', 'ernest_wong@sfu.ca'],
-  ['resume link', './resume.html'],
+  ['resume PDF link', './resume.pdf'],
 ]
 
 for (const [label, marker] of requiredComponentMarkers) {
@@ -55,11 +52,10 @@ for (const [label, marker] of requiredComponentMarkers) {
 }
 
 const requiredStyleMarkers = [
-  ['responsive mobile layout', '@media (max-width: 47.5rem)'],
-  ['compact desktop layout', '@media (max-width: 65.625rem)'],
+  ['responsive mobile layout', '@media (max-width: 40rem)'],
+  ['tablet layout', '@media (max-width: 56rem)'],
   ['reduced motion support', 'prefers-reduced-motion'],
   ['visible keyboard focus', ':focus-visible'],
-  ['high tech cyan palette', '--color-cyan: #5dd8e8'],
 ]
 
 for (const [label, marker] of requiredStyleMarkers) {
@@ -69,10 +65,9 @@ for (const [label, marker] of requiredStyleMarkers) {
 const styleEntry = sourceByFile.get('src/styles.css') ?? ''
 const requiredStyleModules = [
   'tokens.css',
-  'header-hero.css',
-  'mission.css',
-  'workbench.css',
-  'sections.css',
+  'descent.css',
+  'demos.css',
+  'sheets.css',
   'responsive.css',
 ]
 
@@ -96,6 +91,20 @@ for (const [file, source] of sourceByFile) {
   if (file.endsWith('.css') && file !== 'src/styles/responsive.css' && source.includes('@media')) {
     violations.push(`${file}: responsive rules belong in src/styles/responsive.css`)
   }
+}
+
+/* A truncated resume.pdf shipped once. A complete PDF ends with startxref and %%EOF. */
+const resume = await readFile('public/resume.pdf')
+const resumeTail = resume.subarray(-1024).toString('latin1')
+if (!resume.subarray(0, 5).equals(Buffer.from('%PDF-')) || !resumeTail.includes('startxref') || !resumeTail.includes('%%EOF')) {
+  violations.push('public/resume.pdf: file is corrupt or truncated')
+}
+
+/* Phone photos carry GPS coordinates. Published photos must have no EXIF or XMP. */
+for (const name of await readdir('public/photos')) {
+  const bytes = await readFile(join('public/photos', name))
+  if (!name.endsWith('.webp')) violations.push(`public/photos/${name}: export photos as webp`)
+  if (bytes.includes('EXIF') || bytes.includes('XMP ')) violations.push(`public/photos/${name}: strip metadata before publishing`)
 }
 
 const legacyCascadeLabels = ['Systems lab theme', 'Engineering dossier', 'Desktop density guard']

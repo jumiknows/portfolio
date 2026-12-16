@@ -1,66 +1,65 @@
-# Ernest Wong: Engineering Portfolio
+# Ernest Wong: portfolio
 
-Interactive portfolio for Ernest Wong, a software engineer and Computer Science student at Simon Fraser University.
+The source for [jumiknows.github.io/portfolio](https://jumiknows.github.io/portfolio/).
 
-## Featured work
+The page starts at 30 km with the Balloon4 payload and falls to English Bay as you scroll.
 
-- Production release automation at ISED
-- ShareGuard, a local-first browser privacy extension
-- Multimedia Systems Lab, interactive Java tools for audio and image algorithms
-- CleanListen, an accessibility-focused PDF filtering project
-- EAP Reporting Pipeline at Elections Canada
-- ALEASAT and Balloon4 mission software with UBC Orbit and SFU SAT
+## What runs on the page
 
-The portfolio focuses on concrete engineering work, technical scope, measurable results, and the systems used to verify each project.
+| Demo | What it is | How it's checked |
+| --- | --- | --- |
+| The descent | A WebGL view of Vancouver from a parachute, drawn with three.js and custom shaders | Air pressure and temperature are tested against the 1976 standard atmosphere |
+| Flight computer | Both versions of the [Balloon4](https://github.com/jumiknows/Balloon4-Flight-Computer) logger, ported from Python | Tests cover the endless echo loop in 2024 and the timeout in 2026 |
+| Processor pipeline | The C++ from the [pipeline simulator](https://github.com/jumiknows/Processor-Pipeline-Simulator), compiled to WebAssembly | 40 random programs must take as many cycles as the native build |
+| ShareGuard | The secret detector from [shareguard](https://github.com/jumiknows/shareguard) | Detector tests |
+| Multimedia Lab | Dithering and DCT from [multimedia-systems-lab](https://github.com/jumiknows/multimedia-systems-lab) | Output is compared with the original Java |
 
-## Stack
-
-- React and TypeScript
-- Vite
-- Custom canvas rendering
-- CSS system diagrams and responsive layouts
-- GitHub Pages
-
-## Project structure
-
-```text
-src/
-  content.ts                 Portfolio copy, links, projects, and skills
-  components/                Page sections and interactive project UI
-  MissionSystems.tsx         Canvas renderer
-  styles.css                 Style entry point
-  styles/
-    tokens.css               Palette, type, spacing, and global rules
-    header-hero.css          Header and introduction
-    mission.css              Orbital systems panel
-    workbench.css            Projects and demonstrations
-    sections.css             About, recognition, skills, and contact
-    responsive.css           Viewport and input adaptations
-```
-
-Most content updates belong in `src/content.ts`. Components own behavior and semantic markup. Style files own one visual concern each.
-
-## Run locally
+## Run it
 
 ```bash
 npm install
 npm run dev
 ```
 
-## Verify
+| Command | What it does |
+| --- | --- |
+| `npm run build` | Checks, lint, types and unit tests, then builds, writes the rendered page into `dist/index.html` so it can be read without JavaScript, and runs the design lint |
+| `npm run test:e2e` | Opens the built site in Chrome, Firefox and Safari's engine, on desktop and phone sizes |
+| `CHROME_PATH=/path/to/chrome npm run test:e2e` | The same tests in a Chrome you already have |
 
-```bash
-npm run build
+Pull requests run all of it. Pushing to `main` builds and deploys.
+
+Add `?scene=high` or `?scene=low` to the address to force the live scene on a machine without a GPU.
+
+## Where things live
+
+```text
+src/content.ts        Copy, links, jobs and awards
+src/components/       Page sections and demos
+src/scene/            Terrain, atmosphere, clouds, payload and parachute
+src/lib/              Air model, flight computer, pipeline loader, detector, image transforms, sound
+src/styles/           Tokens, descent, sheets, demos. All media queries are in responsive.css
+wasm/pipeline/        C++ source, the small bridge and build.sh
+public/scene/         Maps, cut-outs and the stills used when WebGL isn't available
+public/photos/        WebP photos with metadata removed
+scripts/              Quality check, prerendering and design lint
+public/404.html       What a broken link shows
+tests/                Unit tests and their reference data
+tests/e2e/            Browser tests: accessibility, keyboard, demos, phones, no JavaScript
 ```
 
-For the faster pre-commit check:
+## Update the resume
 
-```bash
-npm run check
-```
+`public/resume.pdf` is the General SWE version from the resume package, with the security clearance line left out because this copy is public. Replace the file to update it. `public/resume.html` is the two-page web version.
 
-## Deploy
+## Update the first screen
 
-Pushing to `main` triggers the GitHub Pages workflow.
+`profile` in `src/content.ts` holds the greeting, where he works now, the graduation date and the term he's looking for. Change `lead` whenever an internship starts or ends.
 
-The published site is available at [jumiknows.github.io/portfolio](https://jumiknows.github.io/portfolio/).
+## Add a project
+
+Add a panel to the `projects` list in `src/components/Projects.tsx`. The label should say what the visitor will find, in two or three words. Keep the list at six or fewer so the tabs stay on one row.
+
+## Update the photos
+
+Export photos as WebP into `public/photos/`, add each name and size to `src/photoSizes.json`, and use `<Photo>`. The wall fills rows in the order of the list in `src/content.ts`, so if one photo ends up alone and huge, swap it with a neighbour. Remove location data first. The quality check fails the build if a photo still has EXIF data or `resume.pdf` is truncated.
