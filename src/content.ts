@@ -75,7 +75,7 @@ export const oakmont = {
     { step: 'Review app', detail: 'Flags each doubt where it is on the drawing' },
     { step: 'Project manager', detail: 'Decides every flag before the bid goes out' },
   ],
-  loop: 'I improved the agents’ accuracy with a scoring pipeline that checks each run against approved projects and shows where the costly errors are.',
+  loop: 'A draft count takes 1.5 hours instead of about a week by hand. I built a scoring pipeline that checks the agents against 7 past projects. On one of them, parkade hardware went from 76% to 98% accurate.',
   links: [
     { label: 'Try the review app', href: 'https://oakmont-industries-ltd.github.io/takeoff-review-app/' },
     { label: 'Review app code', href: 'https://github.com/Oakmont-Industries-Ltd/takeoff-review-app' },
@@ -89,7 +89,7 @@ export const jobs = [
     dates: 'Jan 2025 to Aug 2026',
     points: [
       'Developed a Java and GraphQL Jenkins job that scans 8 environments of Canada’s patent filing platform every day and emails the team when a setting doesn’t match. The platform brings in $100M+ a year from 30,000+ users.',
-      'Automated release setup for 50+ apps with Python and Selenium.',
+      'Cut release setup for 50+ apps from up to two weeks to a couple of hours with Python and Selenium scripts.',
       'Launched a training environment for new Trademarks employees, with its own servers, CI/CD and databases.',
       'Tracked down a Salesforce bug that hid French content on the patent portal, and shipped the fix.',
     ],
