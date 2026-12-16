@@ -35,6 +35,8 @@ export interface Flight {
   frame(dt: number, draw?: boolean): void
   resize(): void
   scale(factor: number): void
+  /* How long one finished frame takes, in milliseconds */
+  cost(): number
   dispose(): void
   set(target: { km?: number; focus?: number; lift?: number; size?: number; tilt?: number }): void
   jump(): void
@@ -243,6 +245,14 @@ export async function createFlight(canvas: HTMLCanvasElement, base: string, qual
       renderer.render(world, camera)
       renderer.clearDepth()
       renderer.render(close, closeCamera)
+    },
+    cost() {
+      const gl = renderer.getContext()
+      const draw = () => { flight.frame(0); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)) }
+      draw() // The first frame also builds the shaders, so only the second one counts
+      const start = performance.now()
+      draw()
+      return performance.now() - start
     },
     dispose() { renderer.dispose() },
   }

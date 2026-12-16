@@ -32,7 +32,7 @@
 .tape span { padding: .04em .22em .08em; background: var(--tape); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .tape-small { max-width: 30em; font: 400 var(--size-lead)/1.75 var(--body); }
 .tape-small span { padding: .22em .6em; background: var(--ink); color: var(--paper); }
-.flyer { width: clamp(13rem, 24vw, 22rem); margin-bottom: var(--s4); transform: rotate(-9deg); }
+.flyer { width: clamp(13rem, 24vw, 22rem); height: auto; margin-bottom: var(--s4); transform: rotate(-9deg); }
 
 .landing { min-height: 118vh; padding: calc(var(--bar) + 11vh) var(--gutter) var(--s8); }
 .landing .tape { max-width: 8em; font-size: var(--size-name); line-height: 1.22; }

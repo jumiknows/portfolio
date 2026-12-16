@@ -14,7 +14,7 @@
 .verdict { min-height: 3.2em; margin-top: var(--s4); }
 
 .pipeline .choices + .choices { margin-top: var(--s3); }
-.score { min-height: 2.4rem; margin: var(--s5) 0 var(--s4); font-size: var(--size-lead); font-variant-numeric: tabular-nums; }
+.score { min-height: 1lh; margin: var(--s5) 0 var(--s4); font-size: var(--size-lead); font-variant-numeric: tabular-nums; }
 .timeline { overflow-x: auto; padding-bottom: var(--s2); }
 .instruction { display: grid; grid-template-columns: 6.4rem 7.4rem 1fr; gap: var(--s3); align-items: center; min-width: 40rem; }
 .instruction + .instruction { margin-top: var(--s2); }

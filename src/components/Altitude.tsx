@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 export function Altitude({ km, title, children, id, flyer }: { km: number; title: string; children: ReactNode; id?: string; flyer?: boolean }) {
   return (
     <div className="altitude" id={id} data-km={km} data-view="open">
-      {flyer && <img className="flyer" src="./scene/ernest-fly.webp" alt="Ernest with his arms spread wide, as if he’s skydiving" loading="lazy" />}
+      {flyer && <img className="flyer" src="./scene/ernest-fly.webp" alt="Ernest with his arms spread wide, as if he’s skydiving" width="760" height="647" loading="lazy" />}
       <p className="tape"><span>{title}</span></p>
       <p className="tape tape-small"><span>{children}</span></p>
     </div>

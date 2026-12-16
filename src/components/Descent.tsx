@@ -68,6 +68,8 @@ export function Descent() {
       const { createFlight } = await import('../scene/flight')
       flight = await createFlight(surface, './scene/', quality)
       if (stopped) { flight.dispose(); return }
+      // Safari calls every graphics card "Apple GPU", so the only way to know is to draw a frame
+      if (!forcedQuality() && flight.cost() > 150) { stop(); return }
       run(flight)
       setLive(true)
       document.body.classList.add('scene-live')

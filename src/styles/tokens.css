@@ -1,3 +1,8 @@
+/* Arial, resized to take the same room as the web fonts, so text doesn't move when they arrive */
+@font-face { font-family: 'Body stand-in'; font-weight: 400; size-adjust: 99.2%; src: local('Arial'), local('Liberation Sans'), local('Roboto'); }
+@font-face { font-family: 'Body stand-in'; font-weight: 700; size-adjust: 99.4%; src: local('Arial Bold'), local('Liberation Sans Bold'), local('Roboto Bold'); }
+@font-face { font-family: 'Heading stand-in'; font-weight: 800; size-adjust: 132.5%; src: local('Arial Bold'), local('Liberation Sans Bold'), local('Roboto Bold'); }
+
 /* Colours come from the payload and the sky it fell through.
    design-lint.mjs rejects any font-size, margin, padding or gap that isn't on these scales. */
 :root {
@@ -32,8 +37,8 @@
   --bar: 3.25rem;
   --sheet: 66vw;
   --corner: 3px;
-  --display: 'Anybody Variable', 'Arial Narrow', sans-serif;
-  --body: 'Atkinson Hyperlegible Next Variable', 'Verdana', sans-serif;
+  --display: 'Anybody Variable', 'Heading stand-in', sans-serif;
+  --body: 'Atkinson Hyperlegible Next Variable', 'Body stand-in', sans-serif;
   --code: ui-monospace, 'Cascadia Code', Consolas, monospace;
 }
 

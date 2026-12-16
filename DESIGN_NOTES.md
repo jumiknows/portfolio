@@ -24,7 +24,9 @@ The route is made up. The real Balloon4 did not come down in English Bay.
 
 **Two passes.** The world is drawn in kilometres and the payload in metres, each with its own depth range. One pass for both would run out of depth precision.
 
-**Fallbacks.** The page ships as HTML with a still image. The scene loads after that. It is skipped for reduced motion, data saver, no WebGL 2 or a software renderer. If frames are slow it lowers resolution first, then goes back to stills.
+**Fallbacks.** The page ships as HTML with a still image. The scene loads after that. It is skipped for reduced motion, data saver, no WebGL 2 or a software renderer. Safari hides the renderer's name, so the scene also draws a test frame before it's shown. If frames are slow it lowers resolution first, then goes back to stills.
+
+**Nothing jumps.** Images have a size before they load, and a resized Arial holds the place of the web fonts. A jump can turn a click on a tab into a click on the paragraph below it.
 
 ## How people move through it
 

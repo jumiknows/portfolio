@@ -51,7 +51,21 @@ test('the resume is a real PDF', async ({ page, request }) => {
   expect((await response.body()).subarray(-1024).toString('latin1')).toContain('%%EOF')
 })
 
+// A page that jumps under the mouse turns a click on one thing into a click on another
+test('nothing jumps while you scroll', async ({ page }) => {
+  const headings = () => page.evaluate(async () => {
+    await document.fonts.ready
+    return [...document.querySelectorAll('main h2, main h3')].filter((heading) => heading.getClientRects().length).map((heading) => heading.getBoundingClientRect().top + window.scrollY)
+  })
+  const before = await headings()
+  await scrollThrough(page)
+  await page.waitForLoadState('networkidle')
+  const after = await headings()
+  expect(Math.max(...after.map((top, i) => Math.abs(top - before[i])))).toBeLessThan(2)
+})
+
 test('meets WCAG 2.2 AA with every project open', async ({ page }) => {
+  test.slow() // Six full audits
   await scrollThrough(page)
   const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']
   for (const id of ['cpu-simulator', 'wildfire-model', 'arm-flap-game', 'screen-privacy', 'image-lab', 'street-in-3d']) {

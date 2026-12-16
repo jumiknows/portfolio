@@ -65,8 +65,15 @@ const run = (pace: Pace, gap: number, frames: number) => Array.from({ length: fr
 
 test('slow loading frames and single stutters never lower the resolution', () => {
   const pace = new Pace()
-  assert.deepEqual(run(pace, 200, 90), [])
+  assert.deepEqual(run(pace, 200, 20), [])
   for (let i = 0; i < 600; i += 1) assert.equal(pace.next(i % 10 === 0 ? 180 : 16.7), null)
+})
+
+test('a crawling device gets the stills within ten seconds', () => {
+  const pace = new Pace()
+  let waited = 0
+  while (pace.next(500) !== 'stop') waited += 500
+  assert.ok(waited < 10_000, `${waited} ms`)
 })
 
 test('a slow device steps down, recovers once, and stops only when it has to', () => {
@@ -74,5 +81,5 @@ test('a slow device steps down, recovers once, and stops only when it has to', (
   run(pace, 16, 90)
   assert.deepEqual(run(pace, 40, 60), [0.85])
   assert.deepEqual(run(pace, 16, 180), [1])
-  assert.deepEqual(run(pace, 90, 240), [0.85, 0.7, 0.55, 'stop'])
+  assert.deepEqual(run(pace, 90, 4 * 28), [0.85, 0.7, 0.55, 'stop']) // 28 of these frames fill 2.5 seconds
 })

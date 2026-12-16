@@ -52,6 +52,7 @@
   .hero .actions { gap: var(--s2); }
   .hero .button { padding: var(--s1) var(--s3); min-height: 2.75rem; font-size: var(--size-small); }
   .pairs, .more-code ul, .guard, .media { grid-template-columns: 1fr; }
+  .score { min-height: 2lh; }
   .photos { gap: var(--s3); }
   .photos-3 { grid-template-columns: 1fr 1fr; }
   .photos-3 figure:first-child { grid-column: 1 / -1; }
