@@ -1,0 +1,78 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { air } from '../src/lib/air.ts'
+import { FlightComputer } from '../src/lib/flightComputer.ts'
+import { Pace } from '../src/lib/pace.ts'
+import { loadPipeline, type Step } from '../src/lib/pipeline.ts'
+
+const near = (a: number, b: number, within: number) => assert.ok(Math.abs(a - b) <= within, `${a} is not within ${within} of ${b}`)
+
+test('air matches the published standard atmosphere tables', () => {
+  near(air(0).hpa, 1013.25, 0.01)
+  // U.S. Standard Atmosphere 1976, by geometric altitude
+  near(air(10).hpa, 264.99, 0.05)
+  near(air(11).hpa, 226.99, 0.05)
+  near(air(20).hpa, 55.29, 0.05)
+  near(air(30).hpa, 11.97, 0.05)
+  near(air(30).celsius, -46.6, 0.2)
+})
+
+test('2024 distance sensor never comes back after a lost echo', () => {
+  const computer = new FlightComputer('2024')
+  computer.advance(2, 30)
+  computer.plugged.ultrasonic = false
+  computer.advance(2, 30)
+  const samples = computer.status('ultrasonic').samples
+  computer.plugged.ultrasonic = true
+  computer.advance(60, 30)
+  assert.equal(computer.status('ultrasonic').state, 'stuck')
+  assert.equal(computer.status('ultrasonic').samples, samples)
+  assert.equal(computer.status('temperature').state, 'logging')
+})
+
+test('2026 distance sensor times out, then recovers', () => {
+  const computer = new FlightComputer('2026')
+  computer.advance(2, 30)
+  computer.plugged.ultrasonic = false
+  computer.advance(2, 30)
+  assert.equal(computer.status('ultrasonic').state, 'retrying')
+  computer.plugged.ultrasonic = true
+  computer.advance(5, 30)
+  assert.equal(computer.status('ultrasonic').state, 'logging')
+})
+
+test('both versions retry a missing I2C sensor and keep the rest logging', () => {
+  for (const version of ['2024', '2026'] as const) {
+    const computer = new FlightComputer(version)
+    computer.plugged.temperature = false
+    computer.advance(3, 30)
+    assert.equal(computer.status('temperature').state, 'retrying')
+    assert.equal(computer.status('imu').state, 'logging')
+    computer.plugged.temperature = true
+    computer.advance(5, 30)
+    assert.equal(computer.status('temperature').state, 'logging')
+  }
+})
+
+test('WebAssembly pipeline takes as many cycles as the native C++ build', async () => {
+  const run = await loadPipeline(readFileSync('public/wasm/pipeline.wasm'))
+  const cases = JSON.parse(readFileSync('tests/pipeline-reference.json', 'utf8')) as { program: Step[]; width: number; cycles: number }[]
+  for (const { program, width, cycles } of cases) assert.equal(run(program, width).cycles, cycles)
+})
+
+const run = (pace: Pace, gap: number, frames: number) => Array.from({ length: frames }, () => pace.next(gap)).filter((change) => change !== null)
+
+test('slow loading frames and single stutters never lower the resolution', () => {
+  const pace = new Pace()
+  assert.deepEqual(run(pace, 200, 90), [])
+  for (let i = 0; i < 600; i += 1) assert.equal(pace.next(i % 10 === 0 ? 180 : 16.7), null)
+})
+
+test('a slow device steps down, recovers once, and stops only when it has to', () => {
+  const pace = new Pace()
+  run(pace, 16, 90)
+  assert.deepEqual(run(pace, 40, 60), [0.85])
+  assert.deepEqual(run(pace, 16, 180), [1])
+  assert.deepEqual(run(pace, 90, 240), [0.85, 0.7, 0.55, 'stop'])
+})

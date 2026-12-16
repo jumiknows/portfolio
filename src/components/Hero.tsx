@@ -1,37 +1,50 @@
-import { links, profile } from '../content'
-import MissionSystems from '../MissionSystems'
+import { useRef } from 'react'
+import { links, profile, quick } from '../content'
+import { calm, cue } from '../lib/descent'
+import { MotionButton } from './MotionButton'
 
 export function Hero() {
+  const dialog = useRef<HTMLDialogElement>(null)
+
+  function pop() {
+    cue('pop')
+    window.setTimeout(() => {
+      document.getElementById('falling')?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' })
+    }, calm() ? 0 : 1300)
+  }
+
   return (
-    <section className="hero" id="top">
-      <div className="intro-card">
-        <p className="eyebrow">
-          <span aria-hidden="true" />
-          {profile.eyebrow}
+    <section className="hero" id="top" data-km="30" data-view="hero">
+      <h1><span>{profile.greeting}<b className="surname">{profile.surname}</b>.</span> <span>{profile.headline}</span></h1>
+      <div className="hero-facts">
+        <p className="hero-lead">{profile.lead} <span className="hero-before">{profile.before}</span></p>
+        {profile.facts.map((fact) => <p key={fact}>{fact}</p>)}
+        <p className="hero-links">
+          <a className="link" href={links.github}>GitHub</a>
+          <a className="link" href={links.linkedin}>LinkedIn</a>
+          <a className="link" href={`mailto:${links.email}`}>Email</a>
         </p>
-        <h1>
-          Hi, I’m<br />
-          <em>Ernest.</em>
-        </h1>
-        <p className="hero-lead">{profile.lead}</p>
-        <p className="hero-note">{profile.note}</p>
-
-        <div className="engineering-index" aria-label="Engineering focus areas">
-          {profile.focusAreas.map((area) => <span key={area}>{area}</span>)}
-        </div>
-
-        <div className="hero-actions">
-          <a className="primary-link" href="#work">View projects</a>
-          <a className="secondary-link" href={links.resume}>Resume</a>
-        </div>
-
-        <div className="current-note">
-          <span>RIGHT NOW</span>
-          <p>{profile.current}</p>
-        </div>
       </div>
-
-      <MissionSystems />
+      <div className="actions">
+        <a className="button button-main" href={links.resume}>Resume (PDF)</a>
+        <button className="button" type="button" onClick={() => dialog.current?.showModal()}>30-second version</button>
+        <button className="button" type="button" onClick={pop}>Pop the balloon</button>
+        <MotionButton className="button narrow-only" />
+      </div>
+      <dialog className="quick" ref={dialog} aria-labelledby="quick-title" onClick={(event) => { if (event.target === dialog.current) dialog.current.close() }}>
+        <div>
+          <img src="./photos/ernest.webp" alt="Ernest Wong, smiling in a red SFU shirt" width="900" height="900" loading="lazy" />
+          <h2 id="quick-title">Ernest, in 30 seconds</h2>
+          <dl>{quick.map((row) => <div key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}</dl>
+          <div className="actions">
+            <a className="button button-main" href={links.resume}>Resume (PDF)</a>
+            <a className="button" href={links.github}>GitHub</a>
+            <a className="button" href={links.linkedin}>LinkedIn</a>
+            <a className="button" href={`mailto:${links.email}`}>Email</a>
+            <button className="button" type="button" onClick={() => dialog.current?.close()}>Close</button>
+          </div>
+        </div>
+      </dialog>
     </section>
   )
 }

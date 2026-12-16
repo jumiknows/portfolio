@@ -1,8 +1,5 @@
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap");
-
-@import "./styles/tokens.css";
-@import "./styles/header-hero.css";
-@import "./styles/mission.css";
-@import "./styles/workbench.css";
-@import "./styles/sections.css";
-@import "./styles/responsive.css";
+@import './styles/tokens.css';
+@import './styles/descent.css';
+@import './styles/sheets.css';
+@import './styles/demos.css';
+@import './styles/responsive.css';
