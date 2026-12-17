@@ -1,5 +1,6 @@
 import { air } from './air'
 import { altitude, onCue } from './descent'
+import { ride } from './ride'
 
 /* All sound is synthesized. Wind follows air density, so 30 km is only a whisper. */
 let stop: (() => void) | null = null
@@ -43,10 +44,14 @@ export function startSound(): boolean {
   wind.start()
 
   let scroll = window.scrollY
+  let height = altitude()
   const timer = window.setInterval(() => {
     const density = air(altitude()).hpa / 1013
-    const speed = Math.min(1, Math.abs(window.scrollY - scroll) / 500)
+    // Scrolling makes wind, and so does falling with Stitch
+    const drop = ride.look ? Math.min(0.6, Math.abs(altitude() - height) * 6) : 0
+    const speed = Math.min(1, Math.abs(window.scrollY - scroll) / 500 + drop)
     scroll = window.scrollY
+    height = altitude()
     windGain.gain.setTargetAtTime((phone ? 1.8 + 3.3 * density ** 0.6 : 0.12 + 0.9 * density ** 0.6) * (0.35 + speed), context.currentTime, 0.4)
     band.frequency.setTargetAtTime((phone ? 2.2 : 1) * (260 + 500 * speed + 240 * density), context.currentTime, 0.5)
   }, 160)

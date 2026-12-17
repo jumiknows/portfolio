@@ -1,6 +1,6 @@
 /* One altitude for the whole page. Sections carry data-km, and scrolling moves between them. */
 
-export type View = 'hero' | 'sheet' | 'open' | 'sea'
+export type View = 'hero' | 'sheet' | 'open' | 'sea' | 'ride'
 export interface Descent { km: number; view: View }
 type Listener = (descent: Descent) => void
 
@@ -9,6 +9,7 @@ let marks: { top: number; km: number; view: View }[] = []
 let current: Descent = { km: 30, view: 'hero' }
 let frame = 0
 let started = false
+let held: number | null = null
 
 export const altitude = () => current.km
 
@@ -20,7 +21,7 @@ function measure() {
 
 function update() {
   frame = 0
-  if (!marks.length) return
+  if (held !== null || !marks.length) return
   const end = document.documentElement.scrollHeight - window.innerHeight
   // Read the altitude at the middle of the screen, except that the page must start at 30 km and end at 0
   const at = window.scrollY + window.innerHeight * 0.5 * Math.min(1, window.scrollY / window.innerHeight)
@@ -31,6 +32,14 @@ function update() {
   const to = i < last ? marks[i + 1] : { top: end + window.innerHeight * 0.5, km: 0, view: from.view }
   const t = Math.min(1, Math.max(0, (at - from.top) / Math.max(1, to.top - from.top)))
   current = { km: from.km + (to.km - from.km) * t, view: from.view }
+  for (const listener of listeners) listener(current)
+}
+
+/* Riding with Stitch sets the height itself. Null hands it back to the page. */
+export function holdAltitude(km: number | null): void {
+  held = km
+  if (km === null) { schedule(); return }
+  current = { km, view: 'ride' }
   for (const listener of listeners) listener(current)
 }
 

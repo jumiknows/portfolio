@@ -70,6 +70,38 @@ test('sound starts on the first click and stays muted once muted', async ({ page
   await expect(page.getByRole('button', { name: 'Play sound' })).toBeVisible()
 })
 
+test('the altitude strip takes you to each height', async ({ page }) => {
+  const strip = page.getByRole('navigation', { name: 'Fall to a height' })
+  if (isPhone(page)) { await expect(strip).toBeHidden(); return }
+  for (const [stop, words] of [['11 km', /Airliners cruise/], ['0 km', /Catch me when I land/], ['30 km', /build software/]] as const) {
+    await strip.getByRole('link', { name: stop, exact: true }).click()
+    await expect(page.getByText(words).first()).toBeInViewport()
+    await expect(strip.getByRole('link', { name: stop, exact: true })).toHaveAttribute('aria-current', 'true')
+  }
+})
+
+// The test machines have no graphics card, so this checks everything on the ride except the picture
+test('you can ride with Stitch to the sea and come back to the same place', async ({ page }) => {
+  const start = page.locator('.hero').getByRole('button', { name: 'Ride with Stitch' })
+  await expect(start, 'needs the live scene').toBeHidden()
+  await page.evaluate(() => document.body.classList.add('scene-live'))
+  await start.click()
+  const ride = page.getByRole('dialog', { name: 'Riding with Stitch' })
+  await expect(ride.getByText('As high as our real one got')).toBeInViewport()
+  await expect(page.getByRole('heading', { level: 1 })).toBeHidden()
+  for (const button of await ride.getByRole('button').all()) await expect(button).toBeInViewport({ ratio: 1 })
+  const { violations } = await new AxeBuilder({ page }).include('.ride').analyze()
+  expect(violations.map((v) => v.id)).toEqual([])
+  await page.keyboard.press('ArrowDown')
+  await ride.getByRole('button', { name: '0 km', exact: true }).click()
+  await expect(ride.getByText('Splashdown')).toBeVisible()
+  await expect(ride.getByRole('link', { name: 'Email Ernest' })).toBeInViewport()
+  await page.keyboard.press('Escape')
+  await expect(ride).toBeHidden()
+  await expect(page.getByRole('heading', { level: 1 })).toBeInViewport()
+  await expect(start).toBeFocused()
+})
+
 // Phones once stretched every opened photo to its full height
 test('an opened photo keeps its shape and fits the screen', async ({ page }) => {
   for (const name of [/stickers/i, /satellite/i, /Scotland|flag/i]) {

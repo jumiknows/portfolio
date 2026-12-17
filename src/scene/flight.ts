@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { cloudMaterial, fanGeometry, skyMaterial, terrainMaterial, towers, type Uniforms } from './terrain'
+import type { Look } from '../lib/ride'
 import { createRig } from './rig'
 
 /* Real-time view from a parachute over Vancouver. The page sets an altitude, this draws it. */
@@ -47,6 +48,8 @@ export interface Flight {
   hit(clientX: number, clientY: number): 'stitch' | 'balloon' | null
   stitchAwake(on: boolean): void
   steer(x: number): void
+  /* The camera on the box. Angles in degrees, null to go back to the page's view. */
+  ride(look: Look | null): void
   readonly popped: boolean
   readonly info: { calls: number; triangles: number }
 }
@@ -140,7 +143,7 @@ export async function createFlight(canvas: HTMLCanvasElement, base: string, qual
   closeCamera.add(flakePoints)
   close.add(closeCamera)
 
-  const state = { km: 30, focus: 0.5, lift: 0, size: 1, tilt: 0, lookX: 0, lookY: 0, steer: 0 }
+  const state = { km: 30, focus: 0.5, lift: 0, size: 1, tilt: 0, lookX: 0, lookY: 0, steer: 0, ride: 0, turn: 0, pitch: -30 }
   const now = { ...state }
   let time = 0
   let width = 1
@@ -150,21 +153,26 @@ export async function createFlight(canvas: HTMLCanvasElement, base: string, qual
 
   const place = (dt: number) => {
     const k = along(now.km)
-    const heading = THREE.MathUtils.degToRad(k.heading + now.lookX * 4 + now.steer * 3)
-    const pitch = THREE.MathUtils.degToRad(k.pitch + now.tilt + now.lookY * 2)
+    const { lerp, degToRad } = THREE.MathUtils
+    const turn = now.turn * now.ride
+    const heading = degToRad(k.heading + now.lookX * 4 + now.steer * 3 + turn)
+    const pitch = degToRad(lerp(k.pitch + now.tilt + now.lookY * 2, now.pitch, now.ride))
     uniforms.uEye.value = k.km
     uniforms.uTime.value = time
     uniforms.uHeading.value = heading
     uniforms.uCentre.value.set(k.x, k.y)
     const horizon = Math.sqrt(2 * R * k.km)
-    uniforms.uNearRing.value = Math.max(0.03, k.km * 0.32)
+    uniforms.uNearRing.value = Math.max(0.03 * (1 - now.ride) + 0.0002, k.km * lerp(0.32, 0.0005, now.ride))
     uniforms.uFarRing.value = horizon + 240
     const aspect = width / height
-    const half = Math.atan(Math.tan(THREE.MathUtils.degToRad(25)) * aspect)
-    uniforms.uSpread.value = Math.min(1.5, half + 0.34 + Math.abs(now.focus - 0.5) * half * 2)
+    const fov = lerp(50, aspect < 1 ? 74 : 62, now.ride)
+    const half = Math.atan(Math.tan(degToRad(fov / 2)) * aspect)
+    // Looking straight down needs ground in every direction
+    uniforms.uSpread.value = lerp(Math.min(1.5, half + 0.34 + Math.abs(now.focus - 0.5) * half * 2), Math.PI, now.ride)
 
     for (const view of [camera, closeCamera]) {
       view.aspect = aspect
+      view.fov = fov
       view.rotation.set(pitch, -heading, 0, 'YXZ')
       view.setViewOffset(width, height, (0.5 - now.focus) * width, 0, width, height)
       view.updateProjectionMatrix()
@@ -183,7 +191,16 @@ export async function createFlight(canvas: HTMLCanvasElement, base: string, qual
     const forward = new THREE.Vector3(0, 0, -distance).applyEuler(closeCamera.rotation)
     const up = new THREE.Vector3(0, 1, 0).applyEuler(closeCamera.rotation)
     rig.root.position.copy(forward).addScaledVector(up, now.lift * distance * 0.466)
-    rig.root.rotation.y = -heading
+    if (now.ride > 0.001) {
+      // An arm's length from Stitch. Looking up slides the camera under his chin so the canopy fits.
+      const arm = (aspect < 1 ? 2.15 : 1.75) - 0.35 * THREE.MathUtils.smoothstep(now.pitch, 0, 40)
+      const drop = lerp(aspect < 1 ? 0.08 : -0.1, aspect < 1 ? -0.28 : -0.42, THREE.MathUtils.smoothstep(now.pitch, 0, 40)) * arm
+      const seat = new THREE.Vector3(0, drop, -arm).applyEuler(closeCamera.rotation)
+      seat.y -= 0.62
+      rig.root.position.lerp(seat, now.ride)
+    }
+    rig.root.rotation.y = -heading + degToRad(turn)
+    rig.face(-degToRad(turn), now.ride * pitch)
     sunLight.target.position.copy(rig.root.position)
     sunLight.position.copy(rig.root.position).addScaledVector(SUN, 6)
     fill.position.copy(new THREE.Vector3(0.4, 0.3, 1).applyEuler(closeCamera.rotation))
@@ -208,6 +225,10 @@ export async function createFlight(canvas: HTMLCanvasElement, base: string, qual
     jump() { Object.assign(now, state); previousKm = now.km },
     look(x, y) { state.lookX = x; state.lookY = y },
     steer(x) { state.steer = x },
+    ride(look) {
+      state.ride = look ? 1 : 0
+      if (look) Object.assign(state, look)
+    },
     push: (force) => rig.push(force),
     pop: () => rig.pop(),
     reset: () => rig.reset(),
@@ -238,6 +259,9 @@ export async function createFlight(canvas: HTMLCanvasElement, base: string, qual
       now.lookX += (state.lookX - now.lookX) * ease(2.5)
       now.lookY += (state.lookY - now.lookY) * ease(2.5)
       now.steer += (state.steer - now.steer) * ease(3)
+      now.ride += (state.ride - now.ride) * ease(2.6)
+      now.turn += (state.turn - now.turn) * ease(5)
+      now.pitch += (state.pitch - now.pitch) * ease(4)
       place(dt)
       if (!draw) return
       renderer.info.reset()

@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { links, profile, quick } from '../content'
 import { calm, cue } from '../lib/descent'
 import { MotionButton } from './MotionButton'
+import { RideButton } from './RideButton'
 
 export function Hero() {
   const dialog = useRef<HTMLDialogElement>(null)
@@ -36,7 +37,8 @@ export function Hero() {
       <div className="actions">
         <a className="button button-main" href={links.resume}>Resume (PDF)</a>
         <button className="button" type="button" onClick={openQuick}>30-second version</button>
-        <button className="button" type="button" onClick={pop}>Pop the balloon</button>
+        <RideButton />
+        <button className="button pop" type="button" onClick={pop}>Pop the balloon</button>
         <MotionButton className="button narrow-only" />
       </div>
       <dialog className="quick" ref={dialog} aria-labelledby="quick-title" onClick={(event) => { if (event.target === dialog.current) dialog.current.close() }}>

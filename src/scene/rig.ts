@@ -192,6 +192,8 @@ export interface Rig {
   push(force: number): void
   popped: boolean
   stitchAwake(on: boolean): void
+  /* Stitch is a flat photo, so he turns to whoever is looking. Radians. */
+  face(turn: number, tilt: number): void
   stitch: THREE.Mesh
   balloon: THREE.Object3D
 }
@@ -219,7 +221,6 @@ export function createRig(sun: THREE.Vector3, textures: { awake: THREE.Texture; 
   const asleep = makeStitch(textures.asleep, 0.46)
   asleep.position.set(0, 0.585, 0.22)
   asleep.visible = false
-  swing.add(awake, asleep)
 
   const stowed = packedChute()
   stowed.position.y = 1.98
@@ -247,6 +248,11 @@ export function createRig(sun: THREE.Vector3, textures: { awake: THREE.Texture; 
   })
   const dummy = new THREE.Object3D()
 
+  // The cat's own spot, so he can turn without leaving the middle of the box
+  const seat = new THREE.Group()
+  swing.add(seat)
+  seat.add(awake, asleep)
+
   let angle = 0.05
   let speed = 0
   let sinceOpen = 99
@@ -255,6 +261,7 @@ export function createRig(sun: THREE.Vector3, textures: { awake: THREE.Texture; 
   const rig: Rig = {
     root, popped: false, stitch: awake, balloon,
     stitchAwake(on) { awake.visible = on; asleep.visible = !on },
+    face(turn, tilt) { seat.rotation.y = turn; awake.rotation.x = asleep.rotation.x = tilt * 0.55; seat.position.z = Math.max(0, -tilt - 0.5) * -0.3 },
     push(value) { force += value },
     pop() {
       if (rig.popped) return

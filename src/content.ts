@@ -32,6 +32,18 @@ export const quick = [
   { label: 'Looking for', value: 'A software or AI engineering internship for summer 2028' },
 ] as const
 
+/* Said one at a time on the way down with Stitch */
+export const rideNotes = [
+  { km: 30, title: 'As high as our real one got', text: 'Drag to look around, or tap Stitch.' },
+  { km: 27, title: 'Almost all the air is below you', text: 'That’s why the sky is so dark.' },
+  { km: 22, title: 'Water boils at body heat up here', text: 'People need a pressure suit. Stitch says he’s fine.' },
+  { km: 17, title: 'The coldest part of the fall', text: 'It’s −56 °C. Stitch brought his own coat.' },
+  { km: 11.5, title: 'Airliners cruise here', text: 'Somebody in a window seat has questions.' },
+  { km: 5.5, title: 'Half the air is above you now', text: 'The other half is still to come.' },
+  { km: 2.3, title: 'Into the clouds', text: 'That’s Vancouver down there.' },
+  { km: 0.02, title: 'Splashdown', text: 'Stitch would like a towel. I’d like an internship for summer 2028.' },
+] as const
+
 export const flight = {
   heading: 'Flight software at 30 km',
   intro: 'I spent three years on student spacecraft with the SFU Satellite Design Team and UBC Orbit, as Vice President, Embedded Systems Lead and mission operations developer. Our balloon reached 30 km. Our satellite is in a European Space Agency test program.',
