@@ -43,7 +43,10 @@ export function Hero() {
         <div>
           <img src="./photos/ernest.webp" alt="Ernest Wong, smiling in a red SFU shirt" width="900" height="900" loading="lazy" />
           <h2 id="quick-title" ref={title} tabIndex={-1}>Ernest, in 30 seconds</h2>
-          <dl>{quick.map((row) => <div key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}</dl>
+          <dl>
+            {quick.map((row) => <div key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}
+            <div><dt>Read</dt><dd><a className="link" href={links.waitingNote}>Waiting isn’t an error</a>, on a bug our balloon’s error handling could never catch</dd></div>
+          </dl>
           <div className="actions">
             <a className="button button-main" href={links.resume}>Resume (PDF)</a>
             <a className="button" href={links.github}>GitHub</a>

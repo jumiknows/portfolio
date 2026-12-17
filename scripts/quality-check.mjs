@@ -44,7 +44,7 @@ const requiredComponentMarkers = [
   ['skip link', 'Skip to content'],
   ['graduation date', 'graduating December 2028'],
   ['contact email', 'ernest_wong@sfu.ca'],
-  ['resume PDF link', './resume.pdf'],
+  ['resume PDF link', './Ernest-Wong-Resume.pdf'],
 ]
 
 for (const [label, marker] of requiredComponentMarkers) {
@@ -68,6 +68,7 @@ const requiredStyleModules = [
   'descent.css',
   'demos.css',
   'sheets.css',
+  'notes.css',
   'responsive.css',
 ]
 
@@ -94,10 +95,10 @@ for (const [file, source] of sourceByFile) {
 }
 
 /* A truncated resume.pdf shipped once. A complete PDF ends with startxref and %%EOF. */
-const resume = await readFile('public/resume.pdf')
+const resume = await readFile('public/Ernest-Wong-Resume.pdf')
 const resumeTail = resume.subarray(-1024).toString('latin1')
 if (!resume.subarray(0, 5).equals(Buffer.from('%PDF-')) || !resumeTail.includes('startxref') || !resumeTail.includes('%%EOF')) {
-  violations.push('public/resume.pdf: file is corrupt or truncated')
+  violations.push('public/Ernest-Wong-Resume.pdf: file is corrupt or truncated')
 }
 
 /* Phone photos carry GPS coordinates. Published photos must have no EXIF or XMP. */

@@ -31,8 +31,9 @@ function Esper() {
       <div className="beside beside-even">
         <div className="prose">
           <p>Tell ESPER where you want to camp. It checks the weather and the wildfire risk, then helps you pick the gear, by voice or by waving at it.</p>
-          <p>I trained the wildfire models on 18,299 U.S. fire reports and NASA data, then tested them on two years they had never seen. With only 20 map squares to flag each day, they caught nearly twice as many fires as counting past fires did.</p>
-          <p>I also wrote the adapters that pull products from 11 retailers like Best Buy and eBay.</p>
+          <p>With 18,299 U.S. fire reports and NASA data, I trained wildfire models and tested them on two years they had never seen. With only 20 map squares to flag each day, they caught nearly twice as many fires as counting past fires did.</p>
+          <p>The surprise was how little NASA’s heat and weather data helped. The season, the terrain and past fires did most of the work.</p>
+          <p>I also wrote the adapters that find gear from 11 sources like Best Buy and eBay.</p>
         </div>
         <div>
           <Photo src="wildfire-map" alt="Grid map of Washington State. Brighter cells have higher predicted wildfire risk, with the highest near Spokane and Yakima" caption="My model’s wildfire risk for Washington, summer 2024. Brighter is higher" />
@@ -41,6 +42,7 @@ function Esper() {
       </div>
       <p className="links">
         <a className="link" href="https://devpost.com/software/g-speak">ESPER on Devpost</a>
+        <a className="link" href="https://github.com/jumiknows/dubhacks-2026/blob/main/research/results/wa-discovery-nextday-v1/report.md">How I tested the models</a>
         <a className="link" href="https://github.com/jumiknows/dubhacks-2026">ESPER code</a>
       </p>
     </>
@@ -54,7 +56,7 @@ function FlapOrFlop() {
       <p className="role">StormHacks 2026, team of four. TypeScript, Phaser, MediaPipe</p>
       <div className="prose">
         <p>Flap your arms at your webcam and a pigeon flies. We built it in 24 hours, dressed for the job.</p>
-        <p>I wrote the game itself: flight physics, obstacles, the cat that swipes at you, and difficulty that climbs with altitude. I also programmed the arm-flap and head-tilt controls, then spent day two cutting the lag between your arm and the bird.</p>
+        <p>I wrote the game itself: flight physics, obstacles, the cat that swipes at you, and difficulty that climbs with altitude. A teammate got the webcam tracking working first. I rebuilt the arm-flap and head-tilt controls on top of it overnight, to cut the lag between your arm and the bird.</p>
       </div>
       <p className="links">
         <a className="button button-main" href="https://flap-or-flop.tech">Play Flap or Flop</a>

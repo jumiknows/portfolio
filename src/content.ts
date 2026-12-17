@@ -2,7 +2,8 @@ export const links = {
   email: 'ernest_wong@sfu.ca',
   github: 'https://github.com/jumiknows',
   linkedin: 'https://www.linkedin.com/in/jumiknows/',
-  resume: './resume.pdf',
+  resume: './Ernest-Wong-Resume.pdf',
+  waitingNote: './notes/waiting-isnt-an-error/',
 } as const
 
 export interface Link { label: string; href: string }
@@ -13,22 +14,22 @@ export const profile = {
   // Phones have no room for the name in the header, so the greeting carries it there
   surname: ' Wong',
   headline: 'I build software for things you can’t easily go back and fix.',
-  // Oakmont ends in December 2026. Change this line in January.
-  lead: 'Interning at Elections Canada and Oakmont Industries.',
-  before: 'Before that, as a site reliability intern, I cut release setup for 50+ government apps from up to two weeks to a couple of hours.',
+  // Add the next internship here when it starts
+  lead: 'My internships so far: AI agents at Oakmont Industries, data at Elections Canada, and site reliability for Canada’s patent filing platform.',
+  before: 'There I cut release setup for 50+ government apps from up to two weeks to a couple of hours.',
   facts: [
     'Computing Science at Simon Fraser University, graduating December 2028',
-    'Looking for software engineering internships for summer 2028',
+    'Looking for software and AI engineering internships for summer 2028',
   ],
 } as const
 
 export const quick = [
-  { label: 'Now', value: 'AI engineer intern at Elections Canada, and software engineering intern at Oakmont Industries until the end of December' },
-  { label: 'Before', value: '20 months of site reliability work on Canada’s patent filing platform, and AI security research at SFU' },
+  { label: 'Now', value: 'AI engineer intern at Elections Canada' },
+  { label: 'Before', value: 'AI agents at Oakmont Industries in fall 2026, 20 months of site reliability work on Canada’s patent filing platform, and AI security research at SFU' },
   { label: 'Results', value: 'Cut release setup for 50+ apps from up to two weeks to a couple of hours. Raised an AI system’s accuracy from 76% to 98% on part of a past project. Led the flight software on a balloon that reached 30 km.' },
   { label: 'Languages', value: 'Python, Java, C#, TypeScript, JavaScript, C++, SQL, Bash' },
   { label: 'School', value: 'Computing Science at Simon Fraser University, graduating December 2028' },
-  { label: 'Looking for', value: 'A software engineering internship for summer 2028' },
+  { label: 'Looking for', value: 'A software or AI engineering internship for summer 2028' },
 ] as const
 
 export const flight = {
@@ -38,7 +39,7 @@ export const flight = {
     title: 'Balloon4 flight computer',
     paragraphs: [
       'I led the Python flight software for a high-altitude weather balloon, from design reviews through a 30 km flight. It ran 10+ sensors and subsystems on a Raspberry Pi Zero.',
-      'When the camera wouldn’t record, I found a Linux workaround so we still got flight video.',
+      'When the camera wouldn’t record, I found a Linux workaround so it could film the flight.',
     ],
     link: { label: 'Balloon4 code', href: 'https://github.com/jumiknows/Balloon4-Flight-Computer' },
   },
@@ -53,10 +54,14 @@ export const flight = {
   satellite: {
     title: 'ALEASAT mission control',
     paragraphs: [
-      'ALEASAT is a student CubeSat in a European Space Agency test program, planned to launch on SpaceX in 2028.',
+      'ALEASAT is a student CubeSat in a European Space Agency test program, planned to launch on SpaceX in 2028. In June 2026 the team spent three weeks shaking, heating and freezing it at ESA’s test facility in Belgium.',
       'I built the React components operators use to watch its telemetry and send it commands, working from Figma designs.',
     ],
-    link: { label: 'ALEASAT code', href: 'https://github.com/jumiknows/Aleasat-Mission-Software' },
+    links: [
+      { label: 'ESA’s story on the tests', href: 'https://education.esa.int/three_weeks_five_tests_aleasat_one_step_closer_to_space/' },
+      { label: 'ALEASAT website', href: 'https://www.aleasat.space/' },
+      { label: 'ALEASAT code', href: 'https://github.com/jumiknows/Aleasat-Mission-Software' },
+    ],
   },
 } as const
 
@@ -76,7 +81,7 @@ export const oakmont = {
     { step: 'Project manager', detail: 'Decides every flag before the bid goes out' },
   ],
   loop: [
-    'My job was to make the agents more accurate, so I built a scoring pipeline that grades them against 7 past projects. They were already good at doors and frames. Most of the hardware they missed came from company rules that aren’t on the drawings.',
+    'My job was to make the agents more accurate, so I built an evaluation pipeline that grades them against 7 past projects. They were already good at doors and frames. Most of the hardware they missed came from company rules that aren’t on the drawings.',
     'I worked out those rules, checked them with the project manager and scored again. On one project, door hardware in the parking garage went from 76% to 98% accurate.',
     'A draft takes 1.5 hours instead of about a week by hand. In December I pitched it to the company’s investors and board.',
   ],
@@ -133,7 +138,7 @@ export const moreCode = [
   {
     title: 'SFU Satellite website',
     description: 'The team site in React and TypeScript, with a handover guide for people who don’t code.',
-    href: 'https://github.com/jumiknows/sfusat_website',
+    href: 'https://sfusat.org/',
   },
   {
     title: 'Silly Goose',
@@ -151,6 +156,7 @@ export const community = {
   heading: 'I like bringing people along',
   items: [
     { title: 'AI Coffee Chats, ISED', detail: 'Hosted sessions for 300+ colleagues on using Copilot for testing and onboarding.' },
+    { title: 'Hackathons', detail: 'Built at StormHacks, DubHacks and a government AI hackathon. Co-taught an Arduino and Raspberry Pi workshop at nwHacks.' },
     { title: 'Student Ambassador, SFU', detail: 'Presented to 200 prospective students. Two of them later joined the satellite team.' },
     { title: 'Peer Tutor, SFU', detail: 'Ran weekly three-hour C and Python office hours for up to 10 students.' },
     { title: 'Computing Instructor, École Montgomery', detail: 'Taught after-school block coding, Python and Minecraft Education.' },

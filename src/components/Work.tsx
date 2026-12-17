@@ -29,7 +29,7 @@ export function Work() {
             <ul>{job.points.map((point) => <li key={point}>{point}</li>)}</ul>
             {index === 0 && (
               <div className="photos photos-2">
-                <Photo src="ised-trophy" alt="Ernest and two teammates holding golden thumbs-up trophies" caption="Our hackathon trophies" />
+                <Photo src="ised-trophy" alt="Ernest and two teammates holding golden thumbs-up trophies" caption="Our AI hackathon trophies, for an inclusion course built with Gemini in under six hours" />
                 <Photo src="ai-talk" alt="Ernest in suspenders with a briefcase, beside two co-hosts in a lab coat and tie" caption="Dressed for an AI talk to 300 people" />
               </div>
             )}
@@ -50,7 +50,7 @@ export function Community() {
         </dl>
         <div className="photos photos-3">
           <Photo src="outreach-booth" alt="Ernest and three teammates behind a table of satellite models" caption="Satellites at the Surrey City Orchestra’s space concert" />
-          <Photo src="mountainhacks" alt="Ernest and another volunteer at a hackathon check-in table" caption="Volunteering at MountainHacks check-in" />
+          <Photo src="mountainhacks" alt="Ernest and another volunteer at a hackathon check-in table" caption="Volunteering at the Mountain Madness hackathon" />
           <Photo src="stormhacks-2025" alt="Ernest and two teammates at a hackathon table with laptops" caption="StormHacks 2025" />
         </div>
       </div>

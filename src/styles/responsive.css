@@ -34,7 +34,7 @@
   .flow { grid-template-columns: 1fr; gap: var(--s2); }
   .flow li, .flow li:first-child, .flow li:last-child { margin: 0; padding: var(--s3) var(--s4); clip-path: none; }
   .job, .beside { display: block; }
-  .beside > figure, .beside > div + div { margin-top: var(--s5); }
+  .beside > figure, .beside > div + div, .note .beside > figure { margin-top: var(--s5); }
   .job .role { margin-bottom: var(--s4); }
   .quick > div { display: block; }
   .quick img { width: 10rem; margin: var(--s6) var(--s6) 0; }
@@ -45,6 +45,16 @@
   .site-header .brand, .site-header .readout span:last-child { display: none; }
   .site-header nav { gap: var(--s4); }
   .site-header nav a[href='#flight'], .site-header nav a[href='#about'] { display: none; }
+  .note-header .brand { display: block; }
+  .note-header nav a[href$='#flight'], .note-header nav a[href$='#contact'] { display: none; }
+  .note-top { min-height: 60vh; }
+  .note pre { padding: var(--s4); }
+  .health, .health tbody, .health tr { display: block; }
+  .health thead { display: none; }
+  .health tr { padding: var(--s3) 0; border-bottom: 1px solid #c6cfe0; }
+  .health th, .health td { display: inline-block; padding: 0 var(--s4) 0 0; border: 0; }
+  .health td:nth-child(3)::after { content: ' samples'; }
+  .health td:nth-child(4) { display: block; }
   .hero { padding-top: calc(var(--bar) + var(--s5)); padding-bottom: var(--s5); }
   .surname { display: inline; }
   .hero-facts { max-width: none; padding: var(--s3) var(--s4); font-size: var(--size-small); line-height: 1.45; }
@@ -95,8 +105,15 @@
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
 @media print {
-  .descent, .site-header, .altitude, .block.computer, .pipeline, .actions { display: none; }
+  .skip-link, .descent, .site-header, .altitude, .block.computer, .pipeline, .actions { display: none; }
   .sheet { width: 100%; }
   .hero { min-height: 0; color: var(--ink); }
   .panel[hidden] { content-visibility: visible; }
+  .note-top { min-height: 0; padding: 0; }
+  .note { padding: 0; }
+  .note .inner { padding: 0; }
+  .note-top .tape span, .note pre { padding: 0; background: none; color: var(--ink); }
+  .note figure, .note tr { break-inside: avoid; }
+  .note h2 { break-after: avoid; }
+  .note-end { display: none; }
 }

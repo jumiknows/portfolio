@@ -1,0 +1,29 @@
+/* Notes: plain reading pages on the same sheet, over a still from the fall */
+.note-top { min-height: 52vh; padding: calc(var(--bar) + var(--s8)) var(--gutter) var(--s7); display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: var(--s3); }
+.note { padding-top: var(--s7); }
+.note .role { margin-top: 0; }
+.note h2 { max-width: 22em; margin-top: var(--s7); font-size: var(--size-heading); line-height: 1.12; }
+.note p, .note ul, .note .beside { margin-top: var(--s4); }
+.note p, .note li { max-width: 36em; }
+.note .beside > div > p:first-child { margin-top: 0; }
+.note ul { display: grid; gap: var(--s3); padding-left: var(--s5); list-style: disc; }
+.note figure { max-width: 46rem; margin-top: var(--s5); }
+.note .beside > figure { margin-top: 0; }
+.note figcaption { margin-top: var(--s2); font-size: var(--size-small); color: var(--quiet); }
+.note img { width: 100%; height: auto; }
+
+.note pre { padding: var(--s4) var(--s5); background: var(--ink); color: var(--paper); font: 400 var(--size-small)/1.6 var(--code); white-space: pre-wrap; overflow-wrap: anywhere; }
+.note pre span { display: block; padding-left: 2ch; text-indent: -2ch; }
+.note pre [data-indent='4'] { padding-left: 6ch; text-indent: -6ch; }
+.note pre [data-indent='8'] { padding-left: 10ch; text-indent: -10ch; }
+
+.note table { width: 100%; max-width: 46rem; margin-top: var(--s5); border-collapse: collapse; font-size: var(--size-small); text-align: left; }
+.note th, .note td { padding: var(--s2) var(--s4) var(--s2) 0; border-bottom: 1px solid #c6cfe0; vertical-align: top; }
+.note thead th { border-bottom: 2px solid var(--ink); }
+.health td:nth-child(3) { font-variant-numeric: tabular-nums; }
+.health [data-state='Stale'] td:nth-child(2), .health [data-state='Degraded'] td:nth-child(2) { font-weight: 700; color: var(--hem); }
+
+.note .links { max-width: none; margin-top: var(--s7); }
+.note-end { min-height: 60vh; padding: var(--s8) var(--gutter); }
+.note-end .email { display: inline-block; margin: var(--s4) 0; padding: .25em .5em .35em; background: var(--ink); color: var(--paper); font-size: var(--size-lead); font-weight: 700; text-decoration-color: var(--chute); text-decoration-thickness: .12em; text-underline-offset: .16em; }
+.note-end .email:hover { background: var(--paper); color: var(--ink); }
