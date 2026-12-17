@@ -54,10 +54,11 @@ export const flight = {
   satellite: {
     title: 'ALEASAT mission control',
     paragraphs: [
-      'ALEASAT is a student CubeSat in a European Space Agency test program, planned to launch on SpaceX in 2028.',
+      'ALEASAT is a student CubeSat in a European Space Agency test program, planned to launch on SpaceX in 2028. In June 2026 the team spent three weeks shaking, heating and freezing it at ESA’s test facility in Belgium.',
       'I built the React components operators use to watch its telemetry and send it commands, working from Figma designs.',
     ],
     links: [
+      { label: 'ESA’s story on the tests', href: 'https://education.esa.int/three_weeks_five_tests_aleasat_one_step_closer_to_space/' },
       { label: 'ALEASAT website', href: 'https://www.aleasat.space/' },
       { label: 'ALEASAT code', href: 'https://github.com/jumiknows/Aleasat-Mission-Software' },
     ],
@@ -137,7 +138,7 @@ export const moreCode = [
   {
     title: 'SFU Satellite website',
     description: 'The team site in React and TypeScript, with a handover guide for people who don’t code.',
-    href: 'https://github.com/jumiknows/sfusat_website',
+    href: 'https://sfusat.org/',
   },
   {
     title: 'Silly Goose',

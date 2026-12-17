@@ -56,7 +56,7 @@ function FlapOrFlop() {
       <p className="role">StormHacks 2026, team of four. TypeScript, Phaser, MediaPipe</p>
       <div className="prose">
         <p>Flap your arms at your webcam and a pigeon flies. We built it in 24 hours, dressed for the job.</p>
-        <p>I wrote the game itself: flight physics, obstacles, the cat that swipes at you, and difficulty that climbs with altitude. I also programmed the arm-flap and head-tilt controls, then spent day two cutting the lag between your arm and the bird.</p>
+        <p>I wrote the game itself: flight physics, obstacles, the cat that swipes at you, and difficulty that climbs with altitude. A teammate got the webcam tracking working first. I rebuilt the arm-flap and head-tilt controls on top of it overnight, to cut the lag between your arm and the bird.</p>
       </div>
       <p className="links">
         <a className="button button-main" href="https://flap-or-flop.tech">Play Flap or Flop</a>

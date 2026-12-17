@@ -50,7 +50,7 @@ export function Community() {
         </dl>
         <div className="photos photos-3">
           <Photo src="outreach-booth" alt="Ernest and three teammates behind a table of satellite models" caption="Satellites at the Surrey City Orchestra’s space concert" />
-          <Photo src="mountainhacks" alt="Ernest and another volunteer at a hackathon check-in table" caption="Volunteering at MountainHacks check-in" />
+          <Photo src="mountainhacks" alt="Ernest and another volunteer at a hackathon check-in table" caption="Volunteering at the Mountain Madness hackathon" />
           <Photo src="stormhacks-2025" alt="Ernest and two teammates at a hackathon table with laptops" caption="StormHacks 2025" />
         </div>
       </div>
