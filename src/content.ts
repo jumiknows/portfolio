@@ -33,7 +33,7 @@ export const quick = [
 
 export const flight = {
   heading: 'Flight software at 30 km',
-  intro: 'I spent three years on student spacecraft with the SFU Satellite Design Team and UBC Orbit, as Vice President, Embedded Systems Lead and mission operations developer.',
+  intro: 'I spent three years on student spacecraft with the SFU Satellite Design Team and UBC Orbit, as Vice President, Embedded Systems Lead and mission operations developer. Our balloon reached 30 km. Our satellite is in a European Space Agency test program.',
   balloon: {
     title: 'Balloon4 flight computer',
     paragraphs: [

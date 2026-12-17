@@ -6,7 +6,7 @@ import { Safe } from './Safe'
 export function Flight() {
   const { balloon, rewrite, satellite } = flight
   return (
-    <section className="sheet" id="flight" data-km="17" data-view="sheet" aria-labelledby="flight-title">
+    <section className="sheet" id="flight" data-km="27" data-view="sheet" aria-labelledby="flight-title">
       <div className="inner">
         <h2 id="flight-title">{flight.heading}</h2>
         <p className="intro">{flight.intro}</p>
