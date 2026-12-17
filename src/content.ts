@@ -39,7 +39,7 @@ export const flight = {
     title: 'Balloon4 flight computer',
     paragraphs: [
       'I led the Python flight software for a high-altitude weather balloon, from design reviews through a 30 km flight. It ran 10+ sensors and subsystems on a Raspberry Pi Zero.',
-      'When the camera wouldn’t record, I found a Linux workaround so we still got flight video.',
+      'When the camera wouldn’t record, I found a Linux workaround so it could film the flight.',
     ],
     link: { label: 'Balloon4 code', href: 'https://github.com/jumiknows/Balloon4-Flight-Computer' },
   },
