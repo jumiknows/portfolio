@@ -137,7 +137,7 @@ test('you can ride with Stitch to the sea and come back to the same place', asyn
 
 // Phones once stretched every opened photo to its full height
 test('an opened photo keeps its shape and fits the screen', async ({ page }) => {
-  for (const name of [/stickers/i, /satellite/i, /Scotland|flag/i]) {
+  for (const name of [/duck/i, /satellite/i, /LEGO/i]) {
     const photo = page.locator('.photo').filter({ visible: true }).and(page.getByRole('button', { name })).first()
     await photo.click()
     const image = page.locator('.lightbox img')
@@ -153,13 +153,13 @@ test('no photo is cropped', async ({ page }) => {
   const cropped = await page.evaluate(async () => {
     const panels = document.querySelectorAll<HTMLElement>('.panel')
     panels.forEach((panel) => { panel.removeAttribute('hidden'); panel.dataset.open = 'true' })
-    document.querySelector<HTMLDetailsElement>('.more-photos')!.open = true
-    const photos = [...document.querySelectorAll<HTMLImageElement>('.photo img')]
+    document.querySelectorAll('details').forEach((details) => { details.open = true })
+    const photos = [...document.querySelectorAll<HTMLImageElement>('.photo img, .card img')]
     const bad: string[] = []
     for (const photo of photos) {
       photo.loading = 'eager'
       await photo.decode()
-      const box = photo.parentElement!.getBoundingClientRect()
+      const box = (photo.closest('.photo') ?? photo).getBoundingClientRect()
       if (Math.abs(box.width / box.height / (photo.naturalWidth / photo.naturalHeight) - 1) > 0.02) bad.push(photo.src)
     }
     return bad
@@ -183,6 +183,7 @@ test('nothing jumps while you scroll', async ({ page }) => {
 test('meets WCAG 2.2 AA with every project open', async ({ page }) => {
   test.slow() // Six full audits
   await scrollThrough(page)
+  await page.evaluate(() => document.querySelectorAll('details').forEach((details) => { details.open = true }))
   const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']
   for (const id of ['cpu-simulator', 'wildfire-model', 'arm-flap-game', 'screen-privacy', 'image-lab', 'street-in-3d']) {
     const button = page.locator(`#${id} button`)
@@ -242,6 +243,31 @@ test('each project has its own link', async ({ page }) => {
   await expect(page.getByText('nearly twice as many fires')).toBeVisible()
 })
 
+// Closing a tall project further up used to pull the next one out from under the mouse
+test('a picture stays where you clicked it', async ({ page }) => {
+  await page.locator('#wildfire-model button').click()
+  const next = page.locator('#street-in-3d button')
+  await next.scrollIntoViewIfNeeded()
+  const before = await next.boundingBox()
+  await next.click()
+  await expect(page.locator('#wildfire-model button')).toHaveAttribute('aria-expanded', 'false')
+  await expect(page.getByRole('heading', { name: '3D street walkthrough' })).toBeVisible()
+  expect(Math.abs((await next.boundingBox())!.y - before!.y)).toBeLessThan(2)
+  await next.click()
+  await expect(next).toHaveAttribute('aria-expanded', 'false')
+})
+
+test('every job shows its best result before you open it', async ({ page }) => {
+  const jobs = page.locator('.job')
+  await expect(jobs).toHaveCount(4)
+  for (const job of await jobs.all()) {
+    await expect(job.locator('.best')).toBeVisible()
+    await expect(job.locator('.more')).toBeHidden()
+    await job.locator('summary').click()
+    await expect(job.locator('.more')).toBeVisible()
+  }
+})
+
 test('flight computer: the 2024 loop hangs, the 2026 one recovers', async ({ page }) => {
   const distance = page.locator('.sensors li').last()
   const cable = distance.getByRole('button')
@@ -262,6 +288,7 @@ test('flight computer: the 2024 loop hangs, the 2026 one recovers', async ({ pag
 
 // The C++ counts one last cycle that empties the pipeline, so 8 simple instructions take 8 + 4 + 1
 test('CPU simulator runs the C++ build', async ({ page }) => {
+  await page.locator('#cpu-simulator button').click()
   await page.locator('.pipeline').scrollIntoViewIfNeeded()
   await expect(page.locator('.score')).toContainText('16 cycles')
   await page.getByRole('button', { name: 'Straight line' }).click()
@@ -325,8 +352,14 @@ test.describe('without motion', () => {
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
   test('every project is readable', async ({ page }) => {
-    for (const title of ['Processor pipeline simulator', 'ESPER', 'Flap or Flop', 'ShareGuard', 'Multimedia Lab', '3D street walkthrough']) {
-      await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible()
+    let end = 0
+    for (const title of ['ESPER', 'Flap or Flop', 'Processor pipeline simulator', 'ShareGuard', '3D street walkthrough', 'Multimedia Lab']) {
+      const heading = page.getByRole('heading', { level: 4, name: title, exact: true })
+      await expect(heading).toBeVisible()
+      // They were all written on top of each other once
+      const top = (await heading.boundingBox())!.y
+      expect(top, title).toBeGreaterThan(end + 200)
+      end = top
     }
   })
 })
