@@ -73,7 +73,7 @@ function Street() {
   return (
     <>
       <h4>Walk a street before it’s built</h4>
-      <p className="role">Capstone with PCI Developments. Unity, desktop and VR</p>
+      <p className="role">Capstone with PCI Developments. Unity and C#, desktop and VR</p>
       <div className="prose">
         <p>Planning drawings are hard to picture. We turned one development into a place you can walk through, in sun, rain or the middle of the night.</p>
         <p>I worked on the desktop version: the minimap, walking and teleporting, traffic, and the weather and lighting controls.</p>

@@ -26,7 +26,7 @@ export const quick = [
   { label: 'Now', value: 'AI engineer intern at Elections Canada, and software engineering intern at Oakmont Industries until the end of December' },
   { label: 'Before', value: '20 months of site reliability work on Canada’s patent filing platform, and AI security research at SFU' },
   { label: 'Results', value: 'Cut release setup for 50+ apps from up to two weeks to a couple of hours. Raised an AI system’s accuracy from 76% to 98% on part of a past project. Led the flight software on a balloon that reached 30 km.' },
-  { label: 'Languages', value: 'Python, Java, Go, TypeScript, JavaScript, C++, SQL, Bash' },
+  { label: 'Languages', value: 'Python, Java, C#, TypeScript, JavaScript, C++, SQL, Bash' },
   { label: 'School', value: 'Computing Science at Simon Fraser University, graduating December 2028' },
   { label: 'Looking for', value: 'A software engineering internship for summer 2028' },
 ] as const
@@ -158,7 +158,7 @@ export const community = {
 } as const
 
 export const skills = [
-  { label: 'Languages', value: 'Python, Java, Go, TypeScript, JavaScript, C++, SQL, Bash' },
+  { label: 'Languages', value: 'Python, Java, C#, TypeScript, JavaScript, C++, SQL, Bash' },
   { label: 'Cloud and DevOps', value: 'Linux, AWS, Docker, Kubernetes, OpenShift, Jenkins, Bamboo, GitHub Actions' },
   { label: 'Frameworks and data', value: 'React, Node.js, GraphQL, REST, Pandas, scikit-learn, Spark, Power BI' },
   { label: 'AI and testing', value: 'Anthropic Claude, Langfuse, MediaPipe, Pytest, JUnit, Playwright, Selenium' },
@@ -171,6 +171,8 @@ export const awards = [
   { title: 'Mayor of Richmond Recognition Award', detail: 'Community contributions' },
   { title: 'AWS Certified AI Practitioner', detail: 'Also a licensed amateur radio operator, VE7 OOH' },
 ] as const
+
+export const desk = { src: 'stitch-desk', alt: 'Ernest coding at his desk while Stitch the tabby cat lies on his closed laptop', caption: 'Pair programming' } as const
 
 /* Order matters: the wall fills each column from top to bottom. */
 // Photos fill rows from left to right. This order keeps the rows close to the same height.

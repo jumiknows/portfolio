@@ -23,6 +23,7 @@
   "outreach-booth": [870, 778],
   "payload": [1100, 620],
   "police-academy": [1400, 1197],
+  "review-app": [1360, 800],
   "salmon": [1200, 795],
   "satellite-team": [1600, 853],
   "scotland": [1400, 928],
@@ -30,6 +31,7 @@
   "soldering": [900, 1332],
   "sony-tour": [1400, 840],
   "stitch-demo": [320, 320],
+  "stitch-desk": [1000, 1328],
   "stitch-gift": [900, 993],
   "stitch-laptop": [1200, 900],
   "stitch-lego": [1200, 550],
@@ -40,6 +42,5 @@
   "unity-day": [1132, 561],
   "unity-rain": [1400, 618],
   "wildfire-map": [922, 564],
-  "y-combinator": [1400, 998],
-  "review-app": [1360, 800]
+  "y-combinator": [1400, 998]
 }
