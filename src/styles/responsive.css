@@ -105,8 +105,15 @@
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
 @media print {
-  .descent, .site-header, .altitude, .block.computer, .pipeline, .actions { display: none; }
+  .skip-link, .descent, .site-header, .altitude, .block.computer, .pipeline, .actions { display: none; }
   .sheet { width: 100%; }
   .hero { min-height: 0; color: var(--ink); }
   .panel[hidden] { content-visibility: visible; }
+  .note-top { min-height: 0; padding: 0; }
+  .note { padding: 0; }
+  .note .inner { padding: 0; }
+  .note-top .tape span, .note pre { padding: 0; background: none; color: var(--ink); }
+  .note figure, .note tr { break-inside: avoid; }
+  .note h2 { break-after: avoid; }
+  .note-end { display: none; }
 }
