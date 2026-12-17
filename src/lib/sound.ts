@@ -1,8 +1,12 @@
 import { air } from './air'
 import { altitude, onCue } from './descent'
+import { ride } from './ride'
 
 /* All sound is synthesized. Wind follows air density, so 30 km is only a whisper. */
 let stop: (() => void) | null = null
+
+/* Phone speakers can't play low notes, so on a phone everything is higher and louder. */
+const onPhone = () => window.matchMedia('(pointer: coarse)').matches
 
 function noise(context: AudioContext): AudioBuffer {
   const buffer = context.createBuffer(1, context.sampleRate * 4, context.sampleRate)
@@ -20,6 +24,11 @@ export function startSound(): boolean {
   if (stop) return true
   let context: AudioContext
   try { context = new AudioContext() } catch { return false }
+  // Firefox reports an error when a player closes before it has finished waking up. Muting quickly does that.
+  const quietly = (change: Promise<void>) => { change.catch(() => {}) }
+  // iPhones can hand back a paused player even inside a tap
+  quietly(context.resume())
+  const phone = onPhone()
   const master = context.createGain()
   master.gain.value = 0.5
   master.connect(context.destination)
@@ -37,12 +46,16 @@ export function startSound(): boolean {
   wind.start()
 
   let scroll = window.scrollY
+  let height = altitude()
   const timer = window.setInterval(() => {
     const density = air(altitude()).hpa / 1013
-    const speed = Math.min(1, Math.abs(window.scrollY - scroll) / 500)
+    // Scrolling makes wind, and so does falling with Stitch
+    const drop = ride.look ? Math.min(0.6, Math.abs(altitude() - height) * 6) : 0
+    const speed = Math.min(1, Math.abs(window.scrollY - scroll) / 500 + drop)
     scroll = window.scrollY
-    windGain.gain.setTargetAtTime((0.12 + 0.9 * density ** 0.6) * (0.35 + speed), context.currentTime, 0.4)
-    band.frequency.setTargetAtTime(260 + 500 * speed + 240 * density, context.currentTime, 0.5)
+    height = altitude()
+    windGain.gain.setTargetAtTime((phone ? 1.8 + 3.3 * density ** 0.6 : 0.12 + 0.9 * density ** 0.6) * (0.35 + speed), context.currentTime, 0.4)
+    band.frequency.setTargetAtTime((phone ? 2.2 : 1) * (260 + 500 * speed + 240 * density), context.currentTime, 0.5)
   }, 160)
 
   const pop = () => {
@@ -62,7 +75,7 @@ export function startSound(): boolean {
     source.buffer = buffer
     const low = context.createBiquadFilter()
     low.type = 'lowpass'
-    low.frequency.value = 170
+    low.frequency.value = phone ? 600 : 170
     const flutter = context.createGain()
     flutter.gain.value = 0.5
     const beat = context.createOscillator()
@@ -85,7 +98,7 @@ export function startSound(): boolean {
     beat.stop(now + 3.6)
   }
   // Never play from a tab nobody is looking at
-  const onHide = () => { void (document.hidden ? context.suspend() : context.resume()) }
+  const onHide = () => { quietly(document.hidden ? context.suspend() : context.resume()) }
   document.addEventListener('visibilitychange', onHide)
 
   const unhook = onCue((name) => { if (name === 'pop') pop(); if (name === 'purr') purr() })
@@ -94,7 +107,7 @@ export function startSound(): boolean {
     window.clearInterval(timer)
     unhook()
     document.removeEventListener('visibilitychange', onHide)
-    void context.close()
+    quietly(context.close())
     stop = null
   }
   return true

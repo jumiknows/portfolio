@@ -36,7 +36,7 @@ test('his full name shows once on the first screen', async ({ page }) => {
     .filter((element) => element.checkVisibility() && element.innerText.includes('Ernest Wong')).length)
   expect(shown).toBe(1)
   await expect(page.locator('.hero').getByRole('link', { name: 'GitHub' })).toBeInViewport()
-  await expect(page.locator('.hero').getByText(/My internships so far/)).toBeInViewport()
+  await expect(page.locator('.hero').getByRole('heading', { name: 'Internships' })).toBeInViewport()
 })
 
 test('every resume link opens the PDF', async ({ page }) => {
@@ -59,16 +59,6 @@ test('the resume is a real PDF under both names', async ({ page, request }) => {
 test('sound starts on the first click and stays muted once muted', async ({ page }) => {
   const heading = page.getByRole('heading', { level: 1 })
   await page.waitForLoadState('networkidle')
-  if (isPhone(page)) {
-    await page.addInitScript(() => {
-      const Real = window.AudioContext
-      window.AudioContext = class extends Real { constructor() { super(); document.body.dataset.audio = 'started' } }
-    })
-    await page.reload({ waitUntil: 'networkidle' })
-    await heading.click()
-    await expect(page.locator('body')).not.toHaveAttribute('data-audio', 'started')
-    return
-  }
   await expect(page.getByRole('button', { name: 'Play sound' })).toBeVisible()
   await heading.click()
   await page.getByRole('button', { name: 'Mute sound' }).click()
@@ -78,6 +68,61 @@ test('sound starts on the first click and stays muted once muted', async ({ page
   await page.reload({ waitUntil: 'networkidle' })
   await heading.click()
   await expect(page.getByRole('button', { name: 'Play sound' })).toBeVisible()
+})
+
+test('the altitude strip takes you to each height', async ({ page }) => {
+  const strip = page.getByRole('navigation', { name: 'Fall to a height' })
+  if (isPhone(page)) { await expect(strip).toBeHidden(); return }
+  for (const [stop, words] of [['11 km', /Airliners cruise/], ['0 km', /Catch me when I land/], ['30 km', /build software/]] as const) {
+    await strip.getByRole('link', { name: stop, exact: true }).click()
+    await expect(page.getByText(words).first()).toBeInViewport()
+    await expect(strip.getByRole('link', { name: stop, exact: true })).toHaveAttribute('aria-current', 'true')
+  }
+})
+
+// The test machines have no graphics card, so this checks everything on the ride except the picture
+test('you can ride with Stitch to the sea and come back to the same place', async ({ page }) => {
+  // Some machines start the scene, find it slow and stop it, which would end the ride halfway through
+  await page.addInitScript(() => {
+    const real = HTMLCanvasElement.prototype.getContext as (...args: unknown[]) => unknown
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...args: unknown[]) { return args[0] === 'webgl2' ? null : real.apply(this, args) } as typeof HTMLCanvasElement.prototype.getContext
+  })
+  await page.reload()
+  const start = page.locator('.hero').getByRole('button', { name: 'Ride with Stitch' })
+  await expect(start, 'needs the live scene').toBeHidden()
+  await page.evaluate(() => document.body.classList.add('scene-live'))
+  await start.click()
+  const place = await page.evaluate(() => window.scrollY)
+  const ride = page.getByRole('dialog', { name: 'Riding with Stitch' })
+  await expect(ride.getByText('Stitch is ready for launch')).toBeInViewport()
+  await expect(page.getByRole('heading', { level: 1 })).toBeHidden()
+  for (const button of await ride.getByRole('button').all()) await expect(button).toBeInViewport({ ratio: 1 })
+  const { violations } = await new AxeBuilder({ page }).include('.ride').analyze()
+  expect(violations.map((v) => v.id)).toEqual([])
+  await page.keyboard.press('ArrowDown')
+  await ride.getByRole('button', { name: '30 km', exact: true }).click()
+  await expect(ride.getByText('Pop. 30 km up')).toBeVisible()
+  await ride.getByRole('button', { name: '0 km', exact: true }).click()
+  await expect(ride.getByText('Splashdown')).toBeVisible()
+  await expect(ride.getByRole('link', { name: 'Email Ernest' })).toBeInViewport()
+  await page.keyboard.press('Escape')
+  await expect(ride).toBeHidden()
+  expect(await page.evaluate(() => window.scrollY)).toBeCloseTo(place, 0)
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await expect(start).toBeFocused()
+})
+
+// Phones once stretched every opened photo to its full height
+test('an opened photo keeps its shape and fits the screen', async ({ page }) => {
+  for (const name of [/stickers/i, /satellite/i, /Scotland|flag/i]) {
+    const photo = page.locator('.photo').filter({ visible: true }).and(page.getByRole('button', { name })).first()
+    await photo.click()
+    const image = page.locator('.lightbox img')
+    await expect(image).toBeInViewport({ ratio: 1 })
+    await expect.poll(() => image.evaluate((img: HTMLImageElement) => Math.abs(img.width / img.height / (img.naturalWidth / img.naturalHeight) - 1))).toBeLessThan(0.02)
+    await expect(page.locator('.lightbox').getByRole('button', { name: 'Close' })).toBeInViewport({ ratio: 1 })
+    await page.keyboard.press('Escape')
+  }
 })
 
 // Cropping to a fixed shape once cut two co-hosts out of their own photo

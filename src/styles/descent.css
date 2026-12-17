@@ -17,13 +17,16 @@
 .readout { display: flex; gap: var(--s3); font-variant-numeric: tabular-nums; color: var(--tape); }
 .switches { display: flex; }
 .switches button { min-width: 7rem; min-height: 2.75rem; padding: 0 var(--s2); border: 0; background: none; font-size: var(--size-small); color: #c9d4ec; }
+.sound svg { display: none; width: 1.5rem; height: 1.5rem; fill: none; stroke: currentcolor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.sound svg path:first-child { fill: currentcolor; }
 
 .hero { min-height: 100svh; padding: calc(var(--bar) + 5vh) var(--gutter) var(--s6); display: flex; flex-direction: column; align-items: flex-start; color: var(--paper); }
-.hero h1 { max-width: 15em; font-size: var(--size-title); line-height: 1.15; text-wrap: balance; }
+.hero h1 { max-width: 15em; margin-bottom: var(--s4); font-size: var(--size-title); line-height: 1.15; text-wrap: balance; }
 .hero h1 span:first-child { display: block; }
 .surname { display: none; font: inherit; }
-.hero-lead { font-weight: 700; }
-.hero-before { display: block; font-weight: 400; }
+.hero-lead { font: 700 var(--size-small)/1.6 var(--body); color: var(--tape); }
+.hero-jobs { margin-bottom: var(--s3); }
+.hero-jobs li { display: grid; grid-template-columns: 12.5rem 9rem auto; gap: var(--s4); justify-content: start; }
 .hero-facts { max-width: 60vw; margin-top: auto; padding: var(--s4) var(--s5); background: var(--ink); }
 .hero-links { display: flex; flex-wrap: wrap; gap: 0 var(--s5); margin-top: var(--s2); }
 .hero .actions { margin-top: var(--s4); }
@@ -45,3 +48,32 @@
 .landing summary { padding: var(--s4) var(--s5); font-weight: 700; }
 .landing summary:hover { text-decoration: underline; }
 .landing details p { padding: 0 var(--s5) var(--s4); }
+
+/* Stops on the way down */
+.strip { position: fixed; z-index: 5; right: var(--s5); top: 50%; transform: translateY(-50%); height: min(24rem, 60vh); }
+.strip ul { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; border-right: 3px solid var(--paper); }
+.strip a, .strip button { display: flex; align-items: center; justify-content: center; min-width: 3.5rem; min-height: 2.75rem; margin: 0 var(--s4) 0 0; padding: 0 var(--s2); border: 0; background: var(--ink); color: var(--paper); font-size: var(--size-small); font-variant-numeric: tabular-nums; text-decoration: none; }
+.strip li span { white-space: pre; }
+.strip a:hover, .strip button:hover { text-decoration: underline; text-decoration-color: var(--chute); text-decoration-thickness: .16em; text-underline-offset: .3em; }
+.strip [aria-current] { background: var(--tape); color: var(--ink); font-weight: 700; }
+.strip-marker { position: absolute; right: 0; top: calc(1.375rem + var(--at, 0) * (100% - 2.75rem)); width: 1rem; height: 1rem; transform: translate(50%, -50%); border: 2px solid var(--ink); background: var(--chute); pointer-events: none; }
+
+/* Riding with Stitch. The page stays in place underneath, so it comes back exactly where it was. */
+.riding main, .riding > #root > .strip, .riding .site-header { visibility: hidden; }
+.ride { user-select: none; -webkit-user-select: none; width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: var(--paper); overflow: hidden; overscroll-behavior: contain; }
+.ride::backdrop { background: none; }
+.ride-sky { position: absolute; inset: 0; cursor: grab; touch-action: none; }
+.ride-sky:active { cursor: grabbing; }
+.ride-top { position: absolute; left: var(--gutter); top: var(--s5); padding: var(--s3) var(--s4); background: var(--ink); pointer-events: none; }
+.ride-top h2 { font-size: var(--size-text); }
+.ride-top h2:focus { outline: 0; box-shadow: none; }
+.ride-readout { min-width: 19rem; display: flex; gap: var(--s3); font-size: var(--size-small); font-variant-numeric: tabular-nums; color: var(--tape); }
+.ride-close { position: absolute; right: var(--s5); top: var(--s5); display: flex; gap: var(--s2); }
+.ride-foot { position: absolute; left: var(--gutter); bottom: var(--s6); display: grid; gap: var(--s4); pointer-events: none; }
+.ride-foot .actions { pointer-events: auto; }
+.ride .tape { color: var(--ink); font-size: var(--size-heading); }
+.ride .tape-small { color: var(--paper); }
+.ride .tape-small { margin-top: var(--s2); font-size: var(--size-text); }
+.ride .sound { padding: 0; min-width: 3rem; justify-content: center; }
+.ride .sound svg { display: block; }
+.ride .sound span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

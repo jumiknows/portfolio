@@ -7,7 +7,14 @@
 }
 @media (max-width: 62rem) {
   :root { --sheet: 100%; --size-name: 11.5vw; }
-  .switches { display: none; }
+  /* The bar is short on room, so sound becomes a speaker and Pause motion moves to the first screen */
+  .switches .needs-scene { display: none; }
+  .switches svg { display: block; margin: auto; }
+  /* Sheets fill the screen here, so the strip only comes along on a ride */
+  #root > .strip { display: none; }
+  .scene-live .hero .pop { display: none; }
+  .switches button { min-width: 2.75rem; margin-right: calc(-1 * var(--s2)); padding: 0; }
+  .switches span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   body.scene-live .narrow-only { display: inline-flex; }
   .hero h1 { max-width: 13em; line-height: 1.34; }
   .hero-facts { max-width: 62vw; }
@@ -41,9 +48,9 @@
 }
 @media (max-width: 40rem) {
   :root { --size-heading: 1.375rem; --size-lead: 1.25rem; }
-  .site-header { gap: var(--s3); padding-right: var(--gutter); }
+  .site-header { gap: var(--s2); padding-right: var(--gutter); }
   .site-header .brand, .site-header .readout span:last-child { display: none; }
-  .site-header nav { gap: var(--s4); }
+  .site-header nav { gap: var(--s3); }
   .site-header nav a[href='#flight'], .site-header nav a[href='#about'] { display: none; }
   .note-header .brand { display: block; }
   .note-header nav a[href$='#flight'], .note-header nav a[href$='#contact'] { display: none; }
@@ -59,6 +66,9 @@
   .surname { display: inline; }
   .hero-facts { max-width: none; padding: var(--s3) var(--s4); font-size: var(--size-small); line-height: 1.45; }
   .hero h1 { max-width: 14em; margin-bottom: calc(3 * var(--s7)); font-size: var(--size-heading); }
+  .hero-jobs { margin-bottom: var(--s2); }
+  .hero-jobs li { grid-template-columns: 10.75rem auto; gap: var(--s2); }
+  .hero-jobs .when { display: none; }
   .hero .actions { gap: var(--s2); }
   .hero .button { padding: var(--s1) var(--s3); min-height: 2.75rem; font-size: var(--size-small); }
   .pairs, .more-code ul, .guard, .media { grid-template-columns: 1fr; }
@@ -75,18 +85,36 @@
   .quick dl > div { display: block; }
   .quick img { margin: var(--s5) var(--s5) 0; }
 }
+@media (max-width: 40rem) {
+  .ride-top, .ride-foot { left: var(--s4); }
+  .ride-top { top: var(--s4); }
+  .ride-close { right: var(--s4); top: var(--s4); }
+  .ride-top h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ride-readout { min-width: 0; flex-direction: column; gap: 0; line-height: 1.4; }
+  .ride-close .button { min-height: 2.75rem; min-width: 2.75rem; font-size: var(--size-small); }
+  .ride-close .button:not(.sound) { padding: 0 var(--s4); }
+  .ride-foot { right: var(--s4); bottom: var(--s4); }
+  .ride .strip { right: var(--s4); top: 42%; height: 17rem; }
+  .ride .strip li span { display: none; }
+  .ride .strip button { min-width: 2.75rem; }
+  .ride .actions { gap: var(--s2); }
+  .ride .actions .button { padding: var(--s1) var(--s3); min-height: 2.75rem; font-size: var(--size-small); }
+}
+@media (max-width: 23rem) {
+  .site-header .readout { display: none; }
+}
 /* Small phones keep the buttons on the first screen */
 @media (max-width: 40rem) and (max-height: 44rem) {
   .hero h1 { margin-bottom: var(--s4); }
 }
 @media (max-width: 40rem) and (max-height: 41rem) {
-  .hero-before { display: none; }
+  .hero-jobs .when { display: none; }
 }
 /* A phone on its side */
 @media (max-width: 62rem) and (max-height: 30rem) {
   .hero { padding-top: calc(var(--bar) + var(--s4)); }
   .hero h1 { max-width: 26em; margin-bottom: var(--s4); font-size: var(--size-heading); }
-  .hero-before { display: none; }
+  .hero-jobs .when { display: none; }
 }
 /* Fingers need bigger targets than a mouse */
 @media (pointer: coarse) {
@@ -105,7 +133,7 @@
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
 @media print {
-  .skip-link, .descent, .site-header, .altitude, .block.computer, .pipeline, .actions { display: none; }
+  .skip-link, .descent, .strip, .site-header, .altitude, .block.computer, .pipeline, .actions { display: none; }
   .sheet { width: 100%; }
   .hero { min-height: 0; color: var(--ink); }
   .panel[hidden] { content-visibility: visible; }

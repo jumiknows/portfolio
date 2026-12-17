@@ -14,9 +14,13 @@ export const profile = {
   // Phones have no room for the name in the header, so the greeting carries it there
   surname: ' Wong',
   headline: 'I build software for things you can’t easily go back and fix.',
-  // Add the next internship here when it starts
-  lead: 'My internships so far: AI agents at Oakmont Industries, data at Elections Canada, and site reliability for Canada’s patent filing platform.',
-  before: 'There I cut release setup for 50+ government apps from up to two weeks to a couple of hours.',
+  // Newest first. Add the next internship at the top when it starts.
+  jobs: [
+    { where: 'Elections Canada', what: 'AI engineering', when: 'May 2026 to now' },
+    { where: 'Oakmont Industries', what: 'AI agents', when: 'Sep to Dec 2026' },
+    { where: 'Government of Canada', what: 'Site reliability', when: 'Jan 2025 to Aug 2026' },
+  ],
+  proof: 'Biggest win so far: I cut release setup for 50+ government apps from up to two weeks to a couple of hours.',
   facts: [
     'Computing Science at Simon Fraser University, graduating December 2028',
     'Looking for software and AI engineering internships for summer 2028',
@@ -30,6 +34,24 @@ export const quick = [
   { label: 'Languages', value: 'Python, Java, C#, TypeScript, JavaScript, C++, SQL, Bash' },
   { label: 'School', value: 'Computing Science at Simon Fraser University, graduating December 2028' },
   { label: 'Looking for', value: 'A software or AI engineering internship for summer 2028' },
+] as const
+
+/* Said one at a time while riding with Stitch. First the way up, then the way down. */
+export const climbNotes = [
+  { km: 0, title: 'Stitch is ready for launch', text: 'Drag to look around, or tap him.' },
+  { km: 1.2, title: 'Up through the clouds', text: 'A real balloon needs over an hour. This one’s in a hurry.' },
+  { km: 12, title: 'Higher than the airliners', text: 'The balloon swells as the air gets thinner.' },
+  { km: 25, title: 'Any second now', text: 'It keeps swelling until it pops.' },
+] as const
+export const fallNotes = [
+  { km: 30, title: 'Pop. 30 km up', text: 'Our real one got this high too.' },
+  { km: 27, title: 'Almost all the air is below you', text: 'That’s why the sky is so dark.' },
+  { km: 22, title: 'Water boils at body heat up here', text: 'People need a pressure suit. Stitch says he’s fine.' },
+  { km: 17, title: 'The coldest part of the fall', text: 'It’s −56 °C. Stitch brought his own coat.' },
+  { km: 11.5, title: 'Airliners cruise here', text: 'Somebody in a window seat has questions.' },
+  { km: 5.5, title: 'Half the air is above you now', text: 'The other half is still to come.' },
+  { km: 2.3, title: 'Into the clouds', text: 'That’s Vancouver down there.' },
+  { km: 0.02, title: 'Splashdown', text: 'Stitch would like a towel. I’d like an internship for summer 2028.' },
 ] as const
 
 export const flight = {

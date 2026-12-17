@@ -4,6 +4,7 @@ import { test } from 'node:test'
 import { air } from '../src/lib/air.ts'
 import { FlightComputer } from '../src/lib/flightComputer.ts'
 import { Pace } from '../src/lib/pace.ts'
+import { alongStops, flightHeight, heightAt, progressAt, STOPS } from '../src/lib/ride.ts'
 import { loadPipeline, type Step } from '../src/lib/pipeline.ts'
 
 const near = (a: number, b: number, within: number) => assert.ok(Math.abs(a - b) <= within, `${a} is not within ${within} of ${b}`)
@@ -82,4 +83,21 @@ test('a slow device steps down, recovers once, and stops only when it has to', (
   assert.deepEqual(run(pace, 40, 60), [0.85])
   assert.deepEqual(run(pace, 16, 180), [1])
   assert.deepEqual(run(pace, 90, 4 * 28), [0.85, 0.7, 0.55, 'stop']) // 28 of these frames fill 2.5 seconds
+})
+
+test('a ride falls the whole way and its stops land where they say', () => {
+  assert.equal(heightAt(0), 30)
+  assert.equal(heightAt(1), 0)
+  assert.deepEqual([-1, 0, 1].map(flightHeight), [0, 30, 0])
+  for (const km of STOPS) near(heightAt(progressAt(km)), km, 0.001)
+  for (let i = 0; i < 50; i += 1) assert.ok(heightAt(i / 50) > heightAt((i + 1) / 50))
+  assert.deepEqual(STOPS.map(alongStops), [0, 0.25, 0.5, 0.75, 1])
+  near(alongStops(24.5), 0.125, 1e-9)
+})
+
+test('the facts on the ride match the air model', () => {
+  // Water boils at 37 °C under 62.8 hPa
+  assert.ok(air(22).hpa < 62.8 && air(17.1).hpa > 62.8)
+  assert.equal(Math.round(air(17).celsius), -56)
+  near(air(5.5).hpa / 1013.25, 0.5, 0.01)
 })

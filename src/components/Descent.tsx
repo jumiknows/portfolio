@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { altitude, calm, onCue, onDescent, type View } from '../lib/descent'
 import { isPaused } from '../lib/motion'
 import { Pace } from '../lib/pace'
+import { ride } from '../lib/ride'
 import type { Flight, Quality } from '../scene/flight'
 
 /* The falling payload behind the page. Real-time WebGL where the device can manage it,
@@ -16,12 +17,14 @@ const wide: Record<View, Frame> = {
   sheet: { focus: 0.835, lift: -0.3, size: 0.86, tilt: 0 },
   open: { focus: 0.72, lift: -0.42, size: 1.06, tilt: 0 },
   sea: { focus: 0.74, lift: -0.42, size: 1.02, tilt: 0 },
+  ride: { focus: 0.56, lift: -0.42, size: 1.06, tilt: 0 },
 }
 const narrow: Record<View, Frame> = {
   hero: { focus: 0.78, lift: 0.04, size: 0.27, tilt: 0 },
   sheet: { focus: 0.5, lift: -0.5, size: 0.62, tilt: 0 },
   open: { focus: 0.5, lift: -0.74, size: 0.6, tilt: 0 },
   sea: { focus: 0.62, lift: -0.7, size: 0.5, tilt: 0 },
+  ride: { focus: 0.5, lift: -0.74, size: 0.6, tilt: 0 },
 }
 
 // ?scene=high or ?scene=low skips the device checks, for testing
@@ -79,7 +82,7 @@ export function Descent() {
       let last = performance.now()
       let view: View = 'hero'
       let covered = false
-      const pace = new Pace()
+      let pace = new Pace()
       let nap = 0
       const small = window.matchMedia('(max-width: 62rem)')
       const aim = () => scene.set((small.matches ? narrow : wide)[view])
@@ -88,7 +91,8 @@ export function Descent() {
         view = descent.view
         scene.set({ km: descent.km })
         aim()
-        if (descent.km < 29.6) scene.pop()
+        if (ride.look) { if (ride.rising) scene.reset(); else scene.pop() }
+        else if (descent.km < 29.6) scene.pop()
         else if (descent.km > 29.97) scene.reset()
       }))
       cleanups.push(onCue((name) => {
@@ -114,10 +118,13 @@ export function Descent() {
 
       let y = window.scrollY
       const onScroll = () => { scene.push(Math.max(-1.4, Math.min(1.4, (window.scrollY - y) / 130))); y = window.scrollY }
-      const open = (target: EventTarget | null) => !(target as Element | null)?.closest?.('a, button, dialog, .sheet, header')
+      const open = (target: EventTarget | null) => {
+        const element = target as Element | null
+        return Boolean(element?.closest?.('.ride-sky')) || !element?.closest?.('a, button, dialog, .sheet, header')
+      }
       const onMove = (event: PointerEvent) => {
         if (event.pointerType !== 'mouse') return
-        scene.look((event.clientX / window.innerWidth) * 2 - 1, 1 - (event.clientY / window.innerHeight) * 2)
+        if (!ride.look) scene.look((event.clientX / window.innerWidth) * 2 - 1, 1 - (event.clientY / window.innerHeight) * 2)
         document.body.classList.toggle('can-touch', open(event.target) && scene.hit(event.clientX, event.clientY) !== null)
       }
       const onClick = (event: MouseEvent) => {
@@ -146,11 +153,17 @@ export function Descent() {
         const gap = time - last
         last = time
         if (document.hidden) return
-        scene.frame(isPaused() ? 0 : Math.min(gap, 100) / 1000, !covered)
-        if (covered || forcedQuality()) return
+        scene.ride(ride.look)
+        const hidden = covered && !ride.look
+        scene.frame(isPaused() ? 0 : Math.min(gap, 100) / 1000, !hidden)
+        if (hidden || forcedQuality()) return
         const next = pace.next(gap)
-        if (next === 'stop') stop()
-        else if (next !== null) scene.scale(next)
+        if (next === 'stop') {
+          // Browsers also slow down pages in covered windows. If one frame is still quick, the device is fine.
+          scene.scale(1)
+          if (scene.cost() > 60) stop()
+          else pace = new Pace()
+        } else if (next !== null) scene.scale(next)
       }
       frame = requestAnimationFrame(loop)
     }
