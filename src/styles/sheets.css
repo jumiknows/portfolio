@@ -16,14 +16,10 @@
 .photo img { width: 100%; height: auto; }
 .photo:focus-visible { outline-offset: -6px; }
 figcaption { padding-top: var(--s2); font-size: var(--size-small); line-height: 1.4; color: var(--quiet); }
-.bleed .photo { aspect-ratio: 2.2; }
-.bleed .photo img { height: 100%; object-fit: cover; object-position: 50% 62%; }
 .bleed figcaption { padding: var(--s2) var(--gutter) 0; }
-.photos { display: grid; gap: var(--s4); margin-top: var(--s6); }
-.photos-2 { grid-template-columns: 1fr 1fr; }
-.photos-3 { grid-template-columns: repeat(3, 1fr); }
-.photos .photo { aspect-ratio: 4 / 3; }
-.photos .photo img { height: 100%; object-fit: cover; }
+/* Photos side by side share one height and are never cropped. A fixed box cuts off the tallest people. */
+.photos { display: flex; align-items: flex-start; gap: var(--s4); margin-top: var(--s6); }
+.photos figure { flex: var(--shape) 1 0; min-width: 0; }
 
 .block { padding: var(--s8) var(--gutter); background: var(--ink); color: var(--paper); }
 .oakmont { background: var(--board); }
@@ -78,7 +74,7 @@ figcaption { padding-top: var(--s2); font-size: var(--size-small); line-height: 
 .quick::backdrop, .lightbox::backdrop { background: rgb(6 11 30 / .82); }
 .quick { width: min(58rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); overflow: auto; }
 .quick > div { display: grid; grid-template-columns: 15rem 1fr; }
-.quick img { width: 100%; height: 100%; object-fit: cover; grid-row: 1 / span 3; }
+.quick img { width: calc(100% - var(--s6)); height: auto; margin: var(--s6) 0 0 var(--s6); grid-row: 1 / span 3; }
 .quick h2 { padding: var(--s6) var(--s6) 0; font-size: var(--size-heading); }
 .quick dl { padding: var(--s5) var(--s6) 0; line-height: 1.45; }
 .quick dl > div { display: grid; grid-template-columns: 7.5rem 1fr; gap: var(--s4); }
