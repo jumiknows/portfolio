@@ -93,8 +93,8 @@ const projects: readonly Project[] = [
   { id: 'wildfire-model', tab: 'Wildfire model', panel: <Esper /> },
   { id: 'arm-flap-game', tab: 'Arm-flap game', panel: <FlapOrFlop /> },
   { id: 'screen-privacy', tab: 'Screen privacy', panel: <Safe message={broken}><ShareGuardDemo /></Safe> },
-  { id: 'image-lab', tab: 'Image lab', panel: <Safe message={broken}><MediaLabDemo /></Safe> },
   { id: 'street-in-3d', tab: '3D street', panel: <Street /> },
+  { id: 'image-lab', tab: 'Image lab', panel: <Safe message={broken}><MediaLabDemo /></Safe> },
 ]
 
 export function Projects() {

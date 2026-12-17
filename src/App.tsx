@@ -17,7 +17,7 @@ export default function App() {
       <SiteHeader />
       <main id="main">
         <Hero />
-        <Altitude id="falling" km={29} title="30 km up. About 1% of the air is left.">It’s −47 °C out there, and Stitch is sitting on the flight computer.</Altitude>
+        <Altitude id="falling" km={29} title="30 km up. About 1% of the air is left.">It’s −47 °C out there, and Stitch is sitting on the flight computer. <i className="needs-scene">You can pet him.</i></Altitude>
         <Flight />
         <Altitude km={19} title="19 km. Cosmic rays peak around here.">That’s what the Geiger counter was for.</Altitude>
         <Work />
