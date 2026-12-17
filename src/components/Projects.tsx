@@ -31,7 +31,7 @@ function Esper() {
       <div className="beside beside-even">
         <div className="prose">
           <p>Tell ESPER where you want to camp. It checks the weather and the wildfire risk, then helps you pick the gear, by voice or by waving at it.</p>
-          <p>I trained the wildfire models on 18,299 U.S. fire reports and NASA data, then tested them on two years they had never seen. The riskiest tenth of the predictions held 58% of the fires. Counting past fires got 46%.</p>
+          <p>I trained the wildfire models on 18,299 U.S. fire reports and NASA data, then tested them on two years they had never seen. With only 20 map squares to flag each day, they caught nearly twice as many fires as counting past fires did.</p>
           <p>I also wrote the adapters that pull products from 11 retailers like Best Buy and eBay.</p>
         </div>
         <div>

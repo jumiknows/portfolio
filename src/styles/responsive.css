@@ -53,6 +53,7 @@
   .hero .button { padding: var(--s1) var(--s3); min-height: 2.75rem; font-size: var(--size-small); }
   .pairs, .more-code ul, .guard, .media { grid-template-columns: 1fr; }
   .score { min-height: 2lh; }
+  .computer pre { padding: var(--s4); white-space: pre-wrap; }
   .photos { gap: var(--s3); }
   .photos-3 { flex-wrap: wrap; }
   .photos-3 figure:first-child { flex-basis: 100%; }
@@ -66,7 +67,9 @@
 }
 /* Small phones keep the buttons on the first screen */
 @media (max-width: 40rem) and (max-height: 44rem) {
-  .hero h1 { margin-bottom: var(--s7); }
+  .hero h1 { margin-bottom: var(--s4); }
+}
+@media (max-width: 40rem) and (max-height: 41rem) {
   .hero-before { display: none; }
 }
 /* A phone on its side */

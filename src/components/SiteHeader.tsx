@@ -15,7 +15,8 @@ const sections = [
 // Remembered, so someone who mutes the page only does it once
 const soundKey = 'sound'
 const mutedBefore = () => { try { return localStorage.getItem(soundKey) === 'off' } catch { return false } }
-const loadSound = () => import('../lib/sound')
+// Null when the download fails or the visitor leaves first. The page just stays quiet.
+const loadSound = () => import('../lib/sound').catch(() => null)
 
 export function SiteHeader() {
   const height = useRef<HTMLSpanElement>(null)
@@ -71,9 +72,10 @@ export function SiteHeader() {
 
   async function toggleSound() {
     startByItself.current = false
-    const { startSound, stopSound } = await loadSound()
-    if (sound) stopSound()
-    setSound(sound ? false : startSound())
+    const player = await loadSound()
+    if (!player) return
+    if (sound) player.stopSound()
+    setSound(sound ? false : player.startSound())
     try { localStorage.setItem(soundKey, sound ? 'off' : 'on') } catch { /* Still works for this visit */ }
   }
 

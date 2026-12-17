@@ -23,6 +23,7 @@
 .hero h1 span:first-child { display: block; }
 .surname { display: none; font: inherit; }
 .hero-lead { font-weight: 700; }
+.hero-before { display: block; font-weight: 400; }
 .hero-facts { max-width: 60vw; margin-top: auto; padding: var(--s4) var(--s5); background: var(--ink); }
 .hero-links { display: flex; flex-wrap: wrap; gap: 0 var(--s5); margin-top: var(--s2); }
 .hero .actions { margin-top: var(--s4); }
