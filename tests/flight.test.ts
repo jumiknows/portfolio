@@ -101,3 +101,21 @@ test('the facts on the ride match the air model', () => {
   assert.equal(Math.round(air(17).celsius), -56)
   near(air(5.5).hpa / 1013.25, 0.5, 0.01)
 })
+
+test('a middling laptop gets a softer picture until it runs smoothly, and then it stays put', () => {
+  const pace = new Pace()
+  let scale = 1
+  const steps: number[] = []
+  for (let i = 0; i < 2400; i += 1) {
+    // Drawing time follows the number of pixels, and the screen refreshes every 16.7 ms at best
+    const next = pace.next(Math.max(16.7, 34 * scale * scale))
+    if (typeof next === 'number') { scale = next; steps.push(next) }
+  }
+  assert.deepEqual(steps, [0.85, 0.7, 0.85, 0.7])
+})
+
+test('a page held at 30 frames to save battery can keep its sharp picture', () => {
+  const pace = new Pace()
+  pace.settle()
+  assert.deepEqual(run(pace, 33.3, 600), [])
+})

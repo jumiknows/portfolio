@@ -7,8 +7,8 @@ export function OffTheClock() {
     <section className="sheet" data-km="1" data-view="sheet" aria-labelledby="ground-title">
       <div className="inner beside beside-even beside-middle">
         <div>
-          <h2 id="ground-title">Off the clock</h2>
-          <p className="intro">I fish, build LEGO, travel when I can, and answer to a cat named Stitch.</p>
+          <h2 id="ground-title">When I’m not coding</h2>
+          <p className="intro">I go fishing, build LEGO and travel when I can. I’m also a certified cat dad.</p>
         </div>
         <Photo {...desk} />
       </div>
@@ -24,8 +24,8 @@ export function OffTheClock() {
 export function Landing() {
   return (
     <section className="landing" id="contact" data-km="0.4" data-view="sea" aria-labelledby="contact-title">
-      <h2 className="tape" id="contact-title"><span>Catch me when I land</span></h2>
-      <p className="tape tape-small"><span>Hiring for summer 2028, starting something small, or one person short for a hackathon? Write to me.</span></p>
+      <h2 className="tape" id="contact-title"><span>Thanks for falling with us!</span></h2>
+      <p className="tape tape-small"><span>If you’re hiring for summer 2028, starting something new or need one more person for a hackathon, I’d love to hear from you. Let’s build something meaningful and have fun along the way~</span></p>
       <p className="email-line"><a className="email" href={`mailto:${links.email}`}>{links.email}</a></p>
       <div className="actions">
         <a className="button button-main" href={links.resume}>Resume (PDF)</a>
@@ -35,9 +35,9 @@ export function Landing() {
       </div>
       <details>
         <summary>How this page works</summary>
-        <p>The view is drawn live with WebGL. The coastline is survey data and the main summits are at their real heights. The slopes between them are simulated erosion, and the downtown towers are stand-ins.</p>
-        <p>The sky is sunlight scattered through air at your altitude, which is why it goes from black to blue.</p>
-        <p>If your device can’t draw the scene, or you’ve asked for less motion, you get stills instead.</p>
+        <p>The view is drawn live in your browser with WebGL. The coastline comes from survey data and the main summits are at their real heights. The slopes in between are simulated erosion, and the downtown towers are just boxes.</p>
+        <p>The sky works out how sunlight scatters through the air at your height, so it goes from black to blue as you fall.</p>
+        <p>If your device can’t draw it, or you’ve asked for less motion, you get pictures instead.</p>
         <p><a className="link" href="https://github.com/jumiknows/portfolio">Source code</a></p>
       </details>
     </section>

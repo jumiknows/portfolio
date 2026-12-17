@@ -92,7 +92,7 @@ export function FlightComputerDemo({ ask }: { ask: string }) {
       </ul>
       <pre tabIndex={0} role="group" aria-label={`The ${version} code that waits for the echo`}><code>{code[version]}</code></pre>
       <p className="verdict" role="status">
-        {stuck ? 'That loop has no way out, so plugging the sensor back in does nothing. Only a restart fixes it.' : 'Readings follow your altitude on this page. Scroll and they change.'}
+        {stuck ? 'The old code is still waiting for an echo that got lost, so plugging the sensor back in does nothing. Only a restart fixes it.' : 'The readings follow your height on this page, so they change as you scroll.'}
       </p>
     </div>
   )

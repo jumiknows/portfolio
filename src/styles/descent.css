@@ -22,12 +22,12 @@
 
 .hero { min-height: 100svh; padding: calc(var(--bar) + 5vh) var(--gutter) var(--s6); display: flex; flex-direction: column; align-items: flex-start; color: var(--paper); }
 .hero h1 { max-width: 15em; margin-bottom: var(--s4); font-size: var(--size-title); line-height: 1.15; text-wrap: balance; }
-.hero h1 span:first-child { display: block; }
+.hero h1 > * { display: block; font: inherit; }
 .surname { display: none; font: inherit; }
 .hero-lead { font: 700 var(--size-small)/1.6 var(--body); color: var(--tape); }
-.hero-jobs { margin-bottom: var(--s3); }
-.hero-jobs li { display: grid; grid-template-columns: 12.5rem 9rem auto; gap: var(--s4); justify-content: start; }
-.hero-facts { max-width: 60vw; margin-top: auto; padding: var(--s4) var(--s5); background: var(--ink); }
+.hero-jobs { display: grid; grid-template-columns: repeat(3, max-content); gap: 0 var(--s5); margin-bottom: var(--s3); }
+.hero-jobs li { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
+.hero-facts { max-width: 64vw; margin-top: auto; padding: var(--s4) var(--s5); background: var(--ink); }
 .hero-links { display: flex; flex-wrap: wrap; gap: 0 var(--s5); margin-top: var(--s2); }
 .hero .actions { margin-top: var(--s4); }
 
@@ -40,7 +40,7 @@
 .flyer { width: clamp(13rem, 24vw, 22rem); height: auto; margin-bottom: var(--s4); transform: rotate(-9deg); }
 
 .landing { min-height: 118vh; padding: calc(var(--bar) + 11vh) var(--gutter) var(--s8); }
-.landing h2 { max-width: 8em; font-size: var(--size-name); line-height: 1.22; }
+.landing h2 { max-width: 11em; font-size: var(--size-name); line-height: 1.22; }
 .landing .tape-small { margin-top: var(--s5); }
 .landing .email { display: inline-block; margin: var(--s5) 0 var(--s4); padding: .25em .5em .35em; background: var(--ink); color: var(--paper); font-size: var(--size-heading); font-weight: 700; text-decoration-color: var(--chute); text-decoration-thickness: .12em; text-underline-offset: .16em; }
 .landing .email:hover { background: var(--paper); color: var(--ink); }

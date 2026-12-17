@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { cloudMaterial, fanGeometry, skyMaterial, terrainMaterial, towers, type Uniforms } from './terrain'
 import type { Look } from '../lib/ride'
+import { createPicture } from './picture'
 import { createRig } from './rig'
 
 /* Real-time view from a parachute over Vancouver. The page sets an altitude, this draws it. */
@@ -36,6 +37,8 @@ export interface Flight {
   frame(dt: number, draw?: boolean): void
   resize(): void
   scale(factor: number): void
+  /* Leave out the part of the picture behind a sheet of text, in pixels from the left */
+  crop(left: number): void
   /* How long one finished frame takes, in milliseconds */
   cost(): number
   dispose(): void
@@ -58,24 +61,31 @@ export type Quality = 'high' | 'low'
 
 async function load(base: string, quality: Quality) {
   const loader = new THREE.TextureLoader()
-  const get = async (name: string, srgb = false) => {
+  // Sharpening slanted pictures was more than half the cost of a frame on a laptop. The clouds don't need it.
+  const get = async (name: string, { srgb = false, sharp = 1 } = {}) => {
     const texture = await loader.loadAsync(`${base}${name}.webp`)
     texture.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace
-    texture.anisotropy = 8
+    texture.anisotropy = sharp
     return texture
   }
+  const map = { sharp: 4 }
+  const cat = { srgb: true, sharp: 4 }
   const s = quality === 'low' ? '-s' : ''
   const [c0, c1, c2, d0, d1, d2, clouds, awake, asleep] = await Promise.all([
-    get(`near${s}`), get(`mid${s}`), get(`far${s}`), get('near-height'), get('mid-height'), get('far-height'),
-    get('clouds'), get('stitch-sit', true), get('stitch-asleep', true),
+    get(`near${s}`, map), get(`mid${s}`, map), get(`far${s}`, map), get('near-height'), get('mid-height'), get('far-height'),
+    get('clouds'), get('stitch-sit', cat), get('stitch-asleep', cat),
   ])
   clouds.wrapS = clouds.wrapT = THREE.RepeatWrapping
-  return { c0, c1, c2, d0, d1, d2, clouds, awake, asleep }
+  // The sea is drawn with the same noise, but you look along it, so it has to stay sharp
+  const waves = clouds.clone()
+  waves.anisotropy = 4
+  return { c0, c1, c2, d0, d1, d2, clouds, waves, awake, asleep }
 }
 
 export async function createFlight(canvas: HTMLCanvasElement, base: string, quality: Quality): Promise<Flight> {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', stencil: false })
   renderer.autoClear = false
+  renderer.setClearColor('#5d8cc0')
   renderer.info.autoReset = false
   const textures = await load(base, quality)
 
@@ -84,7 +94,7 @@ export async function createFlight(canvas: HTMLCanvasElement, base: string, qual
     uSun: { value: SUN }, uEye: { value: 30 }, uTime: { value: 0 }, uExposure: { value: 1.5 }, uCentre: { value: new THREE.Vector2() },
     uHeading: { value: 0 }, uSpread: { value: 1.2 }, uNearRing: { value: 1 }, uFarRing: { value: 900 },
     uColor0: { value: textures.c0 }, uColor1: { value: textures.c1 }, uColor2: { value: textures.c2 },
-    uHeight0: { value: textures.d0 }, uHeight1: { value: textures.d1 }, uHeight2: { value: textures.d2 }, uClouds: { value: textures.clouds },
+    uHeight0: { value: textures.d0 }, uHeight1: { value: textures.d1 }, uHeight2: { value: textures.d2 }, uClouds: { value: textures.clouds }, uWaves: { value: textures.waves },
   }
 
   const world = new THREE.Scene()
@@ -96,7 +106,9 @@ export async function createFlight(canvas: HTMLCanvasElement, base: string, qual
     return mesh
   }
   const fine = quality === 'high'
-  const ground = terrainMaterial(uniforms)
+  // Phone chips smooth edges almost for free, so they draw straight to the screen
+  const picture = window.matchMedia('(pointer: coarse)').matches ? null : createPicture()
+  const ground = terrainMaterial(uniforms, picture !== null)
   ground.side = THREE.DoubleSide
   const sky = skyMaterial(uniforms)
   sky.side = THREE.DoubleSide
@@ -150,6 +162,7 @@ export async function createFlight(canvas: HTMLCanvasElement, base: string, qual
   let height = 1
   let previousKm = 30
   let factor = 1
+  let hidden = 0
 
   const place = (dt: number) => {
     const k = along(now.km)
@@ -217,6 +230,11 @@ export async function createFlight(canvas: HTMLCanvasElement, base: string, qual
     ;(flakePoints.material as THREE.PointsMaterial).opacity = k.km < 0.6 || !rig.popped ? 0 : 0.4
   }
 
+  const fit = () => {
+    renderer.setScissor(hidden, 0, Math.max(1, width - hidden), height)
+    picture?.fit(canvas.width, canvas.height, Math.round((hidden / width) * canvas.width))
+  }
+
   const ray = new THREE.Raycaster()
   const flight: Flight = {
     get popped() { return rig.popped },
@@ -246,8 +264,15 @@ export async function createFlight(canvas: HTMLCanvasElement, base: string, qual
       const cap = quality === 'high' ? 1.75 : 1.25
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, cap) * factor)
       renderer.setSize(width, height, false)
+      fit()
     },
-    scale(value) { factor = value; flight.resize() },
+    // Resizing wipes the canvas, so draw again before the browser can show it empty
+    scale(value) { factor = value; flight.resize(); flight.frame(0) },
+    crop(left) {
+      if (left === hidden) return
+      hidden = left
+      fit()
+    },
     frame(dt, draw = true) {
       time += dt
       const ease = (rate: number) => 1 - Math.exp(-dt * rate)
@@ -265,8 +290,13 @@ export async function createFlight(canvas: HTMLCanvasElement, base: string, qual
       place(dt)
       if (!draw) return
       renderer.info.reset()
+      // The part nobody sees still gets a sky colour, in case a quick scroll shows it for a moment
+      renderer.setScissorTest(false)
       renderer.clear()
-      renderer.render(world, camera)
+      renderer.setScissorTest(hidden > 0)
+      const paint = () => renderer.render(world, camera)
+      if (picture) picture.draw(renderer, paint)
+      else paint()
       renderer.clearDepth()
       renderer.render(close, closeCamera)
     },
@@ -278,8 +308,16 @@ export async function createFlight(canvas: HTMLCanvasElement, base: string, qual
       draw()
       return performance.now() - start
     },
-    dispose() { renderer.dispose() },
+    dispose() { picture?.dispose(); renderer.dispose() },
   }
   flight.resize()
+
+  // Shaders and pictures take about a second to get ready on a laptop. In pieces, the page keeps working meanwhile.
+  for (const texture of Object.values(textures)) {
+    renderer.initTexture(texture)
+    await new Promise((done) => { setTimeout(done) })
+  }
+  await (picture ? picture.compile(renderer, world, camera) : renderer.compileAsync(world, camera))
+  await renderer.compileAsync(close, closeCamera)
   return flight
 }

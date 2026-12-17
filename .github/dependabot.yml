@@ -6,6 +6,10 @@ updates:
     schedule:
       interval: monthly
     open-pull-requests-limit: 5
+    # react and react-dom must match, so a pull request with only one of them can never pass
+    groups:
+      react:
+        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
     commit-message:
       prefix: chore
 

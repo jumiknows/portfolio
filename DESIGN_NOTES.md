@@ -24,6 +24,17 @@ The route is made up. The real Balloon4 did not come down in English Bay.
 
 **Two passes.** The world is drawn in kilometres and the payload in metres, each with its own depth range. One pass for both would run out of depth precision.
 
+**Keeping it smooth.** On a laptop with Intel graphics, one full-size frame went from about 40 ms to 12, and you can't tell the two pictures apart. Screens refresh every 17 ms, so that's the difference between a stutter and a smooth fall. What made it faster, biggest first:
+
+- Textures seen at a slant were sharpened to the maximum everywhere, even on soft clouds. Now only the ground and the waves get that
+- The browser smoothed every edge of every layer. Now the world goes into a plain picture with a light touch on the ridges, and only the payload gets the full treatment. Phones skip this, because their chips do it almost for free
+- Nothing is drawn behind a sheet of text, and the view beside it runs at half the frames once scrolling stops
+- Clear sky between clouds, and waves too far away to see, are skipped
+
+Merging the three cloud layers would have saved more, but the clouds went flat.
+
+**Getting ready.** Building the shaders blocked the page for most of a second on a first visit. They're now built in the background, and the textures go to the graphics card one at a time.
+
 **Fallbacks.** The page ships as HTML with a still image. The scene loads after that. It is skipped for reduced motion, data saver, no WebGL 2 or a software renderer. Safari hides the renderer's name, so the scene also draws a test frame before it's shown. If frames are slow it lowers resolution first, then goes back to stills.
 
 **Nothing jumps.** Images have a size before they load, and a resized Arial holds the place of the web fonts. A jump can turn a click on a tab into a click on the paragraph below it.
@@ -31,6 +42,8 @@ The route is made up. The real Balloon4 did not come down in English Bay.
 ## How people move through it
 
 - The first screen answers who, what, where he has worked, when he is free and how to reach him. His full name sits once in the corner, and the big heading says what he does. The 30-second version repeats it with a photo
+- Stitch is in view on the first screen at every size, because the headline points at him and he's what people remember. A test checks this on phones
+- The strip on the right jumps to a height. Ride with Stitch starts on the water, climbs with the balloon until it pops, and falls back down with a note at each height
 - Scrolling is never taken over. The scene reacts to the scroll, and the page always moves at the speed you set
 - The header stays visible and marks the current section, so nobody is stuck in the fall
 - Projects are one set of markup with two layouts. Wide screens get a single row of tabs. Phones get an accordion, because hidden tabs are easy to miss on a small screen
@@ -44,7 +57,7 @@ Based on Nielsen Norman Group's research on tabs and scroll effects, and the Ver
 
 - Target is WCAG 2.2 AA. axe runs on every project panel in every browser test
 - Touch targets are at least 44 pixels, mouse targets at least 24
-- Motion can be paused on any screen size and the choice is remembered. Sound starts on the first click, stays quiet in hidden tabs and remembers being muted. It doesn't start by itself for keyboards, phones or reduced motion
+- Motion can be paused on any screen size and the choice is remembered. Sound starts on the first click, stays quiet in hidden tabs and remembers being muted. It doesn't start by itself for keyboards, reduced motion, or a click that leaves the page
 - There are no single-key shortcuts. They fire by accident for people who use voice control
 - Reduced motion, data saver, no WebGL or a lost graphics card all show stills
 - A broken demo shows a message and leaves the rest of the page alone
@@ -61,6 +74,10 @@ GitHub Pages can't send headers, so the content security policy is a meta tag ad
 
 ## Content rules
 
+- Write it the way Ernest would tell a friend. Full sentences that flow, plain words, and jokes about real things like the cat and the chicken suits
+- No slogans. Say what happened and who it helped
+- Two short sentences can sit together. Three in a row sound like an advert
+- Use "we" for team work and "I" only for his own part
 - Graduation date and internship term stay in the first screen
 - A demo runs real project code, a tested port of it, or it doesn't ship
 - Use the wording and numbers from the resume package
@@ -68,4 +85,4 @@ GitHub Pages can't send headers, so the content security policy is a meta tag ad
 
 ## Design lint
 
-`scripts/design-lint.mjs` fails the build on 27 habits that make a site look generated, such as gradient text, glass panels, fade-in on scroll, badges above the headline, stock icon sets and em dashes.
+`scripts/design-lint.mjs` fails the build on 29 habits that make a site look generated, such as gradient text, glass panels, fade-in on scroll, badges above the headline, stock icon sets, slogans and em dashes.

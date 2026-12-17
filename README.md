@@ -2,7 +2,7 @@
 
 The source for [jumiknows.github.io/portfolio](https://jumiknows.github.io/portfolio/).
 
-The page starts at 30 km with the Balloon4 payload and falls to English Bay as you scroll.
+The page starts at 30 km with the Balloon4 payload and Stitch the cat, and falls to English Bay as you scroll. You can also ride up from the sea with Stitch.
 
 ## What runs on the page
 
@@ -43,7 +43,7 @@ src/styles/           Tokens, descent, sheets, demos. All media queries are in r
 wasm/pipeline/        C++ source, the small bridge and build.sh
 public/scene/         Maps, cut-outs and the stills used when WebGL isn't available
 public/photos/        WebP photos with metadata removed
-scripts/              Quality check, prerendering and design lint
+scripts/              Quality check, prerendering, share pictures and design lint
 public/404.html       What a broken link shows
 tests/                Unit tests and their reference data
 tests/e2e/            Browser tests: accessibility, keyboard, demos, phones, no JavaScript
@@ -55,11 +55,11 @@ tests/e2e/            Browser tests: accessibility, keyboard, demos, phones, no 
 
 ## Update the first screen
 
-`profile` in `src/content.ts` holds the greeting, the internships so far, the graduation date and the term he's looking for. Add to `lead` when an internship starts, and change the Now row in `quick` with it.
+`profile` in `src/content.ts` holds the greeting, the internships so far, the graduation date and the term he's looking for. Add a row to the top of `jobs` when an internship starts, and change the Now row in `quick` with it. Keep it to four rows or fewer so phones still fit it under Stitch.
 
 ## Write a note
 
-Notes are short engineering write-ups at `notes/<slug>/`. Add a file to `src/notes/`, list it in `src/notes/index.ts`, link to it from the section it belongs to, and add its slug to `tests/e2e/notes.spec.ts`. The build turns each one into a page with no JavaScript. Run `npm run cards` after a build to make the picture LinkedIn shows when someone shares it, then build again.
+Notes are short engineering write-ups at `notes/<slug>/`. Add a file to `src/notes/`, list it in `src/notes/index.ts`, link to it from the section it belongs to, and add its slug to `tests/e2e/notes.spec.ts`. The build turns each one into a page with no JavaScript. Run `npm run cards` after a build to make the picture LinkedIn shows when someone shares it, then build again. The same command remakes the picture for the home page.
 
 ## Add a project
 

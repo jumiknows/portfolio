@@ -29,7 +29,7 @@ export function ShareGuardDemo() {
       <h4>ShareGuard</h4>
       <p className="role">JavaScript, Chrome extension, Playwright</p>
       <div className="prose">
-        <p>A Chrome extension for screen sharing. You keep your normal tab. Your audience sees a copy with the secrets covered. If the scanner loses track of the page, it hides the view instead of guessing.</p>
+        <p>ShareGuard is a Chrome extension for screen sharing. You keep your normal tab while your audience sees a copy with the secrets covered. If the scanner loses track of the page, it hides everything instead of guessing.</p>
       </div>
       <div className="guard">
         <label>

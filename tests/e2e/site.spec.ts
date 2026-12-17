@@ -28,7 +28,20 @@ test.afterEach(({ page }) => {
 test('the first screen says who, what, when and how to reach him', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toContainText(isPhone(page) ? 'Hi, I’m Ernest Wong.' : 'Hi, I’m Ernest.', { useInnerText: true })
   for (const fact of [/graduating December 2028/, /internships for summer 2028/, /release setup for 50\+.government apps/]) await expect(page.locator('.hero-facts').getByText(fact)).toBeInViewport()
-  await expect(page.locator('.hero').getByRole('link', { name: 'Resume (PDF)' })).toBeInViewport()
+  // On a short phone the button sits just below, so the one in the header has to be there
+  await expect(page.getByRole('link', { name: /^Resume/ }).first()).toBeInViewport()
+})
+
+// The box of facts once covered Stitch on phones, and he's the first thing people remember
+test('Stitch is in view on the first screen of every phone', async ({ page }) => {
+  for (const [width, height] of [[360, 640], [390, 664], [412, 839]] as const) {
+    await page.setViewportSize({ width, height })
+    // His ears are about a third of the way down and the box he sits on ends just before halfway
+    const headlineEnds = await page.locator('.hero h1 b span').evaluate((words) => words.getBoundingClientRect().bottom)
+    const factsStart = await page.locator('.hero-facts').evaluate((box) => box.getBoundingClientRect().top)
+    expect(headlineEnds / height, `${width} wide: the headline stays above him`).toBeLessThan(0.34)
+    expect(factsStart / height, `${width} wide: the facts start below him`).toBeGreaterThan(0.48)
+  }
 })
 
 test('his full name shows once on the first screen', async ({ page }) => {
@@ -70,10 +83,20 @@ test('sound starts on the first click and stays muted once muted', async ({ page
   await expect(page.getByRole('button', { name: 'Play sound' })).toBeVisible()
 })
 
+test('opening a resume or a profile never starts the sound', async ({ page }) => {
+  await page.waitForLoadState('networkidle')
+  await page.evaluate(() => document.addEventListener('click', (event) => { if ((event.target as Element).closest('a')) event.preventDefault() }))
+  for (const name of ['GitHub', 'LinkedIn', 'Email']) await page.locator('.hero').getByRole('link', { name }).click()
+  await page.locator('.hero').getByRole('link', { name: 'Resume (PDF)' }).click()
+  await expect(page.getByRole('button', { name: 'Play sound' })).toBeVisible()
+  await page.getByRole('heading', { level: 1 }).click()
+  await expect(page.getByRole('button', { name: 'Mute sound' })).toBeVisible()
+})
+
 test('the altitude strip takes you to each height', async ({ page }) => {
   const strip = page.getByRole('navigation', { name: 'Fall to a height' })
   if (isPhone(page)) { await expect(strip).toBeHidden(); return }
-  for (const [stop, words] of [['11 km', /Airliners cruise/], ['0 km', /Catch me when I land/], ['30 km', /build software/]] as const) {
+  for (const [stop, words] of [['11 km', /Planes fly at/], ['0 km', /Thanks for falling/], ['30 km', /build software/]] as const) {
     await strip.getByRole('link', { name: stop, exact: true }).click()
     await expect(page.getByText(words).first()).toBeInViewport()
     await expect(strip.getByRole('link', { name: stop, exact: true })).toHaveAttribute('aria-current', 'true')
@@ -101,7 +124,7 @@ test('you can ride with Stitch to the sea and come back to the same place', asyn
   expect(violations.map((v) => v.id)).toEqual([])
   await page.keyboard.press('ArrowDown')
   await ride.getByRole('button', { name: '30 km', exact: true }).click()
-  await expect(ride.getByText('Pop. 30 km up')).toBeVisible()
+  await expect(ride.getByText('Pop! We made it to 30 km')).toBeVisible()
   await ride.getByRole('button', { name: '0 km', exact: true }).click()
   await expect(ride.getByText('Splashdown')).toBeVisible()
   await expect(ride.getByRole('link', { name: 'Email Ernest' })).toBeInViewport()
@@ -302,7 +325,7 @@ test.describe('without motion', () => {
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
   test('every project is readable', async ({ page }) => {
-    for (const title of ['Processor pipeline simulator', 'ESPER', 'Flap or Flop', 'ShareGuard', 'Multimedia Lab', 'Walk a street before it’s built']) {
+    for (const title of ['Processor pipeline simulator', 'ESPER', 'Flap or Flop', 'ShareGuard', 'Multimedia Lab', '3D street walkthrough']) {
       await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible()
     }
   })

@@ -35,6 +35,13 @@ function update() {
   for (const listener of listeners) listener(current)
 }
 
+/* True when text covers the view, with no gap between sheets on the screen or within `room` pixels of it */
+export function isReading(room: number): boolean {
+  const top = window.scrollY - room
+  const bottom = window.scrollY + window.innerHeight + room
+  return marks.length > 0 && marks.every((mark, i) => mark.view === 'sheet' || mark.top >= bottom || (marks[i + 1]?.top ?? Infinity) <= top)
+}
+
 /* Riding with Stitch sets the height itself. Null hands it back to the page. */
 export function holdAltitude(km: number | null): void {
   held = km

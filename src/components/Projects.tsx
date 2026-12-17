@@ -15,7 +15,7 @@ function Pipeline() {
       <p className="role">C++17, team course project</p>
       <div className="prose">
         <p>A processor starts the next instruction before the last one is done, until one of them needs an answer that isn’t ready. I wrote the part that spots those conflicts and makes the right one wait.</p>
-        <p>This is the project’s C++ running in your browser as WebAssembly. Change an instruction, or make it wait for the one above, and see what it costs.</p>
+        <p>This is our C++ code running in your browser with WebAssembly. Change an instruction, or make it wait for the one above, and see how many more cycles it takes.</p>
       </div>
       <div className="block"><Safe message={broken}><PipelineDemo /></Safe></div>
       <p className="links"><a className="link" href="https://github.com/jumiknows/Processor-Pipeline-Simulator">Simulator code</a></p>
@@ -30,14 +30,14 @@ function Esper() {
       <p className="role">DubHacks 2026, team of four. Next.js, FastAPI, scikit-learn</p>
       <div className="beside beside-even">
         <div className="prose">
-          <p>Tell ESPER where you want to camp. It checks the weather and the wildfire risk, then helps you pick the gear, by voice or by waving at it.</p>
-          <p>With 18,299 U.S. fire reports and NASA data, I trained wildfire models and tested them on two years they had never seen. With only 20 map squares to flag each day, they caught nearly twice as many fires as counting past fires did.</p>
-          <p>The surprise was how little NASA’s heat and weather data helped. The season, the terrain and past fires did most of the work.</p>
+          <p>ESPER helps you plan a camping trip. Tell it where you want to go, and it checks the weather and the wildfire risk. Then it helps you pick your gear, by voice or by waving at the screen.</p>
+          <p>I trained wildfire models on 18,299 U.S. fire reports and NASA data, then tested them on two years they had never seen. With only 20 map squares to flag each day, they caught nearly twice as many fires as counting past fires did.</p>
+          <p>I was surprised by how little NASA’s heat and weather data helped. The season, the terrain and past fires did most of the work.</p>
           <p>I also wrote the adapters that find gear from 11 sources like Best Buy and eBay.</p>
         </div>
         <div>
-          <Photo src="wildfire-map" alt="Grid map of Washington State. Brighter cells have higher predicted wildfire risk, with the highest near Spokane and Yakima" caption="My model’s wildfire risk for Washington, summer 2024. Brighter is higher" />
-          <Photo src="dubhacks-team" alt="Ernest and three teammates in a photo booth that says DubHacks 2026" caption="The team" />
+          <Photo src="wildfire-map" alt="Grid map of Washington State. Brighter cells have higher predicted wildfire risk, with the highest near Spokane and Yakima" caption="What my model predicted for Washington in summer 2024. Brighter means higher risk" />
+          <Photo src="dubhacks-team" alt="Ernest and three teammates in a photo booth that says DubHacks 2026" caption="Our team at DubHacks" />
         </div>
       </div>
       <p className="links">
@@ -55,8 +55,8 @@ function FlapOrFlop() {
       <h4>Flap or Flop</h4>
       <p className="role">StormHacks 2026, team of four. TypeScript, Phaser, MediaPipe</p>
       <div className="prose">
-        <p>Flap your arms at your webcam and a pigeon flies. We built it in 24 hours, dressed for the job.</p>
-        <p>I wrote the game itself: flight physics, obstacles, the cat that swipes at you, and difficulty that climbs with altitude. A teammate got the webcam tracking working first. I rebuilt the arm-flap and head-tilt controls on top of it overnight, to cut the lag between your arm and the bird.</p>
+        <p>Flap your arms at your webcam to make a pigeon fly. We built it in 24 hours and showed it off in chicken suits.</p>
+        <p>I wrote the game itself, including the flight physics, the obstacles and the cat that swipes at you. It also gets harder the higher you fly. A teammate got the webcam tracking working first, and I rebuilt the arm-flap and head-tilt controls on top of it overnight to cut the lag between your arms and the bird.</p>
       </div>
       <p className="links">
         <a className="button button-main" href="https://flap-or-flop.tech">Play Flap or Flop</a>
@@ -64,7 +64,7 @@ function FlapOrFlop() {
       </p>
       <Photo src="flap-crowd" alt="A visitor and two teammates in chicken suits all flapping their arms at a screen" caption="Nobody is too cool to flap" />
       <div className="photos photos-2">
-        <Photo src="flap-game" alt="Game screen: a pigeon flies through a kitchen while a cartoon cat marks the lane it will hit" caption="The cat always picks a lane" />
+        <Photo src="flap-game" alt="Game screen: a pigeon flies through a kitchen while a cartoon cat marks the lane it will hit" caption="Watch out for the cat" />
         <Photo src="flap-team" alt="Four teammates posing in matching yellow chicken suits" caption="Business casual" />
       </div>
     </>
@@ -74,10 +74,10 @@ function FlapOrFlop() {
 function Street() {
   return (
     <>
-      <h4>Walk a street before it’s built</h4>
+      <h4>3D street walkthrough</h4>
       <p className="role">Capstone with PCI Developments. Unity and C#, desktop and VR</p>
       <div className="prose">
-        <p>Planning drawings are hard to picture. We turned one development into a place you can walk through, in sun, rain or the middle of the night.</p>
+        <p>It’s hard to picture a new street from planning drawings, so we turned one development into a place you can walk through in the sun, the rain or the middle of the night.</p>
         <p>I worked on the desktop version: the minimap, walking and teleporting, traffic, and the weather and lighting controls.</p>
       </div>
       <Photo src="unity-rain" alt="A cyclist rides down a tree-lined street at night in the rain" caption="With the rain turned on" />
@@ -104,7 +104,7 @@ export function Projects() {
     <section className="sheet" id="projects" data-km="10" data-view="sheet" aria-labelledby="projects-title">
       <div className="inner">
         <h2 id="projects-title">Things I’ve built</h2>
-        <p className="intro">The CPU simulator, screen privacy and image lab all run right here. Try to break them.</p>
+        <p className="intro">You can play with the CPU simulator, screen privacy and image lab right here on the page.</p>
       </div>
       <ProjectBrowser projects={projects} />
       <div className="inner more-code">

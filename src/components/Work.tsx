@@ -14,11 +14,11 @@ export function Work() {
             <p className="role"><b>{oakmont.organization}</b>, {oakmont.role}<br />{oakmont.dates}</p>
             <div className="prose">{oakmont.paragraphs.map((text) => <p key={text}>{text}</p>)}</div>
           </div>
-          <Photo src="oakmont-desk" alt="Ernest at his desk behind a laptop covered in stickers" caption="At my desk. The stickers are load-bearing" />
+          <Photo src="oakmont-desk" alt="Ernest at his desk behind a laptop covered in stickers" caption="My desk at Oakmont, stickers and all" />
         </div>
         <ol className="flow">{oakmont.flow.map((item) => <li key={item.step}><b>{item.step}</b><span>{item.detail}</span></li>)}</ol>
         <div className="loop prose">{oakmont.loop.map((text) => <p key={text}>{text}</p>)}</div>
-        <Photo src="review-app" alt="The takeoff review app: a floor plan with numbered flags on its doors, beside a panel asking the reviewer to decide flag 1" caption="The review app, open on its made-up demo job" />
+        <Photo src="review-app" alt="The takeoff review app: a floor plan with numbered flags on its doors, beside a panel asking the reviewer to decide flag 1" caption="The review app, with a made-up project for the demo" />
         <p className="links">{oakmont.links.map((link) => <a className="link" key={link.href} href={link.href}>{link.label}</a>)}</p>
       </div>
       <div className="inner">
@@ -29,8 +29,8 @@ export function Work() {
             <ul>{job.points.map((point) => <li key={point}>{point}</li>)}</ul>
             {index === 0 && (
               <div className="photos photos-2">
-                <Photo src="ised-trophy" alt="Ernest and two teammates holding golden thumbs-up trophies" caption="Our AI hackathon trophies, for an inclusion course built with Gemini in under six hours" />
-                <Photo src="ai-talk" alt="Ernest in suspenders with a briefcase, beside two co-hosts in a lab coat and tie" caption="Dressed for an AI talk to 300 people" />
+                <Photo src="ised-trophy" alt="Ernest and two teammates holding golden thumbs-up trophies" caption="Our AI hackathon trophies. We built an inclusion course with Gemini in under six hours" />
+                <Photo src="ai-talk" alt="Ernest in suspenders with a briefcase, beside two co-hosts in a lab coat and tie" caption="We dressed up for our AI talk to 300 people" />
               </div>
             )}
           </article>

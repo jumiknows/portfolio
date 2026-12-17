@@ -1,19 +1,11 @@
 import { useRef } from 'react'
 import { links, profile, quick } from '../content'
-import { calm, cue } from '../lib/descent'
 import { MotionButton } from './MotionButton'
 import { RideButton } from './RideButton'
 
 export function Hero() {
   const dialog = useRef<HTMLDialogElement>(null)
   const title = useRef<HTMLHeadingElement>(null)
-
-  function pop() {
-    cue('pop')
-    window.setTimeout(() => {
-      document.getElementById('falling')?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' })
-    }, calm() ? 0 : 1300)
-  }
 
   // Browsers focus the first button, which scrolls a phone past the photo. Start at the heading.
   function openQuick() {
@@ -24,7 +16,7 @@ export function Hero() {
 
   return (
     <section className="hero" id="top" data-km="30" data-view="hero">
-      <h1><span>{profile.greeting}<b className="surname">{profile.surname}</b>.</span> <span>{profile.headline}</span></h1>
+      <h1><span>{profile.greeting}<b className="surname">{profile.surname}</b>.</span> <b><span>{profile.headline}</span></b></h1>
       <div className="hero-facts">
         <h2 className="hero-lead">Internships</h2>
         <ul className="hero-jobs">
@@ -42,7 +34,6 @@ export function Hero() {
         <a className="button button-main" href={links.resume}>Resume (PDF)</a>
         <button className="button" type="button" onClick={openQuick}>30-second version</button>
         <RideButton />
-        <button className="button pop" type="button" onClick={pop}>Pop the balloon</button>
         <MotionButton className="button narrow-only" />
       </div>
       <dialog className="quick" ref={dialog} aria-labelledby="quick-title" onClick={(event) => { if (event.target === dialog.current) dialog.current.close() }}>
@@ -51,7 +42,7 @@ export function Hero() {
           <h2 id="quick-title" ref={title} tabIndex={-1}>Ernest, in 30 seconds</h2>
           <dl>
             {quick.map((row) => <div key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}
-            <div><dt>Read</dt><dd><a className="link" href={links.waitingNote}>Waiting isn’t an error</a>, on a bug our balloon’s error handling could never catch</dd></div>
+            <div><dt>Read</dt><dd><a className="link" href={links.waitingNote}>The bug I found two years later</a>, about our balloon’s flight software</dd></div>
           </dl>
           <div className="actions">
             <a className="button button-main" href={links.resume}>Resume (PDF)</a>
