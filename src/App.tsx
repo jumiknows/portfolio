@@ -20,13 +20,13 @@ export default function App() {
       <SiteHeader />
       <main id="main">
         <Hero />
-        <Altitude id="falling" action={<RideButton />} km={29} title="30 km up. About 1% of the air is left.">It’s −47 °C out there, and Stitch is sitting on the flight computer. <i className="needs-scene">You can pet him.</i></Altitude>
+        <Altitude id="falling" action={<RideButton />} km={29} title="We’re 30 km up, with about 1% of the air left.">It’s −47 °C out here, so Stitch is sitting on the flight computer to stay warm. <i className="needs-scene">You can pet him.</i></Altitude>
         <Flight />
-        <Altitude id="rays" km={19} title="19 km. Cosmic rays peak around here.">That’s what the Geiger counter was for.</Altitude>
+        <Altitude id="rays" km={19} title="Cosmic rays are strongest around here, at 19 km.">That’s why we brought a Geiger counter.</Altitude>
         <Work />
-        <Altitude flyer id="airliners" km={11} title="11 km. Airliners cruise at this height.">That’s me, minus the parachute.</Altitude>
+        <Altitude flyer id="airliners" km={11} title="Planes fly at about 11 km.">That’s me. I forgot my parachute.</Altitude>
         <Projects />
-        <Altitude id="clouds" km={2} title="2 km. Into the clouds.">Nearly home.</Altitude>
+        <Altitude id="clouds" km={2} title="Here come the clouds!">We’re 2 km up and almost home, Stitch.</Altitude>
         <div id="about">
           <Community />
           <OffTheClock />

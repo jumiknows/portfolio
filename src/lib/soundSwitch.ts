@@ -32,14 +32,16 @@ export async function toggleSound(): Promise<void> {
 }
 
 /* Sound is on by default. Browsers keep a page silent until the first click, so it starts there.
-   It doesn't start for the keyboard, where it would talk over a screen reader. */
+   It doesn't start for the keyboard, where it would talk over a screen reader, or for a link that
+   leaves the page, because nobody wants wind noise while they open a resume. */
 export function soundOnFirstClick(): () => void {
   if (calm() || mutedBefore()) return () => {}
   let player: Awaited<ReturnType<typeof load>> | null = null
   const fetchPlayer = () => { void load().then((module) => { player = module }) }
   const begin = (event: MouseEvent) => {
     const fromKeyboard = event.detail === 0
-    if (!startByItself || !player || fromKeyboard || (event.target as Element | null)?.closest?.('.sound')) return
+    const elsewhere = (event.target as Element | null)?.closest?.('.sound, a[href]:not([href^="#"])')
+    if (!startByItself || !player || fromKeyboard || elsewhere) return
     startByItself = false
     set(player.startSound())
   }
