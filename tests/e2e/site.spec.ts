@@ -36,19 +36,24 @@ test('his full name shows once on the first screen', async ({ page }) => {
     .filter((element) => element.checkVisibility() && element.innerText.includes('Ernest Wong')).length)
   expect(shown).toBe(1)
   await expect(page.locator('.hero').getByRole('link', { name: 'GitHub' })).toBeInViewport()
-  await expect(page.locator('.hero').getByText(/Interning at/)).toBeInViewport()
+  await expect(page.locator('.hero').getByText(/My internships so far/)).toBeInViewport()
 })
 
 test('every resume link opens the PDF', async ({ page }) => {
   const links = page.getByRole('link', { name: /^Resume/, includeHidden: true })
   expect(await links.count()).toBeGreaterThanOrEqual(3)
-  for (const link of await links.all()) await expect(link).toHaveAttribute('href', './resume.pdf')
+  for (const link of await links.all()) await expect(link).toHaveAttribute('href', './Ernest-Wong-Resume.pdf')
 })
 
-test('the resume is a real PDF', async ({ page, request }) => {
-  const response = await request.get(new URL('./resume.pdf', page.url()).href)
-  expect(response.headers()['content-type']).toContain('pdf')
-  expect((await response.body()).subarray(-1024).toString('latin1')).toContain('%%EOF')
+// resume.pdf is the old name. Links already sent out have to keep working.
+test('the resume is a real PDF under both names', async ({ page, request }) => {
+  const [named, old] = await Promise.all(['Ernest-Wong-Resume.pdf', 'resume.pdf'].map(async (name) => {
+    const response = await request.get(new URL(name, page.url()).href)
+    expect(response.headers()['content-type']).toContain('pdf')
+    return response.body()
+  }))
+  expect(named.subarray(-1024).toString('latin1')).toContain('%%EOF')
+  expect(old.equals(named)).toBe(true)
 })
 
 test('sound starts on the first click and stays muted once muted', async ({ page }) => {

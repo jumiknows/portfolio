@@ -29,7 +29,7 @@ export function Work() {
             <ul>{job.points.map((point) => <li key={point}>{point}</li>)}</ul>
             {index === 0 && (
               <div className="photos photos-2">
-                <Photo src="ised-trophy" alt="Ernest and two teammates holding golden thumbs-up trophies" caption="Our hackathon trophies" />
+                <Photo src="ised-trophy" alt="Ernest and two teammates holding golden thumbs-up trophies" caption="Our AI hackathon trophies, for an inclusion course built with Gemini in under six hours" />
                 <Photo src="ai-talk" alt="Ernest in suspenders with a briefcase, beside two co-hosts in a lab coat and tie" caption="Dressed for an AI talk to 300 people" />
               </div>
             )}

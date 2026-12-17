@@ -1,4 +1,4 @@
-import { flight } from '../content'
+import { flight, links } from '../content'
 import { FlightComputerDemo } from './FlightComputerDemo'
 import { Photo } from './Photo'
 import { Safe } from './Safe'
@@ -23,6 +23,7 @@ export function Flight() {
         <div>
           <h3>{rewrite.title}</h3>
           <div className="prose">{rewrite.paragraphs.map((text) => <p key={text}>{text}</p>)}</div>
+          <p className="links"><a className="link" href={links.waitingNote}>Read how I found it</a></p>
         </div>
         <Photo src="balloon-review" alt="The balloon team around a screen that reads Balloon 4 CDR" caption="Our critical design review, May 2024" />
       </div>
@@ -30,7 +31,7 @@ export function Flight() {
       <div className="inner">
         <h3>{satellite.title}</h3>
         <div className="prose">{satellite.paragraphs.map((text) => <p key={text}>{text}</p>)}</div>
-        <p className="links"><a className="link" href={satellite.link.href}>{satellite.link.label}</a></p>
+        <p className="links">{satellite.links.map((link) => <a className="link" key={link.href} href={link.href}>{link.label}</a>)}</p>
         <div className="photos photos-2">
           <Photo src="cubesat" alt="CubeSat electronics and camera bolted to a round metal test fixture" caption="Hardware testing with ESA" />
           <Photo src="cleanroom" alt="Two team members in cleanroom suits and hair nets assembling a cube-shaped satellite" caption="Teammates assembling ALEASAT in the cleanroom" />

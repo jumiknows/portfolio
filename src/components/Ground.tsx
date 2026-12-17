@@ -25,6 +25,7 @@ export function Landing() {
   return (
     <section className="landing" id="contact" data-km="0.4" data-view="sea" aria-labelledby="contact-title">
       <h2 className="tape" id="contact-title"><span>Catch me when I land</span></h2>
+      <p className="tape tape-small"><span>Hiring for summer 2028, starting something small, or one person short for a hackathon? Write to me.</span></p>
       <p className="email-line"><a className="email" href={`mailto:${links.email}`}>{links.email}</a></p>
       <div className="actions">
         <a className="button button-main" href={links.resume}>Resume (PDF)</a>

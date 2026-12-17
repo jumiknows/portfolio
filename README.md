@@ -23,7 +23,7 @@ npm run dev
 
 | Command | What it does |
 | --- | --- |
-| `npm run build` | Checks, lint, types and unit tests, then builds, writes the rendered page into `dist/index.html` so it can be read without JavaScript, and runs the design lint |
+| `npm run build` | Checks, lint, types and unit tests, then builds, writes the rendered page and the notes into `dist` so they can be read without JavaScript, and runs the design lint |
 | `npm run test:e2e` | Opens the built site in Chrome, Firefox and Safari's engine, on desktop and phone sizes |
 | `CHROME_PATH=/path/to/chrome npm run test:e2e` | The same tests in a Chrome you already have |
 
@@ -36,6 +36,7 @@ Add `?scene=high` or `?scene=low` to the address to force the live scene on a ma
 ```text
 src/content.ts        Copy, links, jobs and awards
 src/components/       Page sections and demos
+src/notes/            Engineering write-ups, one file each
 src/scene/            Terrain, atmosphere, clouds, payload and parachute
 src/lib/              Air model, flight computer, pipeline loader, detector, image transforms, sound
 src/styles/           Tokens, descent, sheets, demos. All media queries are in responsive.css
@@ -50,11 +51,15 @@ tests/e2e/            Browser tests: accessibility, keyboard, demos, phones, no 
 
 ## Update the resume
 
-`public/resume.pdf` is the General SWE version from the resume package, with the security clearance line left out because this copy is public. Replace the file to update it. `public/resume.html` is the two-page web version.
+`public/Ernest-Wong-Resume.pdf` is the General SWE version from the resume package, with the security clearance line left out because this copy is public. Replace the file to update it. The build also copies it to `resume.pdf`, its old name, so links already sent out keep working. `public/resume.html` is the two-page web version.
 
 ## Update the first screen
 
-`profile` in `src/content.ts` holds the greeting, where he works now, the graduation date and the term he's looking for. Change `lead` whenever an internship starts or ends.
+`profile` in `src/content.ts` holds the greeting, the internships so far, the graduation date and the term he's looking for. Add to `lead` when an internship starts, and change the Now row in `quick` with it.
+
+## Write a note
+
+Notes are short engineering write-ups at `notes/<slug>/`. Add a file to `src/notes/`, list it in `src/notes/index.ts`, link to it from the section it belongs to, and add its slug to `tests/e2e/notes.spec.ts`. The build turns each one into a page with no JavaScript.
 
 ## Add a project
 
@@ -62,4 +67,4 @@ Add a panel to the `projects` list in `src/components/Projects.tsx`. The label s
 
 ## Update the photos
 
-Export photos as WebP into `public/photos/`, add each name and size to `src/photoSizes.json`, and use `<Photo>`. The wall fills rows in the order of the list in `src/content.ts`, so if one photo ends up alone and huge, swap it with a neighbour. Remove location data first. The quality check fails the build if a photo still has EXIF data or `resume.pdf` is truncated.
+Export photos as WebP into `public/photos/`, add each name and size to `src/photoSizes.json`, and use `<Photo>`. The wall fills rows in the order of the list in `src/content.ts`, so if one photo ends up alone and huge, swap it with a neighbour. Remove location data first. The quality check fails the build if a photo still has EXIF data or the resume PDF is truncated.

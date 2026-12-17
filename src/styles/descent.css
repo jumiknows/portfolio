@@ -37,7 +37,8 @@
 .flyer { width: clamp(13rem, 24vw, 22rem); height: auto; margin-bottom: var(--s4); transform: rotate(-9deg); }
 
 .landing { min-height: 118vh; padding: calc(var(--bar) + 11vh) var(--gutter) var(--s8); }
-.landing .tape { max-width: 8em; font-size: var(--size-name); line-height: 1.22; }
+.landing h2 { max-width: 8em; font-size: var(--size-name); line-height: 1.22; }
+.landing .tape-small { margin-top: var(--s5); }
 .landing .email { display: inline-block; margin: var(--s5) 0 var(--s4); padding: .25em .5em .35em; background: var(--ink); color: var(--paper); font-size: var(--size-heading); font-weight: 700; text-decoration-color: var(--chute); text-decoration-thickness: .12em; text-underline-offset: .16em; }
 .landing .email:hover { background: var(--paper); color: var(--ink); }
 .landing details { max-width: 38rem; margin-top: var(--s4); border: 2px solid var(--ink); background: var(--paper); }

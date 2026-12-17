@@ -8,7 +8,8 @@ const files = await walk('src')
 const read = async (pattern) => (await Promise.all(files.filter((f) => pattern.test(f)).map((f) => readFile(f, 'utf8')))).join('\n')
 const css = (await read(/\.css$/)).replace(/\/\*[\s\S]*?\*\//g, '')
 const code = await read(/\.tsx?$/)
-const html = await readFile('dist/index.html', 'utf8')
+const built = ['dist/index.html', ...(await walk('dist/notes')).filter((f) => f.endsWith('.html'))]
+const html = (await Promise.all(built.map((f) => readFile(f, 'utf8')))).join('\n')
 const { dependencies } = JSON.parse(await readFile('package.json', 'utf8'))
 const text = html.replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ')
 const headings = [...html.matchAll(/<h[1-6][^>]*>([\s\S]*?)<\/h[1-6]>/g)].map((m) => m[1])
@@ -34,7 +35,7 @@ const buzz = /\b(engineered|leverag\w+|streamlin\w+|spearhead\w+|seamless\w*|cut
 const sizes = [...css.matchAll(/font(?:-size)?:\s*([^;}]+)/g)].map((m) => m[1]).filter((v) => !/^inherit|var\(--size-/.test(v))
 
 const spaces = [...css.matchAll(/(?<![a-z-])(?:margin|padding|gap|column-gap|row-gap)(?:-[a-z]+)*:\s*([^;}]+)/g)].map((m) => m[1])
-  .filter((v) => v.replace(/calc\([^;]*\)|max\([^;]*\)/g, (f) => (/var\(--|vh/.test(f) ? '' : f)).split(/\s+/).some((part) => part && !/^(0|auto|-?[0-9.]+em|2px|[0-9]+vh|var\(--(s[1-8]|gutter|bar)\)|!important|\)|\+|-|\*|1)$/.test(part)))
+  .filter((v) => v.replace(/calc\([^;]*\)|max\([^;]*\)/g, (f) => (/var\(--|vh/.test(f) ? '' : f)).split(/\s+/).some((part) => part && !/^(0|auto|-?[0-9.]+em|[0-9]+ch|2px|[0-9]+vh|var\(--(s[1-8]|gutter|bar)\)|!important|\)|\+|-|\*|1)$/.test(part)))
 
 const checks = [
   ['1. Purple to blue gradient', !gradients.some((g) => (g.match(/#[0-9a-f]{6}/gi) ?? []).some((h) => hue(h) > 245 && hue(h) < 320))],
