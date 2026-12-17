@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { altitude, calm, onCue, onDescent, type View } from '../lib/descent'
+import { altitude, calm, isReading, onCue, onDescent, type View } from '../lib/descent'
 import { isPaused } from '../lib/motion'
 import { Pace } from '../lib/pace'
 import { ride } from '../lib/ride'
@@ -20,7 +20,7 @@ const wide: Record<View, Frame> = {
   ride: { focus: 0.56, lift: -0.42, size: 1.06, tilt: 0 },
 }
 const narrow: Record<View, Frame> = {
-  hero: { focus: 0.78, lift: 0.04, size: 0.27, tilt: 0 },
+  hero: { focus: 0.78, lift: 0.16, size: 0.46, tilt: 0 },
   sheet: { focus: 0.5, lift: -0.5, size: 0.62, tilt: 0 },
   open: { focus: 0.5, lift: -0.74, size: 0.6, tilt: 0 },
   sea: { focus: 0.62, lift: -0.7, size: 0.5, tilt: 0 },
@@ -81,11 +81,15 @@ export function Descent() {
     const run = (scene: Flight) => {
       let last = performance.now()
       let view: View = 'hero'
-      let covered = false
+      let scrolled = last
+      let drawn = ''
+      let odd = false
       let pace = new Pace()
+      let sharpness = 1
       let nap = 0
       const small = window.matchMedia('(max-width: 62rem)')
-      const aim = () => scene.set((small.matches ? narrow : wide)[view])
+      const tall = window.matchMedia('(max-width: 62rem) and (orientation: portrait)')
+      const aim = () => scene.set((tall.matches ? narrow : wide)[view])
 
       cleanups.push(onDescent((descent) => {
         view = descent.view
@@ -104,20 +108,17 @@ export function Descent() {
         }
       }))
 
-      // On phones the sheets cover the whole screen, so only draw when there is a gap to see
-      const gaps = new Set<Element>()
-      const watch = new IntersectionObserver((entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) gaps.add(entry.target)
-          else gaps.delete(entry.target)
-        }
-        covered = small.matches && gaps.size === 0
-      })
-      document.querySelectorAll('[data-view]:not([data-view="sheet"])').forEach((element) => watch.observe(element))
-      cleanups.push(() => watch.disconnect())
+      // Where the sheets of text end, so the scene isn't drawn behind them
+      const sheet = document.querySelector('.sheet')
+      const measureSheet = () => Math.max(0, Math.floor(sheet?.getBoundingClientRect().right ?? 0) - 2)
+      let edge = measureSheet()
 
       let y = window.scrollY
-      const onScroll = () => { scene.push(Math.max(-1.4, Math.min(1.4, (window.scrollY - y) / 130))); y = window.scrollY }
+      const onScroll = () => {
+        scene.push(Math.max(-1.4, Math.min(1.4, (window.scrollY - y) / 130)))
+        y = window.scrollY
+        scrolled = performance.now()
+      }
       const open = (target: EventTarget | null) => {
         const element = target as Element | null
         return Boolean(element?.closest?.('.ride-sky')) || !element?.closest?.('a, button, dialog, .sheet, header')
@@ -132,7 +133,7 @@ export function Descent() {
         const target = scene.hit(event.clientX, event.clientY)
         if (target) window.dispatchEvent(new CustomEvent('cue', { detail: target === 'stitch' ? 'purr' : 'pop' }))
       }
-      const onResize = () => { scene.resize(); aim() }
+      const onResize = () => { scene.resize(); edge = measureSheet(); drawn = ''; aim() }
       window.addEventListener('scroll', onScroll, { passive: true })
       window.addEventListener('pointermove', onMove, { passive: true })
       window.addEventListener('click', onClick)
@@ -154,16 +155,33 @@ export function Descent() {
         last = time
         if (document.hidden) return
         scene.ride(ride.look)
-        const hidden = covered && !ride.look
-        scene.frame(isPaused() ? 0 : Math.min(gap, 100) / 1000, !hidden)
-        if (hidden || forcedQuality()) return
+        const riding = ride.look !== null
+        const reading = !riding && isReading(small.matches ? 0 : window.innerHeight / 2)
+        const covered = reading && small.matches
+        // While paused the picture can't change, so draw it once and leave it
+        const paused = isPaused() && !riding
+        const picture = paused ? `paused ${reading}` : 'moving'
+        // Beside the text, half the frames are plenty once scrolling stops
+        odd = !odd
+        const skip = paused ? picture === drawn : reading && odd && time - scrolled > 1000
+        scene.crop(reading && !covered ? edge : 0)
+        scene.frame(isPaused() ? 0 : Math.min(gap, 100) / 1000, !covered && !skip)
+        if (!skip) drawn = covered ? '' : picture
+        // Only the whole view in motion says how fast this device is
+        if (reading || paused || forcedQuality()) return
         const next = pace.next(gap)
         if (next === 'stop') {
           // Browsers also slow down pages in covered windows. If one frame is still quick, the device is fine.
+          sharpness = 1
           scene.scale(1)
           if (scene.cost() > 60) stop()
           else pace = new Pace()
-        } else if (next !== null) scene.scale(next)
+        } else if (next !== null) {
+          // Some devices hold every page at 30 frames to save battery. A blurrier picture wouldn't help there.
+          if (next < sharpness && scene.cost() < 12) { pace.settle(); return }
+          sharpness = next
+          scene.scale(next)
+        }
       }
       frame = requestAnimationFrame(loop)
     }
@@ -193,7 +211,7 @@ export function Descent() {
     <div className="descent" aria-hidden="true">
       {!stillsDone && stills.map((name, i) => seen.includes(i) && (
         <picture key={name} className={i === still ? 'is-shown' : undefined}>
-          <source media="(max-width: 62rem)" srcSet={`./scene/still-${name}-tall.webp`} />
+          <source media="(max-width: 62rem) and (orientation: portrait)" srcSet={`./scene/still-${name}-tall.webp`} />
           <img src={`./scene/still-${name}.webp`} width="1600" height="1000" alt="" fetchPriority={i === 0 ? 'high' : undefined} />
         </picture>
       ))}

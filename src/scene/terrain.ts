@@ -52,7 +52,8 @@ vec3 onSphere(vec2 offset, float d, float h) {
 
 export type Uniforms = Record<string, THREE.IUniform>
 
-export function terrainMaterial(uniforms: Uniforms) {
+/* With `markWater`, alpha is low on water. Only the picture that copies the world to the screen reads it. */
+export function terrainMaterial(uniforms: Uniforms, markWater: boolean) {
   return new THREE.ShaderMaterial({
     uniforms,
     vertexShader: /* glsl */ `
@@ -82,6 +83,7 @@ export function terrainMaterial(uniforms: Uniforms) {
     fragmentShader: /* glsl */ `
       ${atmosphere}${maps}
       uniform float uEye, uTime;
+      uniform sampler2D uWaves;
       varying vec2 vMap;
       varying vec3 vPos, vRay, vMie, vTrans;
       float cloudShadow(vec2 p) {
@@ -102,14 +104,19 @@ export function terrainMaterial(uniforms: Uniforms) {
 
         // Sea surface: wind waves up close, a wide glitter path from altitude
         float near = exp(-dist / 3.5);
-        vec2 w1 = texture2D(uClouds, vMap * 2.3 + uTime * 0.004).rr;
-        float e = 0.004;
-        vec2 q1 = vMap * 9.0 + vec2(uTime * 0.016, uTime * 0.009);
-        vec2 q2 = vMap.yx * 31.0 - vec2(uTime * 0.03, uTime * 0.021);
-        float a0 = texture2D(uClouds, q1).r, b0 = texture2D(uClouds, q2).r;
-        vec2 slope = vec2(texture2D(uClouds, q1 + vec2(e, 0.0)).r - a0, texture2D(uClouds, q1 + vec2(0.0, e)).r - a0) * 2.4
-                   + vec2(texture2D(uClouds, q2 + vec2(e, 0.0)).r - b0, texture2D(uClouds, q2 + vec2(0.0, e)).r - b0) * 1.5;
-        vec3 n = normalize(up + vec3(slope.x, 0.0, slope.y) * 0.85 * near + vec3(w1.x - 0.5, 0.0, 0.0) * 0.02);
+        float swell = 0.5;
+        vec2 slope = vec2(0.0);
+        // From 8 km up the waves are smaller than a pixel, so don't work them out
+        if (uEye < 8.0) {
+          swell = texture2D(uWaves, vMap * 2.3 + uTime * 0.004).r;
+          float e = 0.004;
+          vec2 q1 = vMap * 9.0 + vec2(uTime * 0.016, uTime * 0.009);
+          vec2 q2 = vMap.yx * 31.0 - vec2(uTime * 0.03, uTime * 0.021);
+          float a0 = texture2D(uWaves, q1).r, b0 = texture2D(uWaves, q2).r;
+          slope = vec2(texture2D(uWaves, q1 + vec2(e, 0.0)).r - a0, texture2D(uWaves, q1 + vec2(0.0, e)).r - a0) * 2.4
+                + vec2(texture2D(uWaves, q2 + vec2(e, 0.0)).r - b0, texture2D(uWaves, q2 + vec2(0.0, e)).r - b0) * 1.5;
+        }
+        vec3 n = normalize(up + vec3(slope.x, 0.0, slope.y) * 0.85 * near + vec3(swell - 0.5, 0.0, 0.0) * 0.02);
         float chop = near;
         float fresnel = 0.02 + 0.98 * pow(1.0 - max(0.0, dot(n, -view)), 5.0);
         vec3 mirrored = reflect(view, n);
@@ -124,7 +131,7 @@ export function terrainMaterial(uniforms: Uniforms) {
         float mu = dot(view, uSun);
         // Slightly clearer than real air, so the ground keeps its colour from 30 km up
         colour = mix(colour, colour * vec3(1.22, 1.0, 0.74), 1.0 - water);
-        gl_FragColor = vec4(toScreen(colour * mix(vTrans, vec3(1.0), 0.18) + phased(vRay, vMie, mu) * vec3(0.66, 0.62, 0.58)), 1.0);
+        gl_FragColor = vec4(toScreen(colour * mix(vTrans, vec3(1.0), 0.18) + phased(vRay, vMie, mu) * vec3(0.66, 0.62, 0.58)), ${markWater ? '1.0 - water' : '1.0'});
       }`,
   })
 }
@@ -208,6 +215,7 @@ export function cloudMaterial(uniforms: Uniforms, altitude: number, floor: numbe
         vec2 p = vMap + vec2(uTime * 0.004, 0.0);
         float c = field(p);
         float body = smoothstep(uFloor, uFloor + 0.13, c);
+        if (body < 0.004) discard; // Mostly clear sky, so stop here
         float toSun = field(p + vec2(uSun.x, -uSun.z) * uScale * 0.035);
         float lit = clamp(0.72 + (c - toSun) * 4.2, 0.18, 1.25);
         vec3 colour = mix(vec3(0.42, 0.50, 0.66), vec3(1.35, 1.24, 1.10), lit) * 0.92;
