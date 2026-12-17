@@ -21,11 +21,12 @@
 .sound svg path:first-child { fill: currentcolor; }
 
 .hero { min-height: 100svh; padding: calc(var(--bar) + 5vh) var(--gutter) var(--s6); display: flex; flex-direction: column; align-items: flex-start; color: var(--paper); }
-.hero h1 { max-width: 15em; font-size: var(--size-title); line-height: 1.15; text-wrap: balance; }
+.hero h1 { max-width: 15em; margin-bottom: var(--s4); font-size: var(--size-title); line-height: 1.15; text-wrap: balance; }
 .hero h1 span:first-child { display: block; }
 .surname { display: none; font: inherit; }
-.hero-lead { font-weight: 700; }
-.hero-before { display: block; font-weight: 400; }
+.hero-lead { font: 700 var(--size-small)/1.6 var(--body); color: var(--tape); }
+.hero-jobs { margin-bottom: var(--s3); }
+.hero-jobs li { display: grid; grid-template-columns: 12.5rem 9rem auto; gap: var(--s4); justify-content: start; }
 .hero-facts { max-width: 60vw; margin-top: auto; padding: var(--s4) var(--s5); background: var(--ink); }
 .hero-links { display: flex; flex-wrap: wrap; gap: 0 var(--s5); margin-top: var(--s2); }
 .hero .actions { margin-top: var(--s4); }

@@ -1,15 +1,18 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
-import { links, rideNotes } from '../content'
+import { climbNotes, fallNotes, links } from '../content'
 import { air } from '../lib/air'
 import { cue, holdAltitude } from '../lib/descent'
 import { isPaused } from '../lib/motion'
-import { heightAt, progressAt, ride } from '../lib/ride'
+import { flightHeight, progressAt, ride } from '../lib/ride'
 import { MotionButton } from './MotionButton'
 import { SoundButton } from './SoundButton'
 import { Strip } from './Strip'
 
-const SECONDS = 55
+const CLIMB = 16
+const FALL = 55
+const notes = [...climbNotes, ...fallNotes]
 const views = { Stitch: { turn: 0, pitch: -24 }, 'Look up': { turn: 0, pitch: 46 }, 'Look down': { turn: 0, pitch: -66 } }
+const launch = { turn: 0, pitch: -14 }
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
 
 function look(turn: number, pitch: number) {
@@ -17,12 +20,13 @@ function look(turn: number, pitch: number) {
   ride.look = { turn: now.turn + turn, pitch: clamp(now.pitch + pitch, -70, 50) }
 }
 
-/* The whole fall, filmed from the box. The page waits underneath and comes back where you left it. */
+/* The whole flight, filmed from the box: up on the balloon, pop, and down on the parachute.
+   The page waits underneath and comes back where you left it. */
 export function Ride() {
   const dialog = useRef<HTMLDialogElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const readout = useRef<HTMLParagraphElement>(null)
-  const progress = useRef(0)
+  const progress = useRef(-1)
   const opener = useRef<Element | null>(null)
   const drag = useRef<{ x: number; y: number } | null>(null)
   const [open, setOpen] = useState(false)
@@ -33,8 +37,8 @@ export function Ride() {
     const begin = () => {
       if (!document.body.classList.contains('scene-live')) return
       opener.current = document.activeElement
-      progress.current = 0
-      ride.look = { ...views.Stitch }
+      progress.current = -1
+      ride.look = { ...launch }
       setNote(0)
       setLanded(false)
       setOpen(true)
@@ -51,34 +55,35 @@ export function Ride() {
     document.body.classList.add('riding')
     let frame = 0
     let last = performance.now()
-    let before = 30
-    const fall = (time: number) => {
-      frame = requestAnimationFrame(fall)
+    let rising = true
+    const fly = (time: number) => {
+      frame = requestAnimationFrame(fly)
       const gap = Math.min(100, time - last) / 1000
       last = time
       // The scene can be taken away mid-fall, for example when a laptop runs out of graphics memory
       if (!document.body.classList.contains('scene-live')) { box.close(); return }
-      if (!isPaused() && !document.hidden) progress.current = Math.min(1, progress.current + gap / SECONDS)
-      const km = heightAt(progress.current)
-      if (before >= 29.6 && km < 29.6) cue('pop')
-      before = km
+      if (!isPaused() && !document.hidden) progress.current = Math.min(1, progress.current + gap / (progress.current < 0 ? CLIMB : FALL))
+      const km = flightHeight(progress.current)
+      ride.rising = progress.current < 0
+      if (rising && !ride.rising) cue('pop')
+      rising = ride.rising
       holdAltitude(km)
       const { celsius, hpa } = air(km)
       const words = [`${km.toFixed(1)} km`, `${Math.round(celsius)} °C`.replace('-', '−'), `${Math.max(1, Math.round(hpa / 10.1325))}% air pressure`]
       words.forEach((word, i) => { const span = readout.current?.children[i]; if (span) span.textContent = word })
-      setNote(Math.max(0, rideNotes.findLastIndex((item) => km <= item.km)))
+      setNote(rising ? climbNotes.findLastIndex((item) => km >= item.km) : climbNotes.length + fallNotes.findLastIndex((item) => km <= item.km))
       setLanded(progress.current >= 1)
     }
-    frame = requestAnimationFrame(fall)
+    frame = requestAnimationFrame(fly)
 
     const onWheel = (event: WheelEvent) => {
       event.preventDefault()
-      progress.current = clamp(progress.current + event.deltaY * 0.0004, 0, 1)
+      progress.current = clamp(progress.current + event.deltaY * 0.0004, -1, 1)
     }
     const onKey = (event: KeyboardEvent) => {
       const moves: Record<string, () => void> = {
-        ArrowDown: () => { progress.current = clamp(progress.current + 0.04, 0, 1) },
-        ArrowUp: () => { progress.current = clamp(progress.current - 0.04, 0, 1) },
+        ArrowDown: () => { progress.current = clamp(progress.current + 0.04, -1, 1) },
+        ArrowUp: () => { progress.current = clamp(progress.current - 0.04, -1, 1) },
         ArrowLeft: () => look(-20, 0),
         ArrowRight: () => look(20, 0),
       }
@@ -100,14 +105,15 @@ export function Ride() {
     }
   }, [open])
 
-  const go = (km: number) => { progress.current = progressAt(km) }
+  // 30 km puts the balloon back for a moment, so you get to see it pop
+  const go = (km: number) => { progress.current = km === 30 ? -0.04 : progressAt(km) }
   const onMove = (event: PointerEvent) => {
     if (!drag.current) return
     look((drag.current.x - event.clientX) * 0.35, (event.clientY - drag.current.y) * 0.3)
     drag.current = { x: event.clientX, y: event.clientY }
   }
 
-  const { title, text } = rideNotes[note]
+  const { title, text } = notes[note]
   return (
     <dialog className="ride" ref={dialog} aria-labelledby="ride-title" onClose={() => setOpen(false)}>
       {open && (
@@ -136,7 +142,7 @@ export function Ride() {
               <div className="actions">
                 <a className="button button-main" href={`mailto:${links.email}`}>Email Ernest</a>
                 <a className="button" href={links.resume}>Resume (PDF)</a>
-                <button className="button" type="button" onClick={() => go(30)}>Go again</button>
+                <button className="button" type="button" onClick={() => { progress.current = -1 }}>Fly again</button>
               </div>
             ) : (
               <div className="actions">

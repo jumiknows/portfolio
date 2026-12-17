@@ -1,7 +1,7 @@
 /* Riding beside Stitch. The page asks for a ride, Ride.tsx steers it, and the scene reads where to look. */
 export interface Look { turn: number; pitch: number }
 
-export const ride: { look: Look | null } = { look: null }
+export const ride: { look: Look | null; rising: boolean } = { look: null, rising: false }
 
 export const STOPS = [30, 19, 11, 2, 0] as const
 
@@ -11,6 +11,8 @@ export const heightAt = (progress: number): number => {
   const left = 1 - Math.min(1, Math.max(0, progress))
   return 15 * left + (31 ** left - 1) / 2
 }
+/* A flight runs from -1, on the water under a full balloon, through 0, where it pops, to 1, splashdown. */
+export const flightHeight = (flight: number): number => heightAt(Math.abs(flight))
 export function progressAt(km: number): number {
   let low = 0
   let high = 1

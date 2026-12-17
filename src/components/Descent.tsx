@@ -91,7 +91,8 @@ export function Descent() {
         view = descent.view
         scene.set({ km: descent.km })
         aim()
-        if (descent.km < 29.6) scene.pop()
+        if (ride.look) { if (ride.rising) scene.reset(); else scene.pop() }
+        else if (descent.km < 29.6) scene.pop()
         else if (descent.km > 29.97) scene.reset()
       }))
       cleanups.push(onCue((name) => {

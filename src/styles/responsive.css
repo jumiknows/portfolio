@@ -66,6 +66,9 @@
   .surname { display: inline; }
   .hero-facts { max-width: none; padding: var(--s3) var(--s4); font-size: var(--size-small); line-height: 1.45; }
   .hero h1 { max-width: 14em; margin-bottom: calc(3 * var(--s7)); font-size: var(--size-heading); }
+  .hero-jobs { margin-bottom: var(--s2); }
+  .hero-jobs li { grid-template-columns: 10.75rem auto; gap: var(--s2); }
+  .hero-jobs .when { display: none; }
   .hero .actions { gap: var(--s2); }
   .hero .button { padding: var(--s1) var(--s3); min-height: 2.75rem; font-size: var(--size-small); }
   .pairs, .more-code ul, .guard, .media { grid-template-columns: 1fr; }
@@ -105,13 +108,13 @@
   .hero h1 { margin-bottom: var(--s4); }
 }
 @media (max-width: 40rem) and (max-height: 41rem) {
-  .hero-before { display: none; }
+  .hero-jobs .when { display: none; }
 }
 /* A phone on its side */
 @media (max-width: 62rem) and (max-height: 30rem) {
   .hero { padding-top: calc(var(--bar) + var(--s4)); }
   .hero h1 { max-width: 26em; margin-bottom: var(--s4); font-size: var(--size-heading); }
-  .hero-before { display: none; }
+  .hero-jobs .when { display: none; }
 }
 /* Fingers need bigger targets than a mouse */
 @media (pointer: coarse) {

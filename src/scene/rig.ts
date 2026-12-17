@@ -276,6 +276,7 @@ export function createRig(sun: THREE.Vector3, textures: { awake: THREE.Texture; 
       shreds.visible = false
       stowed.visible = balloon.visible = tether.visible = true
       balloon.scale.setScalar(1.5)
+      swing.position.y = 0
     },
     update(dt, time, fall) {
       const wind = Math.sin(time * 0.43) * 0.32 + Math.sin(time * 0.91 + 1) * 0.18

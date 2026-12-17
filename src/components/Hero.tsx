@@ -26,7 +26,11 @@ export function Hero() {
     <section className="hero" id="top" data-km="30" data-view="hero">
       <h1><span>{profile.greeting}<b className="surname">{profile.surname}</b>.</span> <span>{profile.headline}</span></h1>
       <div className="hero-facts">
-        <p className="hero-lead">{profile.lead} <span className="hero-before">{profile.before}</span></p>
+        <h2 className="hero-lead">Internships</h2>
+        <ul className="hero-jobs">
+          {profile.jobs.map((job) => <li key={job.where}><b>{job.where}</b><span>{job.what}</span><span className="when">{job.when}</span></li>)}
+        </ul>
+        <p>{profile.proof}</p>
         {profile.facts.map((fact) => <p key={fact}>{fact}</p>)}
         <p className="hero-links">
           <a className="link" href={links.github}>GitHub</a>

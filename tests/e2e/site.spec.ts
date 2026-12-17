@@ -36,7 +36,7 @@ test('his full name shows once on the first screen', async ({ page }) => {
     .filter((element) => element.checkVisibility() && element.innerText.includes('Ernest Wong')).length)
   expect(shown).toBe(1)
   await expect(page.locator('.hero').getByRole('link', { name: 'GitHub' })).toBeInViewport()
-  await expect(page.locator('.hero').getByText(/My internships so far/)).toBeInViewport()
+  await expect(page.locator('.hero').getByRole('heading', { name: 'Internships' })).toBeInViewport()
 })
 
 test('every resume link opens the PDF', async ({ page }) => {
@@ -82,23 +82,33 @@ test('the altitude strip takes you to each height', async ({ page }) => {
 
 // The test machines have no graphics card, so this checks everything on the ride except the picture
 test('you can ride with Stitch to the sea and come back to the same place', async ({ page }) => {
+  // Some machines start the scene, find it slow and stop it, which would end the ride halfway through
+  await page.addInitScript(() => {
+    const real = HTMLCanvasElement.prototype.getContext as (...args: unknown[]) => unknown
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...args: unknown[]) { return args[0] === 'webgl2' ? null : real.apply(this, args) } as typeof HTMLCanvasElement.prototype.getContext
+  })
+  await page.reload()
   const start = page.locator('.hero').getByRole('button', { name: 'Ride with Stitch' })
   await expect(start, 'needs the live scene').toBeHidden()
   await page.evaluate(() => document.body.classList.add('scene-live'))
   await start.click()
+  const place = await page.evaluate(() => window.scrollY)
   const ride = page.getByRole('dialog', { name: 'Riding with Stitch' })
-  await expect(ride.getByText('As high as our real one got')).toBeInViewport()
+  await expect(ride.getByText('Stitch is ready for launch')).toBeInViewport()
   await expect(page.getByRole('heading', { level: 1 })).toBeHidden()
   for (const button of await ride.getByRole('button').all()) await expect(button).toBeInViewport({ ratio: 1 })
   const { violations } = await new AxeBuilder({ page }).include('.ride').analyze()
   expect(violations.map((v) => v.id)).toEqual([])
   await page.keyboard.press('ArrowDown')
+  await ride.getByRole('button', { name: '30 km', exact: true }).click()
+  await expect(ride.getByText('Pop. 30 km up')).toBeVisible()
   await ride.getByRole('button', { name: '0 km', exact: true }).click()
   await expect(ride.getByText('Splashdown')).toBeVisible()
   await expect(ride.getByRole('link', { name: 'Email Ernest' })).toBeInViewport()
   await page.keyboard.press('Escape')
   await expect(ride).toBeHidden()
-  await expect(page.getByRole('heading', { level: 1 })).toBeInViewport()
+  expect(await page.evaluate(() => window.scrollY)).toBeCloseTo(place, 0)
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   await expect(start).toBeFocused()
 })
 
