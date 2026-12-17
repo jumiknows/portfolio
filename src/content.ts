@@ -32,7 +32,7 @@ export const profile = {
 
 export const quick = [
   { label: 'Now', value: 'AI engineer intern at Elections Canada' },
-  { label: 'Next', value: 'The CanAI Garage at Shared Services Canada, starting January 2027' },
+  { label: 'Next', value: 'The CanAI Garage at Shared Services Canada, where students build AI tools for the government. I start in January 2027.' },
   { label: 'Before', value: 'AI agents at Oakmont Industries in fall 2026, 20 months of site reliability work on Canada’s patent filing platform, and AI security research at SFU' },
   { label: 'Results', value: 'I cut release setup for 50+ apps from up to two weeks to a couple of hours. I raised an AI system’s accuracy from 76% to 98% on part of a past project. I also led the flight software for a balloon that reached 30 km.' },
   { label: 'Languages', value: 'Python, Java, C#, TypeScript, JavaScript, C++, SQL, Bash' },
