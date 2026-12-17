@@ -17,7 +17,7 @@ export function Work() {
           <Photo src="oakmont-desk" alt="Ernest at his desk behind a laptop covered in stickers" caption="At my desk. The stickers are load-bearing" />
         </div>
         <ol className="flow">{oakmont.flow.map((item) => <li key={item.step}><b>{item.step}</b><span>{item.detail}</span></li>)}</ol>
-        <p className="loop">{oakmont.loop}</p>
+        <div className="loop prose">{oakmont.loop.map((text) => <p key={text}>{text}</p>)}</div>
         <Photo src="review-app" alt="The takeoff review app: a floor plan with numbered flags on its doors, beside a panel asking the reviewer to decide flag 1" caption="The review app, open on its made-up demo job" />
         <p className="links">{oakmont.links.map((link) => <a className="link" key={link.href} href={link.href}>{link.label}</a>)}</p>
       </div>

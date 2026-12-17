@@ -10,6 +10,7 @@
 .role { margin-top: var(--s3); color: var(--quiet); }
 .beside { display: grid; grid-template-columns: 1.7fr 1fr; gap: var(--s7); align-items: start; }
 .beside-even { grid-template-columns: 1fr 1fr; }
+.beside-middle { align-items: center; }
 .beside figure + figure { margin-top: var(--s5); }
 
 .photo { display: block; width: 100%; border: 0; background: #dbe3ef; cursor: zoom-in; overflow: clip; }

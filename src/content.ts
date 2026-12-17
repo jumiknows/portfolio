@@ -15,7 +15,7 @@ export const profile = {
   headline: 'I build software for things you can’t easily go back and fix.',
   // Oakmont ends in December 2026. Change this line in January.
   lead: 'Interning at Elections Canada and Oakmont Industries.',
-  before: 'Before that, 20 months of site reliability on Canada’s patent platform.',
+  before: 'Before that, as a site reliability intern, I cut release setup for 50+ government apps from up to two weeks to a couple of hours.',
   facts: [
     'Computing Science at Simon Fraser University, graduating December 2028',
     'Looking for software engineering internships for summer 2028',
@@ -25,8 +25,8 @@ export const profile = {
 export const quick = [
   { label: 'Now', value: 'AI engineer intern at Elections Canada, and software engineering intern at Oakmont Industries until the end of December' },
   { label: 'Before', value: '20 months of site reliability work on Canada’s patent filing platform, and AI security research at SFU' },
-  { label: 'Proof', value: 'Flight software on a balloon that reached 30 km, and a review app for AI-read blueprints that you can try yourself' },
-  { label: 'Languages', value: 'Python, Java, Go, TypeScript, JavaScript, C++, SQL, Bash' },
+  { label: 'Results', value: 'Cut release setup for 50+ apps from up to two weeks to a couple of hours. Raised an AI system’s accuracy from 76% to 98% on part of a past project. Led the flight software on a balloon that reached 30 km.' },
+  { label: 'Languages', value: 'Python, Java, C#, TypeScript, JavaScript, C++, SQL, Bash' },
   { label: 'School', value: 'Computing Science at Simon Fraser University, graduating December 2028' },
   { label: 'Looking for', value: 'A software engineering internship for summer 2028' },
 ] as const
@@ -66,16 +66,20 @@ export const oakmont = {
   role: 'Software Engineering Intern, AI Systems Integration',
   dates: 'Sep to Dec 2026',
   paragraphs: [
-    'Oakmont supplies doors and hardware for commercial buildings. Seven Claude agents count every door, frame and hinge on an architect’s drawings so the team can price a bid.',
+    'Oakmont supplies doors and hardware for commercial buildings. Seven Anthropic Claude agents read an architect’s drawings and verify every door, frame and hinge so the team can price a bid.',
     'I shipped a React and TypeScript review app. It opens every flag at the exact spot on the drawing, and a project manager decides. The drawings never leave their computer.',
   ],
   flow: [
     { step: 'Architect’s PDF', detail: 'The drawings for a commercial building' },
-    { step: 'Seven agents', detail: 'Count every door, frame and hinge' },
+    { step: 'Seven agents', detail: 'Verify every door, frame and hinge' },
     { step: 'Review app', detail: 'Flags each doubt where it is on the drawing' },
     { step: 'Project manager', detail: 'Decides every flag before the bid goes out' },
   ],
-  loop: 'A draft count takes 1.5 hours instead of about a week by hand. I built a scoring pipeline that checks the agents against 7 past projects. On one of them, door hardware in the parking garage went from 76% to 98% accurate. In December I pitched it to the company’s investors and board.',
+  loop: [
+    'My job was to make the agents more accurate, so I built a scoring pipeline that grades them against 7 past projects. They were already good at doors and frames. Most of the hardware they missed came from company rules that aren’t on the drawings.',
+    'I worked out those rules, checked them with the project manager and scored again. On one project, door hardware in the parking garage went from 76% to 98% accurate.',
+    'A draft takes 1.5 hours instead of about a week by hand. In December I pitched it to the company’s investors and board.',
+  ],
   links: [
     { label: 'Try the review app', href: 'https://oakmont-industries-ltd.github.io/takeoff-review-app/' },
     { label: 'Review app code', href: 'https://github.com/Oakmont-Industries-Ltd/takeoff-review-app' },
@@ -88,10 +92,10 @@ export const jobs = [
     role: 'Site Reliability Engineer Intern, Cloud Operations',
     dates: 'Jan 2025 to Aug 2026',
     points: [
-      'Developed a Java and GraphQL Jenkins job that scans 8 environments of Canada’s patent filing platform every day and emails the team when a setting doesn’t match. The platform brings in $100M+ a year from 30,000+ users.',
-      'Cut release setup for 50+ apps from up to two weeks to a couple of hours with Python and Selenium scripts.',
-      'Launched a training environment for new Trademarks employees, with its own servers, CI/CD and databases.',
-      'Tracked down a Salesforce bug that hid French content on the patent portal, and shipped the fix.',
+      'Cut release setup for 50+ apps from up to two weeks to a couple of hours with Python and Selenium scripts.',
+      'Developed a Dockerized Java and GraphQL Jenkins job that scans 8 environments of Canada’s patent filing platform every day and emails the team when a setting doesn’t match. The platform brings in $100M+ a year from 30,000+ users.',
+      'Launched a training environment with its own servers, CI/CD and databases, so new Trademarks employees can learn outside production.',
+      'Restored French content on the patent portal by tracking down a Salesforce bug and shipping the fix.',
     ],
   },
   {
@@ -99,7 +103,7 @@ export const jobs = [
     role: 'AI Engineer Intern',
     dates: 'May 2026 to present',
     points: [
-      'Wrote a Python tool that turns monthly PDF reports into clean Power BI data, and recovered metrics that earlier reports had missed.',
+      'Recovered metrics that earlier reports had missed, with a Python tool that turns monthly PDF reports into clean Power BI data.',
       'Built English and French parsers that catch quiet mistakes, like a zero that should be blank.',
       'Modeled Denodo SQL views so analysts can find HR data issues without writing SQL.',
     ],
@@ -154,7 +158,7 @@ export const community = {
 } as const
 
 export const skills = [
-  { label: 'Languages', value: 'Python, Java, Go, TypeScript, JavaScript, C++, SQL, Bash' },
+  { label: 'Languages', value: 'Python, Java, C#, TypeScript, JavaScript, C++, SQL, Bash' },
   { label: 'Cloud and DevOps', value: 'Linux, AWS, Docker, Kubernetes, OpenShift, Jenkins, Bamboo, GitHub Actions' },
   { label: 'Frameworks and data', value: 'React, Node.js, GraphQL, REST, Pandas, scikit-learn, Spark, Power BI' },
   { label: 'AI and testing', value: 'Anthropic Claude, Langfuse, MediaPipe, Pytest, JUnit, Playwright, Selenium' },
@@ -167,6 +171,8 @@ export const awards = [
   { title: 'Mayor of Richmond Recognition Award', detail: 'Community contributions' },
   { title: 'AWS Certified AI Practitioner', detail: 'Also a licensed amateur radio operator, VE7 OOH' },
 ] as const
+
+export const desk = { src: 'stitch-desk', alt: 'Ernest coding at his desk while Stitch the tabby cat lies on his closed laptop', caption: 'Pair programming' } as const
 
 /* Order matters: the wall fills each column from top to bottom. */
 // Photos fill rows from left to right. This order keeps the rows close to the same height.

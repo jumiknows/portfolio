@@ -27,7 +27,7 @@ test.afterEach(({ page }) => {
 
 test('the first screen says who, what, when and how to reach him', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toContainText(isPhone(page) ? 'Hi, I’m Ernest Wong.' : 'Hi, I’m Ernest.', { useInnerText: true })
-  for (const fact of [/graduating December 2028/, /internships for summer 2028/]) await expect(page.locator('.hero-facts').getByText(fact)).toBeInViewport()
+  for (const fact of [/graduating December 2028/, /internships for summer 2028/, /release setup for 50\+.government apps/]) await expect(page.locator('.hero-facts').getByText(fact)).toBeInViewport()
   await expect(page.locator('.hero').getByRole('link', { name: 'Resume (PDF)' })).toBeInViewport()
 })
 
@@ -166,7 +166,7 @@ test('each project has its own link', async ({ page }) => {
   await page.locator('#wildfire-model button').click()
   await expect(page).toHaveURL(/#wildfire-model$/)
   await expect(page.locator('#image-lab button')).toHaveAttribute('aria-expanded', 'false')
-  await expect(page.getByText('58% of the fires')).toBeVisible()
+  await expect(page.getByText('nearly twice as many fires')).toBeVisible()
 })
 
 test('flight computer: the 2024 loop hangs, the 2026 one recovers', async ({ page }) => {
@@ -218,6 +218,14 @@ test('nothing scrolls sideways, down to 320 pixels', async ({ page }) => {
   for (const width of [320, 360, 768, 1000, 1100, 1920]) {
     await page.setViewportSize({ width, height: 800 })
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `${width} wide`).toBeLessThanOrEqual(0)
+  }
+})
+
+test('code on a phone is never cut off', async ({ page }) => {
+  test.skip(!isPhone(page))
+  for (const version of ['2024 code', '2026 code']) {
+    await page.getByRole('button', { name: version }).click()
+    expect(await page.locator('.computer pre').evaluate((box) => box.scrollWidth - box.clientWidth), version).toBeLessThanOrEqual(0)
   }
 })
 

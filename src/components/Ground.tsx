@@ -1,13 +1,16 @@
-import { links, morePhotos, wall } from '../content'
+import { desk, links, morePhotos, wall } from '../content'
 import { cue } from '../lib/descent'
 import { Photo } from './Photo'
 
 export function OffTheClock() {
   return (
     <section className="sheet" data-km="1" data-view="sheet" aria-labelledby="ground-title">
-      <div className="inner">
-        <h2 id="ground-title">Off the clock</h2>
-        <p className="intro">I fish, build LEGO, travel when I can, and answer to a cat named Stitch.</p>
+      <div className="inner beside beside-even beside-middle">
+        <div>
+          <h2 id="ground-title">Off the clock</h2>
+          <p className="intro">I fish, build LEGO, travel when I can, and answer to a cat named Stitch.</p>
+        </div>
+        <Photo {...desk} />
       </div>
       <div className="wall">{wall.map((photo) => <Photo key={photo.src} {...photo} />)}</div>
       <details className="more-photos">
