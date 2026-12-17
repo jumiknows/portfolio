@@ -44,7 +44,7 @@ Based on Nielsen Norman Group's research on tabs and scroll effects, and the Ver
 
 - Target is WCAG 2.2 AA. axe runs on every project panel in every browser test
 - Touch targets are at least 44 pixels, mouse targets at least 24
-- Motion can be paused on any screen size and the choice is remembered. Sound never starts by itself
+- Motion can be paused on any screen size and the choice is remembered. Sound starts on the first click, stays quiet in hidden tabs and remembers being muted. It doesn't start by itself for keyboards, phones or reduced motion
 - There are no single-key shortcuts. They fire by accident for people who use voice control
 - Reduced motion, data saver, no WebGL or a lost graphics card all show stills
 - A broken demo shows a message and leaves the rest of the page alone

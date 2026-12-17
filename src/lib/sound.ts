@@ -1,7 +1,7 @@
 import { air } from './air'
 import { altitude, onCue } from './descent'
 
-/* All sound is synthesized. Wind follows air density, so 30 km is nearly silent. */
+/* All sound is synthesized. Wind follows air density, so 30 km is only a whisper. */
 let stop: (() => void) | null = null
 
 function noise(context: AudioContext): AudioBuffer {
@@ -15,9 +15,11 @@ function noise(context: AudioContext): AudioBuffer {
   return buffer
 }
 
-export function startSound(): void {
-  if (stop) return
-  const context = new AudioContext()
+/* Returns whether sound is playing. Some browsers have no audio at all. */
+export function startSound(): boolean {
+  if (stop) return true
+  let context: AudioContext
+  try { context = new AudioContext() } catch { return false }
   const master = context.createGain()
   master.gain.value = 0.5
   master.connect(context.destination)
@@ -39,7 +41,7 @@ export function startSound(): void {
     const density = air(altitude()).hpa / 1013
     const speed = Math.min(1, Math.abs(window.scrollY - scroll) / 500)
     scroll = window.scrollY
-    windGain.gain.setTargetAtTime((0.03 + 0.5 * density ** 0.6) * (0.35 + speed), context.currentTime, 0.4)
+    windGain.gain.setTargetAtTime((0.12 + 0.9 * density ** 0.6) * (0.35 + speed), context.currentTime, 0.4)
     band.frequency.setTargetAtTime(260 + 500 * speed + 240 * density, context.currentTime, 0.5)
   }, 160)
 
@@ -82,14 +84,20 @@ export function startSound(): void {
     source.stop(now + 3.6)
     beat.stop(now + 3.6)
   }
+  // Never play from a tab nobody is looking at
+  const onHide = () => { void (document.hidden ? context.suspend() : context.resume()) }
+  document.addEventListener('visibilitychange', onHide)
+
   const unhook = onCue((name) => { if (name === 'pop') pop(); if (name === 'purr') purr() })
 
   stop = () => {
     window.clearInterval(timer)
     unhook()
+    document.removeEventListener('visibilitychange', onHide)
     void context.close()
     stop = null
   }
+  return true
 }
 
 export const stopSound = () => stop?.()

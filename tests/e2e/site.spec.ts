@@ -51,6 +51,49 @@ test('the resume is a real PDF', async ({ page, request }) => {
   expect((await response.body()).subarray(-1024).toString('latin1')).toContain('%%EOF')
 })
 
+test('sound starts on the first click and stays muted once muted', async ({ page }) => {
+  const heading = page.getByRole('heading', { level: 1 })
+  await page.waitForLoadState('networkidle')
+  if (isPhone(page)) {
+    await page.addInitScript(() => {
+      const Real = window.AudioContext
+      window.AudioContext = class extends Real { constructor() { super(); document.body.dataset.audio = 'started' } }
+    })
+    await page.reload({ waitUntil: 'networkidle' })
+    await heading.click()
+    await expect(page.locator('body')).not.toHaveAttribute('data-audio', 'started')
+    return
+  }
+  await expect(page.getByRole('button', { name: 'Play sound' })).toBeVisible()
+  await heading.click()
+  await page.getByRole('button', { name: 'Mute sound' }).click()
+  await expect(page.getByRole('button', { name: 'Play sound' })).toBeVisible()
+  await heading.click()
+  await expect(page.getByRole('button', { name: 'Play sound' })).toBeVisible()
+  await page.reload({ waitUntil: 'networkidle' })
+  await heading.click()
+  await expect(page.getByRole('button', { name: 'Play sound' })).toBeVisible()
+})
+
+// Cropping to a fixed shape once cut two co-hosts out of their own photo
+test('no photo is cropped', async ({ page }) => {
+  const cropped = await page.evaluate(async () => {
+    const panels = document.querySelectorAll<HTMLElement>('.panel')
+    panels.forEach((panel) => { panel.removeAttribute('hidden'); panel.dataset.open = 'true' })
+    document.querySelector<HTMLDetailsElement>('.more-photos')!.open = true
+    const photos = [...document.querySelectorAll<HTMLImageElement>('.photo img')]
+    const bad: string[] = []
+    for (const photo of photos) {
+      photo.loading = 'eager'
+      await photo.decode()
+      const box = photo.parentElement!.getBoundingClientRect()
+      if (Math.abs(box.width / box.height / (photo.naturalWidth / photo.naturalHeight) - 1) > 0.02) bad.push(photo.src)
+    }
+    return bad
+  })
+  expect(cropped).toEqual([])
+})
+
 // A page that jumps under the mouse turns a click on one thing into a click on another
 test('nothing jumps while you scroll', async ({ page }) => {
   const headings = () => page.evaluate(async () => {
@@ -164,6 +207,8 @@ test('dialogs open, close with Escape and give focus back', async ({ page }) => 
   const opener = page.getByRole('button', { name: '30-second version' })
   await opener.click()
   await expect(page.getByRole('dialog', { name: 'Ernest, in 30 seconds' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Ernest, in 30 seconds' }), 'opens at the top, even on a phone').toBeInViewport()
+  await expect(page.locator('.quick img')).toBeInViewport()
   await page.keyboard.press('Escape')
   await expect(page.locator('.quick')).not.toBeVisible()
   await expect(opener).toBeFocused()

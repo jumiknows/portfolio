@@ -5,12 +5,20 @@ import { MotionButton } from './MotionButton'
 
 export function Hero() {
   const dialog = useRef<HTMLDialogElement>(null)
+  const title = useRef<HTMLHeadingElement>(null)
 
   function pop() {
     cue('pop')
     window.setTimeout(() => {
       document.getElementById('falling')?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' })
     }, calm() ? 0 : 1300)
+  }
+
+  // Browsers focus the first button, which scrolls a phone past the photo. Start at the heading.
+  function openQuick() {
+    dialog.current?.showModal()
+    title.current?.focus({ preventScroll: true })
+    if (dialog.current) dialog.current.scrollTop = 0
   }
 
   return (
@@ -27,14 +35,14 @@ export function Hero() {
       </div>
       <div className="actions">
         <a className="button button-main" href={links.resume}>Resume (PDF)</a>
-        <button className="button" type="button" onClick={() => dialog.current?.showModal()}>30-second version</button>
+        <button className="button" type="button" onClick={openQuick}>30-second version</button>
         <button className="button" type="button" onClick={pop}>Pop the balloon</button>
         <MotionButton className="button narrow-only" />
       </div>
       <dialog className="quick" ref={dialog} aria-labelledby="quick-title" onClick={(event) => { if (event.target === dialog.current) dialog.current.close() }}>
         <div>
           <img src="./photos/ernest.webp" alt="Ernest Wong, smiling in a red SFU shirt" width="900" height="900" loading="lazy" />
-          <h2 id="quick-title">Ernest, in 30 seconds</h2>
+          <h2 id="quick-title" ref={title} tabIndex={-1}>Ernest, in 30 seconds</h2>
           <dl>{quick.map((row) => <div key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}</dl>
           <div className="actions">
             <a className="button button-main" href={links.resume}>Resume (PDF)</a>
