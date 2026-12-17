@@ -82,7 +82,7 @@ export function Descent() {
       let last = performance.now()
       let view: View = 'hero'
       let covered = false
-      const pace = new Pace()
+      let pace = new Pace()
       let nap = 0
       const small = window.matchMedia('(max-width: 62rem)')
       const aim = () => scene.set((small.matches ? narrow : wide)[view])
@@ -157,8 +157,12 @@ export function Descent() {
         scene.frame(isPaused() ? 0 : Math.min(gap, 100) / 1000, !hidden)
         if (hidden || forcedQuality()) return
         const next = pace.next(gap)
-        if (next === 'stop') stop()
-        else if (next !== null) scene.scale(next)
+        if (next === 'stop') {
+          // Browsers also slow down pages in covered windows. If one frame is still quick, the device is fine.
+          scene.scale(1)
+          if (scene.cost() > 60) stop()
+          else pace = new Pace()
+        } else if (next !== null) scene.scale(next)
       }
       frame = requestAnimationFrame(loop)
     }
