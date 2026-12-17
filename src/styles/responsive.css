@@ -7,7 +7,11 @@
 }
 @media (max-width: 62rem) {
   :root { --sheet: 100%; --size-name: 11.5vw; }
-  .switches { display: none; }
+  /* The bar is short on room, so sound becomes a speaker and Pause motion moves to the first screen */
+  .switches .needs-scene { display: none; }
+  .switches svg { display: block; margin: auto; }
+  .switches button { min-width: 2.75rem; margin-right: calc(-1 * var(--s2)); padding: 0; }
+  .switches span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   body.scene-live .narrow-only { display: inline-flex; }
   .hero h1 { max-width: 13em; line-height: 1.34; }
   .hero-facts { max-width: 62vw; }
@@ -41,9 +45,9 @@
 }
 @media (max-width: 40rem) {
   :root { --size-heading: 1.375rem; --size-lead: 1.25rem; }
-  .site-header { gap: var(--s3); padding-right: var(--gutter); }
+  .site-header { gap: var(--s2); padding-right: var(--gutter); }
   .site-header .brand, .site-header .readout span:last-child { display: none; }
-  .site-header nav { gap: var(--s4); }
+  .site-header nav { gap: var(--s3); }
   .site-header nav a[href='#flight'], .site-header nav a[href='#about'] { display: none; }
   .note-header .brand { display: block; }
   .note-header nav a[href$='#flight'], .note-header nav a[href$='#contact'] { display: none; }
@@ -74,6 +78,9 @@
   .quick h2, .quick dl, .quick .actions { padding-left: var(--s5); padding-right: var(--s5); }
   .quick dl > div { display: block; }
   .quick img { margin: var(--s5) var(--s5) 0; }
+}
+@media (max-width: 23rem) {
+  .site-header .readout { display: none; }
 }
 /* Small phones keep the buttons on the first screen */
 @media (max-width: 40rem) and (max-height: 44rem) {

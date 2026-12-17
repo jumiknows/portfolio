@@ -59,16 +59,6 @@ test('the resume is a real PDF under both names', async ({ page, request }) => {
 test('sound starts on the first click and stays muted once muted', async ({ page }) => {
   const heading = page.getByRole('heading', { level: 1 })
   await page.waitForLoadState('networkidle')
-  if (isPhone(page)) {
-    await page.addInitScript(() => {
-      const Real = window.AudioContext
-      window.AudioContext = class extends Real { constructor() { super(); document.body.dataset.audio = 'started' } }
-    })
-    await page.reload({ waitUntil: 'networkidle' })
-    await heading.click()
-    await expect(page.locator('body')).not.toHaveAttribute('data-audio', 'started')
-    return
-  }
   await expect(page.getByRole('button', { name: 'Play sound' })).toBeVisible()
   await heading.click()
   await page.getByRole('button', { name: 'Mute sound' }).click()
@@ -78,6 +68,19 @@ test('sound starts on the first click and stays muted once muted', async ({ page
   await page.reload({ waitUntil: 'networkidle' })
   await heading.click()
   await expect(page.getByRole('button', { name: 'Play sound' })).toBeVisible()
+})
+
+// Phones once stretched every opened photo to its full height
+test('an opened photo keeps its shape and fits the screen', async ({ page }) => {
+  for (const name of [/stickers/i, /satellite/i, /Scotland|flag/i]) {
+    const photo = page.locator('.photo').filter({ visible: true }).and(page.getByRole('button', { name })).first()
+    await photo.click()
+    const image = page.locator('.lightbox img')
+    await expect(image).toBeInViewport({ ratio: 1 })
+    await expect.poll(() => image.evaluate((img: HTMLImageElement) => Math.abs(img.width / img.height / (img.naturalWidth / img.naturalHeight) - 1))).toBeLessThan(0.02)
+    await expect(page.locator('.lightbox').getByRole('button', { name: 'Close' })).toBeInViewport({ ratio: 1 })
+    await page.keyboard.press('Escape')
+  }
 })
 
 // Cropping to a fixed shape once cut two co-hosts out of their own photo

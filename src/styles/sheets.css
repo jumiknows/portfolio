@@ -83,6 +83,6 @@ figcaption { padding-top: var(--s2); font-size: var(--size-small); line-height: 
 .quick dt { font-weight: 700; }
 .quick .actions { padding: var(--s5) var(--s6) var(--s6); }
 .lightbox { max-width: min(72rem, calc(100vw - 2rem)); padding: var(--s4); }
-.lightbox img { width: auto; max-height: calc(100dvh - 11rem); margin: 0 auto; }
+.lightbox img { width: auto; height: auto; max-height: calc(100dvh - 11rem); margin: 0 auto; }
 .lightbox .button { margin-top: var(--s3); }
 .broken { margin: var(--s6) var(--gutter); padding: var(--s4) var(--s5); background: var(--mist); }

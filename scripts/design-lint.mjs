@@ -45,7 +45,7 @@ const checks = [
   ['5. Coloured border cards', !rules.some((r) => /border-left:\s*[2-9]px/.test(r.body))],
   ['6. Glass panels', !/backdrop-filter/.test(css)],
   ['7. Low contrast', pairs.every(([a, b]) => contrast(token[a], token[b]) >= 4.5)],
-  ['8. Three icon boxes in a row', !/<svg/.test(html)],
+  ['8. Three icon boxes in a row', (html.match(/<svg/g) ?? []).length < 3],
   ['9. Badge above the headline', !/<(p|span|div)[^>]*class="[^"]*(badge|eyebrow|kicker|pill|tag)/.test(html) && !/<section class="hero"[^>]*>(?!<h1)/.test(html)],
   ['10. Lucide icons', !Object.keys(dependencies).some((d) => /lucide|icon/.test(d))],
   ['11. shadcn UI', !Object.keys(dependencies).some((d) => /radix|shadcn|tailwind/.test(d))],

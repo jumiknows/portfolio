@@ -47,8 +47,7 @@ export function SiteHeader() {
   }, [])
 
   /* Sound is on by default. Browsers keep a page silent until the first click, so it starts there.
-     It doesn't start for the keyboard, where it would talk over a screen reader, or on phones,
-     where there's no room to keep the Mute button in view. */
+     It doesn't start for the keyboard, where it would talk over a screen reader. */
   useEffect(() => {
     if (calm() || mutedBefore()) return
     let player: Awaited<ReturnType<typeof loadSound>> | null = null
@@ -56,7 +55,7 @@ export function SiteHeader() {
     const begin = (event: MouseEvent) => {
       const button = soundButton.current
       const fromKeyboard = event.detail === 0
-      if (!startByItself.current || !player || !button?.offsetParent || fromKeyboard || button.contains(event.target as Node)) return
+      if (!startByItself.current || !player || !button || fromKeyboard || button.contains(event.target as Node)) return
       startByItself.current = false
       setSound(player.startSound())
     }
@@ -88,7 +87,10 @@ export function SiteHeader() {
         <a href={links.resume}>Resume</a>
       </nav>
       <div className="switches">
-        <button type="button" ref={soundButton} onClick={toggleSound}>{sound ? 'Mute sound' : 'Play sound'}</button>
+        <button type="button" ref={soundButton} onClick={toggleSound}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3z" /><path d={sound ? 'M15.5 8.5a5 5 0 0 1 0 7M18 5.5a9 9 0 0 1 0 13' : 'M16 9l6 6M22 9l-6 6'} /></svg>
+          <span>{sound ? 'Mute sound' : 'Play sound'}</span>
+        </button>
         <MotionButton />
       </div>
     </header>
