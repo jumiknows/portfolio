@@ -40,7 +40,7 @@ export function NotePage({ note, others }: { note: Note; others: readonly Note[]
       <a className="skip-link" href="#main">Skip to content</a>
       <div className="descent" aria-hidden="true">
         <picture className="is-shown">
-          <source media="(max-width: 62rem)" srcSet={`${root}scene/still-${note.still}-tall.webp`} />
+          <source media="(max-width: 62rem) and (orientation: portrait)" srcSet={`${root}scene/still-${note.still}-tall.webp`} />
           <img src={`${root}scene/still-${note.still}.webp`} alt="" />
         </picture>
       </div>
@@ -65,10 +65,10 @@ export function NotePage({ note, others }: { note: Note; others: readonly Note[]
           </div>
         </article>
         <footer className="note-end">
-          <p className="tape"><span>Tell me what you’d do differently</span></p>
+          <p className="tape"><span>What would you do differently?</span></p>
           <p className="email-line"><a className="email" href={`mailto:${links.email}`}>{links.email}</a></p>
           <div className="actions">
-            <a className="button button-main" href={root}>Back to the fall</a>
+            <a className="button button-main" href={root}>Back to my portfolio</a>
             {others.map((other) => <a className="button" key={other.slug} href={`${root}notes/${other.slug}/`}>Next: {other.title}</a>)}
           </div>
         </footer>

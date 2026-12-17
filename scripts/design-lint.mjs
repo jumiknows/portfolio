@@ -32,6 +32,15 @@ const token = Object.fromEntries([...css.matchAll(/--([a-z]+): (#[0-9a-f]{6})/gi
 const pairs = [['ink', 'paper'], ['ink', 'chute'], ['ink', 'tape'], ['paper', 'hem'], ['paper', 'board'], ['quiet', 'paper'], ['tape', 'ink']]
 const buzz = /\b(engineered|leverag\w+|streamlin\w+|spearhead\w+|seamless\w*|cutting.edge|passionate|innovative|robust|empower\w*|elevate\w*|unlock\w*|delve|game.chang\w+|world.class|next.gen\w*|supercharge\w*)\b/i
 
+/* Lines that sound written by a copywriter or an AI instead of by Ernest */
+const slogan = /\b(load.bearing|at scale|not just|more than just|minus the|with nothing to say|the (surprise|catch|twist|kicker) (was|is|here)|quiet(ly)? (mistakes?|fail\w*|breaks?)|(isn|aren|wasn)[’']t (a|an|about) [^.!?]{3,40}[.,] (it|they)[’'](s|re))\b/i
+/* Three tiny sentences in a row read like an advert, so join some of them up */
+const prose = [...html.matchAll(/<(p|li|dd|figcaption)[^>]*>([\s\S]*?)<\/\1>/g)].map((m) => m[2].replace(/<[^>]+>/g, '').replace(/&nbsp;|\u00a0/g, ' ').trim())
+const clipped = prose.filter((p) => {
+  let run = 0
+  return p.split(/(?<=[.!?])\s+/).some((sentence) => { run = sentence.split(/\s+/).length <= 6 ? run + 1 : 0; return run >= 3 })
+})
+
 const sizes = [...css.matchAll(/font(?:-size)?:\s*([^;}]+)/g)].map((m) => m[1]).filter((v) => !/^inherit|var\(--size-/.test(v))
 
 const spaces = [...css.matchAll(/(?<![a-z-])(?:margin|padding|gap|column-gap|row-gap)(?:-[a-z]+)*:\s*([^;}]+)/g)].map((m) => m[1])
@@ -55,6 +64,8 @@ const checks = [
   ['15. Inconsistent spacing', spaces.length === 0],
   ['16. Em dashes', !/[–—]/.test(text)],
   ['17. Buzzwords', !buzz.test(text)],
+  ['Slogans', !slogan.test(text)],
+  ['Three tiny sentences in a row', clipped.length === 0],
   ['18. Serif italic accents', !/font-style:\s*italic|<(em|i)>/.test(css + html)],
   ['19. Space Grotesk and Instrument Serif', !/Space Grotesk|Instrument/.test(css + code)],
   ['20. Grain over a gradient', !/feTurbulence|noise\.(png|svg|webp)/.test(css + code)],

@@ -22,8 +22,8 @@ const policy = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-
 const head = [
   `<meta http-equiv="Content-Security-Policy" content="${policy}" />`,
   font('anybody-latin-standard'), font('atkinson-hyperlegible-next-latin-wght'),
-  '<link rel="preload" as="image" href="./scene/still-hero.webp" media="(min-width: 62.0625rem)" />',
-  '<link rel="preload" as="image" href="./scene/still-hero-tall.webp" media="(max-width: 62rem)" />',
+  '<link rel="preload" as="image" href="./scene/still-hero.webp" media="(min-width: 62.0625rem), (orientation: landscape)" />',
+  '<link rel="preload" as="image" href="./scene/still-hero-tall.webp" media="(max-width: 62rem) and (orientation: portrait)" />',
 ].join('\n    ')
 
 await writeFile('dist/index.html', page
@@ -40,7 +40,7 @@ const escape = (text) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').rep
 const notes = renderNotes()
 for (const note of notes) {
   const address = `${site}notes/${note.slug}/`
-  const card = existsSync(`dist/notes/${note.slug}.jpg`) ? `notes/${note.slug}.jpg` : 'og.png'
+  const card = existsSync(`dist/notes/${note.slug}.jpg`) ? `notes/${note.slug}.jpg` : 'og.jpg'
   const up = (tag) => tag.replace('href="./', 'href="../../')
   await mkdir(`dist/notes/${note.slug}`, { recursive: true })
   await writeFile(`dist/notes/${note.slug}/index.html`, `<!doctype html>
@@ -71,5 +71,13 @@ for (const note of notes) {
 </html>
 `)
 }
+
+/* Search engines read this list. Add the address to Google Search Console once. */
+const addresses = [site, ...notes.map((note) => `${site}notes/${note.slug}/`)]
+await writeFile('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${addresses.map((address) => `  <url><loc>${address}</loc></url>`).join('\n')}
+</urlset>
+`)
 await rm('dist-ssr', { recursive: true })
 console.log(`Prerendered dist/index.html and ${notes.length} note${notes.length === 1 ? '' : 's'}`)
