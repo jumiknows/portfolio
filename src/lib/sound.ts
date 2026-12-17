@@ -24,8 +24,10 @@ export function startSound(): boolean {
   if (stop) return true
   let context: AudioContext
   try { context = new AudioContext() } catch { return false }
+  // Firefox reports an error when a player closes before it has finished waking up. Muting quickly does that.
+  const quietly = (change: Promise<void>) => { change.catch(() => {}) }
   // iPhones can hand back a paused player even inside a tap
-  void context.resume()
+  quietly(context.resume())
   const phone = onPhone()
   const master = context.createGain()
   master.gain.value = 0.5
@@ -96,7 +98,7 @@ export function startSound(): boolean {
     beat.stop(now + 3.6)
   }
   // Never play from a tab nobody is looking at
-  const onHide = () => { void (document.hidden ? context.suspend() : context.resume()) }
+  const onHide = () => { quietly(document.hidden ? context.suspend() : context.resume()) }
   document.addEventListener('visibilitychange', onHide)
 
   const unhook = onCue((name) => { if (name === 'pop') pop(); if (name === 'purr') purr() })
@@ -105,7 +107,7 @@ export function startSound(): boolean {
     window.clearInterval(timer)
     unhook()
     document.removeEventListener('visibilitychange', onHide)
-    void context.close()
+    quietly(context.close())
     stop = null
   }
   return true
