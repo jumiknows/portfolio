@@ -5,8 +5,8 @@ import { calm, onDescent } from '../lib/descent'
 import { MotionButton } from './MotionButton'
 
 const sections = [
-  { id: 'flight', label: 'Flight' },
   { id: 'work', label: 'Work' },
+  { id: 'flight', label: 'Flight' },
   { id: 'projects', label: 'Projects' },
   { id: 'about', label: 'About' },
   { id: 'contact', label: 'Contact' },

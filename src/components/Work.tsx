@@ -3,7 +3,7 @@ import { Photo } from './Photo'
 
 export function Work() {
   return (
-    <section className="sheet" id="work" data-km="17" data-view="sheet" aria-labelledby="work-title">
+    <section className="sheet" id="work" data-km="27" data-view="sheet" aria-labelledby="work-title">
       <div className="inner">
         <h2 id="work-title">Where I’ve worked</h2>
       </div>
