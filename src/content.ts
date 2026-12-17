@@ -75,7 +75,7 @@ export const oakmont = {
     { step: 'Review app', detail: 'Flags each doubt where it is on the drawing' },
     { step: 'Project manager', detail: 'Decides every flag before the bid goes out' },
   ],
-  loop: 'A draft count takes 1.5 hours instead of about a week by hand. I built a scoring pipeline that checks the agents against 7 past projects. On one of them, parkade hardware went from 76% to 98% accurate. In December I pitched it to the company’s investors and board.',
+  loop: 'A draft count takes 1.5 hours instead of about a week by hand. I built a scoring pipeline that checks the agents against 7 past projects. On one of them, door hardware in the parking garage went from 76% to 98% accurate. In December I pitched it to the company’s investors and board.',
   links: [
     { label: 'Try the review app', href: 'https://oakmont-industries-ltd.github.io/takeoff-review-app/' },
     { label: 'Review app code', href: 'https://github.com/Oakmont-Industries-Ltd/takeoff-review-app' },
