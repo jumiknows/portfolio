@@ -59,7 +59,7 @@ tests/e2e/            Browser tests: accessibility, keyboard, demos, phones, no 
 
 ## Write a note
 
-Notes are short engineering write-ups at `notes/<slug>/`. Add a file to `src/notes/`, list it in `src/notes/index.ts`, link to it from the section it belongs to, and add its slug to `tests/e2e/notes.spec.ts`. The build turns each one into a page with no JavaScript.
+Notes are short engineering write-ups at `notes/<slug>/`. Add a file to `src/notes/`, list it in `src/notes/index.ts`, link to it from the section it belongs to, and add its slug to `tests/e2e/notes.spec.ts`. The build turns each one into a page with no JavaScript. Run `npm run cards` after a build to make the picture LinkedIn shows when someone shares it, then build again.
 
 ## Add a project
 

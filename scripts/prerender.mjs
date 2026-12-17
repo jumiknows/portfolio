@@ -1,5 +1,6 @@
 /* Writes the rendered page into dist/index.html, so link previews, crawlers and
    resume-screening tools see the content without running JavaScript. */
+import { existsSync } from 'node:fs'
 import { copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { build } from 'vite'
 
@@ -39,6 +40,7 @@ const escape = (text) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').rep
 const notes = renderNotes()
 for (const note of notes) {
   const address = `${site}notes/${note.slug}/`
+  const card = existsSync(`dist/notes/${note.slug}.jpg`) ? `notes/${note.slug}.jpg` : 'og.png'
   const up = (tag) => tag.replace('href="./', 'href="../../')
   await mkdir(`dist/notes/${note.slug}`, { recursive: true })
   await writeFile(`dist/notes/${note.slug}/index.html`, `<!doctype html>
@@ -55,7 +57,7 @@ for (const note of notes) {
     <meta property="og:title" content="${escape(note.title)}" />
     <meta property="og:description" content="${escape(note.summary)}" />
     <meta property="og:url" content="${address}" />
-    <meta property="og:image" content="${site}og.png" />
+    <meta property="og:image" content="${site}${card}" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="canonical" href="${address}" />
     <link rel="icon" href="../../favicon.ico" sizes="32x32" />

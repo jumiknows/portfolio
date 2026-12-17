@@ -19,6 +19,8 @@ for (const slug of notes) {
     await page.goto(`/notes/${slug}/`, { waitUntil: 'networkidle' })
     await expect(page.getByRole('heading', { level: 1 })).toBeInViewport()
     expect(await page.locator('script').count(), 'a note is a finished page').toBe(0)
+    expect(await page.locator('meta[property="og:image"]').getAttribute('content'), 'has its own share picture').toContain(`/notes/${slug}.jpg`)
+    expect((await request.get(`/notes/${slug}.jpg`)).headers()['content-type']).toContain('jpeg')
 
     const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze()
     expect(violations.map((v) => `${v.id} on ${v.nodes[0].target}`)).toEqual([])
