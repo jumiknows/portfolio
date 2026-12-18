@@ -43,8 +43,12 @@ export function ProjectBrowser({ projects }: { projects: readonly Project[] }) {
     const card = document.getElementById(id)!
     const before = card.getBoundingClientRect().top
     flushSync(() => setOpen(id === open ? null : id))
-    // Closing a project above this one would pull the picture away from under the mouse
-    window.scrollBy({ top: card.getBoundingClientRect().top - before, behavior: 'instant' })
+    // Closing a project above this one would pull the picture away from under the mouse.
+    // A half-pixel scroll left Safari 27 shaking the page by one pixel for good. So: whole pixels,
+    // and any half pixel or more always moves the page, which also resets Safari's own correction.
+    const shift = card.getBoundingClientRect().top - before
+    const step = Math.sign(shift) * Math.round(Math.abs(shift))
+    if (step) window.scrollTo({ top: Math.round(window.scrollY) + step, behavior: 'instant' })
     if (id !== open) window.history.replaceState(null, '', `#${id}`)
   }
 

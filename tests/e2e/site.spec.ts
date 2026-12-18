@@ -243,7 +243,8 @@ test('each project has its own link', async ({ page }) => {
   await expect(page.getByText('nearly twice as many fires')).toBeVisible()
 })
 
-// Closing a tall project further up used to pull the next one out from under the mouse
+// Closing a tall project further up used to pull the next one out from under the mouse.
+// Then Safari 27 kept the page shaking by one pixel after a half-pixel scroll.
 test('a picture stays where you clicked it', async ({ page }) => {
   await page.locator('#wildfire-model button').click()
   const next = page.locator('#street-in-3d button')
@@ -252,7 +253,19 @@ test('a picture stays where you clicked it', async ({ page }) => {
   await next.click()
   await expect(page.locator('#wildfire-model button')).toHaveAttribute('aria-expanded', 'false')
   await expect(page.getByRole('heading', { name: '3D street walkthrough' })).toBeVisible()
-  expect(Math.abs((await next.boundingBox())!.y - before!.y)).toBeLessThan(2)
+  // Where the picture is over at least eight frames and half a second. It should never move.
+  const tops = await next.evaluate((button) => new Promise<number[]>((done) => {
+    const seen: number[] = []
+    const start = performance.now()
+    const look = () => {
+      seen.push(button.getBoundingClientRect().top)
+      if (seen.length < 8 || performance.now() - start < 500) requestAnimationFrame(look)
+      else done(seen)
+    }
+    requestAnimationFrame(look)
+  }))
+  expect([...new Set(tops)], 'the picture moved by itself after opening').toHaveLength(1)
+  expect(Math.abs(tops[0] - before!.y)).toBeLessThan(2)
   await next.click()
   await expect(next).toHaveAttribute('aria-expanded', 'false')
 })
