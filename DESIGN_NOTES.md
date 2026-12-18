@@ -8,7 +8,7 @@ The route is made up. The real Balloon4 did not come down in English Bay.
 
 ## Visual language
 
-- Colour comes from the payload: parachute orange and red, yellow tape, circuit board green, foam white, and the near-black sky at 30 km
+- Colour comes from the payload: parachute orange and red, yellow tape, foam white, and the near-black sky at 30 km
 - Headings use Anybody at one width. An earlier version tied heading width and size to altitude, and it read as inconsistent, so it went
 - Six text sizes and eight spacing steps for the whole page, defined in `tokens.css`. The design lint rejects any other
 - Reading text is Atkinson Hyperlegible Next. Both fonts are self-hosted
@@ -37,7 +37,7 @@ Merging the three cloud layers would have saved more, but the clouds went flat.
 
 **Fallbacks.** The page ships as HTML with a still image. The scene loads after that. It is skipped for reduced motion, data saver, no WebGL 2 or a software renderer. Safari hides the renderer's name, so the scene also draws a test frame before it's shown. If frames are slow it lowers resolution first, then goes back to stills.
 
-**Nothing jumps.** Images have a size before they load, and a resized Arial holds the place of the web fonts. A jump can turn a click on a tab into a click on the paragraph below it.
+**Nothing jumps.** Images have a size before they load, and a resized Arial holds the place of the web fonts. A jump can turn a click on one thing into a click on another. Closing one project to open the next keeps the picture you clicked under the mouse.
 
 ## How people move through it
 
@@ -46,12 +46,15 @@ Merging the three cloud layers would have saved more, but the clouds went flat.
 - The strip on the right jumps to a height. Ride with Stitch starts on the water, climbs with the balloon until it pops, and falls back down with a note at each height
 - Scrolling is never taken over. The scene reacts to the scroll, and the page always moves at the speed you set
 - The header stays visible and marks the current section, so nobody is stuck in the fall
-- Projects are one set of markup with two layouts. Wide screens get a single row of tabs. Phones get an accordion, because hidden tabs are easy to miss on a small screen
-- The strongest project is open by default. Every project has its own link, and the browser's find in page opens the project that holds the match
-- Photos beyond the first eight are one click away instead of in everyone's path
+- It has to work for someone who gives it 30 seconds. Every job shows its best result in one row, and all six projects fit on one laptop screen as pictures. The rest opens on a click
+- A project opens under the row its picture is in, and on a phone under the one you tapped. Every project has its own link, and the browser's find in page opens the one that holds the match
+- Jobs use the browser's own details element, so they open without JavaScript. With scripting off, every project is written out
+- Photos beyond the first seven are one click away instead of in everyone's path
 - The photo wall fills even rows instead of CSS columns. Tab moves left to right, and Safari scrolls to the wrong place inside columns
 
-Based on Nielsen Norman Group's research on tabs and scroll effects, and the Vercel Web Interface Guidelines.
+The first version was about 19 laptop screens long. This one is about 12, with a third fewer words. Four student portfolios that friends sent were three and a half screens at most, which is what started the cut.
+
+Based on Nielsen Norman Group's research on scroll effects, and the Vercel Web Interface Guidelines.
 
 ## Access
 
@@ -81,6 +84,7 @@ GitHub Pages can't send headers, so the content security policy is a meta tag ad
 - Graduation date and internship term stay in the first screen
 - A demo runs real project code, a tested port of it, or it doesn't ship
 - Use the wording and numbers from the resume package
+- The wildfire map is redrawn from the figure in the ESPER report, without the recorded fires. Brightness follows the square root of the score, so small risks still show
 - Photos with other people need their OK first. Strip metadata from every photo
 
 ## Design lint

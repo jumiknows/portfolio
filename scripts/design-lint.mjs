@@ -29,7 +29,7 @@ const hue = (hex) => {
   return 60 * (max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4)
 }
 const token = Object.fromEntries([...css.matchAll(/--([a-z]+): (#[0-9a-f]{6})/gi)].map((m) => [m[1], m[2]]))
-const pairs = [['ink', 'paper'], ['ink', 'chute'], ['ink', 'tape'], ['paper', 'hem'], ['paper', 'board'], ['quiet', 'paper'], ['tape', 'ink']]
+const pairs = [['ink', 'paper'], ['ink', 'chute'], ['ink', 'tape'], ['paper', 'hem'], ['quiet', 'paper'], ['tape', 'ink']]
 const buzz = /\b(engineered|leverag\w+|streamlin\w+|spearhead\w+|seamless\w*|cutting.edge|passionate|innovative|robust|empower\w*|elevate\w*|unlock\w*|delve|game.chang\w+|world.class|next.gen\w*|supercharge\w*)\b/i
 
 /* Lines that sound written by a copywriter or an AI instead of by Ernest */

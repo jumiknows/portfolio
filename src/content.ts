@@ -1,3 +1,5 @@
+import type { PhotoDetail } from './components/Photo'
+
 export const links = {
   email: 'ernest_wong@sfu.ca',
   github: 'https://github.com/jumiknows',
@@ -16,6 +18,7 @@ export const profile = {
   headline: 'I build software, and that’s my cat on the balloon.',
   // Newest first. Add the next internship at the top when it starts.
   jobs: [
+    { where: 'Shared Services Canada', what: 'CanAI Garage', when: 'Starts January 2027' },
     { where: 'Elections Canada', what: 'AI engineering', when: 'May 2026 to now' },
     { where: 'Oakmont Industries', what: 'AI agents', when: 'Sep to Dec 2026' },
     { where: 'Government of Canada', what: 'Site reliability', when: 'Jan 2025 to Aug 2026' },
@@ -29,6 +32,7 @@ export const profile = {
 
 export const quick = [
   { label: 'Now', value: 'AI engineer intern at Elections Canada' },
+  { label: 'Next', value: 'The CanAI Garage at Shared Services Canada, where students build AI tools for the government. I start in January 2027.' },
   { label: 'Before', value: 'AI agents at Oakmont Industries in fall 2026, 20 months of site reliability work on Canada’s patent filing platform, and AI security research at SFU' },
   { label: 'Results', value: 'I cut release setup for 50+ apps from up to two weeks to a couple of hours. I raised an AI system’s accuracy from 76% to 98% on part of a past project. I also led the flight software for a balloon that reached 30 km.' },
   { label: 'Languages', value: 'Python, Java, C#, TypeScript, JavaScript, C++, SQL, Bash' },
@@ -56,29 +60,20 @@ export const fallNotes = [
 
 export const flight = {
   heading: 'Balloons and satellites',
-  intro: 'I spent three years with the SFU Satellite Design Team and UBC Orbit, as Vice President, Embedded Systems Lead and mission operations developer. We flew a balloon to 30 km, and our satellite is in a European Space Agency test program. I loved how much everyone cared about the work and helped each other out.',
+  intro: 'I spent three years with the SFU Satellite Design Team and UBC Orbit, as Vice President, Embedded Systems Lead and mission operations developer. I loved how much everyone cared about the work and helped each other out.',
   balloon: {
     title: 'Balloon4 flight computer',
-    paragraphs: [
-      'I led the Python flight software for our high-altitude weather balloon, from the design reviews to a 30 km flight. It ran 10+ sensors and subsystems on a Raspberry Pi Zero.',
-      'When the camera wouldn’t record, I found a Linux workaround so it could film the flight.',
-    ],
+    text: 'I led the Python flight software for a weather balloon that reached 30 km. It ran 10+ sensors and subsystems on a Raspberry Pi Zero.',
     link: { label: 'Balloon4 code', href: 'https://github.com/jumiknows/Balloon4-Flight-Computer' },
   },
   rewrite: {
     title: 'The bug I found two years later',
-    paragraphs: [
-      'In 2026 I went back to read our 2024 code and found a bug. The distance sensor sends out a ping and waits for the echo, but we never gave it a time limit. If one echo went missing, that sensor would stop logging for the rest of the flight and nobody would know.',
-      'So I rewrote the logger. Now every wait has a time limit and every sensor reports its own health. It passes its tests with simulated hardware, but it hasn’t flown yet.',
-    ],
+    text: 'If the distance sensor missed one echo, it would stop logging for the rest of the flight and nobody would know. I rewrote the logger so every wait has a time limit. It passes its tests with simulated hardware, but it hasn’t flown yet.',
     ask: 'Try it yourself. Unplug the distance sensor, plug it back in, and see what each version does.',
   },
   satellite: {
     title: 'ALEASAT mission control',
-    paragraphs: [
-      'ALEASAT is a CubeSat built by students. It’s in a European Space Agency test program and planned to launch on SpaceX in 2028. In June 2026 the team spent three weeks at ESA’s test facility in Belgium, where they shook, heated and froze it to get it ready for space.',
-      'I built the React components that operators use to watch its telemetry and send it commands, working from Figma designs.',
-    ],
+    text: 'ALEASAT is a CubeSat built by students. It’s in a European Space Agency test program and planned to launch on SpaceX in 2028. I built the React components that operators use to watch its telemetry and send it commands.',
     links: [
       { label: 'ESA’s story on the tests', href: 'https://education.esa.int/three_weeks_five_tests_aleasat_one_step_closer_to_space/' },
       { label: 'ALEASAT website', href: 'https://www.aleasat.space/' },
@@ -86,89 +81,103 @@ export const flight = {
   },
 } as const
 
-export const oakmont = {
-  title: 'Checking doors with AI agents',
-  organization: 'Oakmont Industries',
-  role: 'Software Engineering Intern, AI Systems Integration',
-  dates: 'Sep to Dec 2026',
-  paragraphs: [
-    'Oakmont supplies doors and hardware for commercial buildings. To price a job, someone has to check every door, frame and hinge on the architect’s drawings. Seven Anthropic Claude agents do the first pass, and a project manager makes the final call.',
-    'I built the React and TypeScript app where the project manager reviews what the agents flag. Each flag opens at the right spot on the drawing, and the drawings never leave their computer.',
-  ],
-  flow: [
-    { step: 'Architect’s PDF', detail: 'The drawings for a commercial building' },
-    { step: 'Seven agents', detail: 'Verify every door, frame and hinge' },
-    { step: 'Review app', detail: 'Shows each flag on the drawing' },
-    { step: 'Project manager', detail: 'Makes the final call before the bid goes out' },
-  ],
-  loop: [
-    'My main job was to make the agents more accurate. I built an evaluation pipeline that grades them against 7 past projects, and it showed they were already good at doors and frames. Most of the hardware they missed came from company rules that aren’t on the drawings.',
-    'I worked out those rules, checked them with the project manager and graded the agents again. On one project, their accuracy on the parking garage’s door hardware went from 76% to 98%.',
-    'A draft takes 1.5 hours instead of about a week by hand. In December I got to pitch it to the company’s investors and board.',
-  ],
-  links: [
-    { label: 'Try the review app', href: 'https://oakmont-industries-ltd.github.io/takeoff-review-app/' },
-    { label: 'Review app code', href: 'https://github.com/Oakmont-Industries-Ltd/takeoff-review-app' },
-  ],
-} as const
-
-export const jobs = [
+/* Newest first. `best` is the one thing to know if someone reads nothing else. The rest opens on a click. */
+export interface Job {
+  id: string; where: string; role: string; dates: string; best: string
+  more: readonly string[]
+  photos: readonly PhotoDetail[]
+  links?: readonly Link[]
+}
+export const jobs: readonly Job[] = [
   {
-    organization: 'Innovation, Science and Economic Development Canada',
+    id: 'elections-canada',
+    where: 'Elections Canada',
+    role: 'AI Engineer Intern',
+    dates: 'May 2026 to now',
+    best: 'I wrote a Python tool that turns monthly PDF reports into clean Power BI data, and it recovered metrics that earlier reports had missed.',
+    more: [
+      'I also built English and French parsers that catch small mistakes, like a zero that should be blank.',
+      'I set up Denodo SQL views so analysts can find HR data issues without writing any SQL.',
+    ],
+    photos: [],
+  },
+  {
+    id: 'oakmont',
+    where: 'Oakmont Industries',
+    role: 'Software Engineering Intern, AI Systems Integration',
+    dates: 'Sep to Dec 2026',
+    best: 'Seven AI agents check every door on a building’s drawings. A draft takes them 1.5 hours instead of about a week by hand, and I raised their accuracy from 76% to 98% on part of a past project.',
+    more: [
+      'Oakmont supplies doors and hardware for commercial buildings. To price a job, someone has to check every door, frame and hinge on the architect’s drawings. Seven Anthropic Claude agents do the first pass, and a project manager makes the final call.',
+      'I built the React and TypeScript app where the project manager reviews what the agents flag. Each flag opens at the right spot on the drawing, and the drawings never leave their computer.',
+      'My main job was to make the agents more accurate. I built an evaluation pipeline that grades them against 7 past projects, and it showed they were already good at doors and frames. Most of the hardware they missed came from company rules that aren’t on the drawings.',
+      'I worked out those rules, checked them with the project manager and graded the agents again. On one project, their accuracy on the parking garage’s door hardware went from 76% to 98%.',
+      'In December I got to pitch it to the company’s investors and board.',
+    ],
+    photos: [
+      { src: 'review-app', alt: 'The takeoff review app: a floor plan with numbered flags on its doors, beside a panel asking the reviewer to decide flag 1', caption: 'The review app, showing an invented project' },
+      { src: 'oakmont-desk', alt: 'Ernest at his desk behind a laptop covered in stickers', caption: 'My desk at Oakmont, stickers and all' },
+    ],
+    links: [
+      { label: 'Try the review app', href: 'https://oakmont-industries-ltd.github.io/takeoff-review-app/' },
+      { label: 'Review app code', href: 'https://github.com/Oakmont-Industries-Ltd/takeoff-review-app' },
+    ],
+  },
+  {
+    id: 'ised',
+    where: 'Innovation, Science and Economic Development Canada',
     role: 'Site Reliability Engineer Intern, Cloud Operations',
     dates: 'Jan 2025 to Aug 2026',
-    points: [
-      'Cut release setup for 50+ apps from up to two weeks to a couple of hours with Python and Selenium scripts.',
-      'Built a tool that checks 8 environments of Canada’s patent filing platform every day and emails the team when a setting doesn’t match. It’s written in Java and GraphQL and runs in Docker on Jenkins. The platform brings in $100M+ a year from 30,000+ users.',
-      'Launched a training environment with its own servers, CI/CD and databases, so new Trademarks employees can practise without touching production.',
-      'Tracked down a Salesforce bug and shipped the fix that brought French content back to the patent portal.',
+    best: 'I cut release setup for 50+ apps from up to two weeks to a couple of hours, and built a tool that checks Canada’s patent filing platform every day.',
+    more: [
+      'The release scripts are written in Python with Selenium.',
+      'The daily check compares 8 environments and emails the team when a setting doesn’t match. I wrote it in Java and GraphQL, and it runs in Docker on Jenkins. The platform brings in $100M+ a year from 30,000+ users.',
+      'I launched a training environment with its own servers, CI/CD and databases, so new Trademarks employees can practise without touching production.',
+      'I also tracked down a Salesforce bug and shipped the fix that brought French content back to the patent portal.',
+    ],
+    photos: [
+      { src: 'ised-trophy', alt: 'Ernest and two teammates holding golden thumbs-up trophies', caption: 'Our AI hackathon trophies. We built an inclusion course with Gemini in under six hours' },
+      { src: 'ai-talk', alt: 'Ernest in suspenders with a briefcase, beside two co-hosts in a lab coat and tie', caption: 'We dressed up for our AI talk to 300 people' },
     ],
   },
   {
-    organization: 'Elections Canada',
-    role: 'AI Engineer Intern',
-    dates: 'May 2026 to present',
-    points: [
-      'Wrote a Python tool that turns monthly PDF reports into clean Power BI data. It recovered metrics that earlier reports had missed.',
-      'Built English and French parsers that catch small mistakes, like a zero that should be blank.',
-      'Set up Denodo SQL views so analysts can find HR data issues without writing any SQL.',
-    ],
-  },
-  {
-    organization: 'Simon Fraser University',
+    id: 'sfu-research',
+    where: 'Simon Fraser University',
     role: 'Research Assistant, AI Cybersecurity',
     dates: 'May to Aug 2024',
-    points: [
-      'Built a RoBERTa language model filter in Spark that flags personal data in 22,000 essays at over 80% F1.',
-      'Found the leaks it missed by using prompt attacks that trick AI models into revealing secrets.',
+    best: 'I built a language model filter that flags personal data in 22,000 essays at over 80% F1.',
+    more: [
+      'The filter is a RoBERTa model running in Spark.',
+      'I found the leaks it missed by using prompt attacks that trick AI models into revealing secrets.',
     ],
+    photos: [],
   },
-] as const
+]
 
 export const moreCode = [
   {
     title: 'CleanListen',
-    description: 'A scikit-learn classifier that takes page numbers and headers out of research PDFs, so screen readers don’t read them aloud. It got 91.2% accuracy on a two-paper prototype.',
+    description: 'Takes page numbers and headers out of research PDFs so screen readers don’t read them aloud. It got 91.2% accuracy on a two-paper prototype.',
     href: 'https://github.com/jumiknows/CleanListen',
   },
   {
     title: 'PDF Audiobook',
-    description: 'A React and Supabase app that reads PDFs aloud. I made it for a professor who wanted to listen on his jogs.',
+    description: 'Reads PDFs aloud. I made it for a professor who wanted to listen on his jogs.',
     href: 'https://github.com/jumiknows/pdf-audiobook',
   },
   {
     title: 'SFU Satellite website',
-    description: 'The team’s website in React and TypeScript. I also wrote a guide so people who don’t code can take it over.',
+    description: 'The team’s site in React, with a guide so people who don’t code can take it over.',
     href: 'https://sfusat.org/',
   },
   {
     title: 'Silly Goose',
-    description: 'A goose, some reeds and a lot of bonking. Plain JavaScript and Canvas.',
+    description: 'A goose, some reeds and a lot of bonking.',
     href: 'https://jumiknows.github.io/silly/',
   },
   {
     title: 'SereniTea',
-    description: 'A peer support app we designed in Figma. It was a top three team design in SFU’s UI/UX course.',
+    description: 'A peer support app in Figma. It was a top three team design in SFU’s UI/UX course.',
     href: 'https://www.figma.com/proto/HWzXdHgZrj34OYd2ZN5bR5/CMPT-363-Part-3-Vertical-Prototype-Group-34?node-id=2268-535&starting-point-node-id=2268%3A535&t=DknL9qwTm0QqbhWb-1',
   },
 ] as const
@@ -177,9 +186,9 @@ export const community = {
   heading: 'Teaching and volunteering',
   items: [
     { title: 'AI Coffee Chats, ISED', detail: 'Hosted sessions for 300+ colleagues on using Copilot for testing and onboarding.' },
-    { title: 'Hackathons', detail: 'Built projects at StormHacks, DubHacks and a government AI hackathon, and co-taught an Arduino and Raspberry Pi workshop at nwHacks.' },
     { title: 'Student Ambassador, SFU', detail: 'Presented to 200 prospective students. Two of them later joined the satellite team.' },
     { title: 'Peer Tutor, SFU', detail: 'Ran weekly three-hour C and Python office hours for up to 10 students.' },
+    { title: 'nwHacks', detail: 'Co-taught an Arduino and Raspberry Pi workshop.' },
     { title: 'Computing Instructor, École Montgomery', detail: 'Taught after-school block coding, Python and Minecraft Education.' },
   ],
 } as const
@@ -200,21 +209,23 @@ export const awards = [
   { title: 'Licensed amateur radio operator', detail: 'Call sign VE7 OOH' },
 ] as const
 
-export const desk = { src: 'stitch-desk', alt: 'Ernest coding at his desk while Stitch the tabby cat lies on his closed laptop', caption: 'Pair programming' } as const
-
 // Photos fill rows from left to right. This order keeps the rows close to the same height.
-export const wall = [
+export const wall: readonly PhotoDetail[] = [
+  { src: 'stitch-desk', alt: 'Ernest coding at his desk while Stitch the tabby cat lies on his closed laptop', caption: 'Pair programming' },
   { src: 'times-square', alt: 'Ernest jumping in the middle of Times Square', caption: 'Jumping in Times Square' },
   { src: 'golden-gate', alt: 'Ernest in an ALEASAT hoodie in front of the Golden Gate Bridge', caption: 'My ALEASAT hoodie in San Francisco' },
-  { src: 'salmon', alt: 'Ernest on a boat holding a large salmon', caption: 'Salmon fishing, July 2026' },
   { src: 'y-combinator', alt: 'Ernest pointing at the Y Combinator sign', caption: 'Y Combinator, on SFU’s Silicon Valley trip' },
+  { src: 'salmon', alt: 'Ernest on a boat holding a large salmon', caption: 'Salmon fishing, July 2026' },
   { src: 'duck', alt: 'Ernest in a shiny yellow duck costume between two friends in black', caption: 'I’m the duck' },
-  { src: 'stitch-tunnel', alt: 'Stitch looking out of a rainbow play tunnel', caption: 'Stitch in his tunnel' },
-  { src: 'scotland', alt: 'Ernest and three flatmates holding the Scottish flag outside a stone cottage', caption: 'My flatmates in Glasgow' },
   { src: 'stitch-lego', alt: 'Stitch the tabby cat lying beside a grey LEGO starship', caption: 'Stitch guarding my LEGO' },
-] as const
+]
 
-export const morePhotos = [
+export const morePhotos: readonly PhotoDetail[] = [
+  { src: 'scotland', alt: 'Ernest and three flatmates holding the Scottish flag outside a stone cottage', caption: 'My flatmates in Glasgow' },
+  { src: 'stitch-tunnel', alt: 'Stitch looking out of a rainbow play tunnel', caption: 'Stitch in his tunnel' },
+  { src: 'cleanroom', alt: 'Two team members in cleanroom suits and hair nets assembling a cube-shaped satellite', caption: 'Teammates assembling ALEASAT in the cleanroom' },
+  { src: 'balloon-review', alt: 'The balloon team around a screen that reads Balloon 4 CDR', caption: 'Our critical design review, May 2024' },
+  { src: 'stormhacks-2025', alt: 'Ernest and two teammates at a hackathon table with laptops', caption: 'StormHacks 2025' },
   { src: 'police-academy', alt: 'Field school group in front of a castle with a Scottish flag', caption: 'Scottish Police Academy, cybercrime field school' },
   { src: 'sony-tour', alt: 'A large student group posing with web-shooting hands in the Sony office lobby', caption: 'Capstone class tour of Sony’s office' },
   { src: 'dubhacks-hall', alt: 'A dark hall full of students at the DubHacks closing ceremony', caption: 'DubHacks closing ceremony' },
@@ -228,4 +239,4 @@ export const morePhotos = [
   { src: 'stitch-laptop', alt: 'Stitch resting his chin on a closed laptop', caption: 'Code review' },
   { src: 'stitch-gift', alt: 'Stitch sitting on top of a wrapped present', caption: 'He thinks it’s for him' },
   { src: 'stitch-sit', alt: 'Stitch sitting upright with one leg out', caption: 'Good posture' },
-] as const
+]

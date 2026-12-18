@@ -43,6 +43,7 @@ src/styles/           Tokens, descent, sheets, demos. All media queries are in r
 wasm/pipeline/        C++ source, the small bridge and build.sh
 public/scene/         Maps, cut-outs and the stills used when WebGL isn't available
 public/photos/        WebP photos with metadata removed
+public/projects/      The six project pictures
 scripts/              Quality check, prerendering, share pictures and design lint
 public/404.html       What a broken link shows
 tests/                Unit tests and their reference data
@@ -55,7 +56,11 @@ tests/e2e/            Browser tests: accessibility, keyboard, demos, phones, no 
 
 ## Update the first screen
 
-`profile` in `src/content.ts` holds the greeting, the internships so far, the graduation date and the term he's looking for. Add a row to the top of `jobs` when an internship starts, and change the Now row in `quick` with it. Keep it to four rows or fewer so phones still fit it under Stitch.
+`profile` in `src/content.ts` holds the greeting, the internships so far, the graduation date and the term he's looking for. Add the next internship to the top of `jobs` as soon as it's confirmed, and change the Now and Next rows in `quick` with it. Keep it to four rows so phones still fit it under Stitch.
+
+## Add a job
+
+Add it to the top of the second `jobs` list in `src/content.ts`. `best` is the one thing to know about it, in one or two sentences. Everything else goes in `more` and opens on a click.
 
 ## Write a note
 
@@ -63,7 +68,7 @@ Notes are short engineering write-ups at `notes/<slug>/`. Add a file to `src/not
 
 ## Add a project
 
-Add a panel to the `projects` list in `src/components/Projects.tsx`. The label should say what the visitor will find, in two or three words. Keep the list at six or fewer so the tabs stay on one row.
+Add it to the `projects` list in `src/components/Projects.tsx` with one line on what it is and what he did. Put a picture 728 pixels wide at `public/projects/<id>.webp`. Pictures in the same row need the same height, which is 401 in the first row and 361 in the second. Keep the list at six so both rows are full.
 
 ## Update the photos
 

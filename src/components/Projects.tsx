@@ -89,14 +89,14 @@ function Street() {
   )
 }
 
-/* Labels say what you'll find, not what we named it. The strongest project comes first. */
+/* Each picture needs a line that says what it is and what he did. The strongest project comes first. */
 const projects: readonly Project[] = [
-  { id: 'cpu-simulator', tab: 'CPU simulator', panel: <Pipeline /> },
-  { id: 'wildfire-model', tab: 'Wildfire model', panel: <Esper /> },
-  { id: 'arm-flap-game', tab: 'Arm-flap game', panel: <FlapOrFlop /> },
-  { id: 'screen-privacy', tab: 'Screen privacy', panel: <Safe message={broken}><ShareGuardDemo /></Safe> },
-  { id: 'street-in-3d', tab: '3D street', panel: <Street /> },
-  { id: 'image-lab', tab: 'Image lab', panel: <Safe message={broken}><MediaLabDemo /></Safe> },
+  { id: 'wildfire-model', name: 'ESPER', line: 'It checks the wildfire risk before you go camping. I trained the model behind this map.', tall: 401, panel: <Esper /> },
+  { id: 'arm-flap-game', name: 'Flap or Flop', line: 'A game where you flap your arms to fly a pigeon. We built it in 24 hours.', tall: 401, panel: <FlapOrFlop /> },
+  { id: 'cpu-simulator', name: 'CPU simulator', line: 'Our C++ code, running right here. Make an instruction wait and see how much slower it gets.', tall: 401, panel: <Pipeline /> },
+  { id: 'screen-privacy', name: 'ShareGuard', line: 'It covers your passwords while you share your screen. You can try it here.', tall: 361, panel: <Safe message={broken}><ShareGuardDemo /></Safe> },
+  { id: 'street-in-3d', name: '3D street', line: 'Walk around a street that isn’t built yet, in the sun, the rain or at night.', tall: 361, panel: <Street /> },
+  { id: 'image-lab', name: 'Image lab', line: 'Image compression, demonstrated by my cat. You can try it here.', tall: 361, panel: <Safe message={broken}><MediaLabDemo /></Safe> },
 ]
 
 export function Projects() {
@@ -104,7 +104,7 @@ export function Projects() {
     <section className="sheet" id="projects" data-km="10" data-view="sheet" aria-labelledby="projects-title">
       <div className="inner">
         <h2 id="projects-title">Things I’ve built</h2>
-        <p className="intro">You can play with the CPU simulator, screen privacy and image lab right here on the page.</p>
+        <p className="intro">Pick a picture to see more.</p>
       </div>
       <ProjectBrowser projects={projects} />
       <div className="inner more-code">

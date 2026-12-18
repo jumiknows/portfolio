@@ -1,14 +1,14 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 
-export interface Project { id: string; tab: string; panel: ReactNode }
+/* `tall` is the height of the picture at 728 wide. Every picture in a row has the same one. */
+export interface Project { id: string; name: string; line: string; tall: number; panel: ReactNode }
 
-const isWide = () => window.matchMedia('(min-width: 62.0625rem)').matches
-
-/* One list of projects, two layouts. Wide screens line the headings up as a row of tabs.
-   Phones stack them as an accordion. Each project has its own link, and "find in page"
-   opens the project that holds the match. */
+/* Six pictures you can take in at a glance. A project opens under the row its picture is in.
+   Phones get a list, and the project opens under the one you tapped. Each project has its own
+   link, and "find in page" opens the project that holds the match. */
 export function ProjectBrowser({ projects }: { projects: readonly Project[] }) {
-  const [open, setOpen] = useState<string | null>(projects[0].id)
+  const [open, setOpen] = useState<string | null>(null)
   const panels = useRef(new Map<string, HTMLDivElement>())
 
   const show = useCallback((id: string, scroll: boolean) => {
@@ -27,7 +27,7 @@ export function ProjectBrowser({ projects }: { projects: readonly Project[] }) {
   }, [projects, show])
 
   // React only knows hidden as on or off, so "until-found" is set by hand
-  useEffect(() => {
+  useLayoutEffect(() => {
     const cleanups: (() => void)[] = []
     for (const [id, panel] of panels.current) {
       if (id === open) panel.removeAttribute('hidden')
@@ -40,28 +40,29 @@ export function ProjectBrowser({ projects }: { projects: readonly Project[] }) {
   }, [open, show])
 
   function press(id: string) {
-    if (id === open) {
-      if (!isWide()) setOpen(null)
-      return
-    }
-    setOpen(id)
-    window.history.replaceState(null, '', `#${id}`)
-    // Closing a long panel above can pull this one off the screen
-    if (!isWide()) requestAnimationFrame(() => {
-      const heading = document.getElementById(id)
-      if (heading && heading.getBoundingClientRect().top < 60) heading.scrollIntoView()
-    })
+    const card = document.getElementById(id)!
+    const before = card.getBoundingClientRect().top
+    flushSync(() => setOpen(id === open ? null : id))
+    // Closing a project above this one would pull the picture away from under the mouse.
+    // A half-pixel scroll left Safari 27 shaking the page by one pixel for good. So: whole pixels,
+    // and any half pixel or more always moves the page, which also resets Safari's own correction.
+    const shift = card.getBoundingClientRect().top - before
+    const step = Math.sign(shift) * Math.round(Math.abs(shift))
+    if (step) window.scrollTo({ top: Math.round(window.scrollY) + step, behavior: 'instant' })
+    if (id !== open) window.history.replaceState(null, '', `#${id}`)
   }
 
   return (
     <div className="browser">
-      {projects.map(({ id, tab, panel }) => (
+      {projects.map(({ id, name, line, tall, panel }) => (
         <div className="project" key={id}>
-          <h3 id={id}>
-            <button type="button" aria-expanded={id === open} aria-controls={`${id}-panel`} onClick={() => press(id)}>{tab}</button>
-          </h3>
+          <div className="card" id={id}>
+            <img src={`./projects/${id}.webp`} alt="" width="728" height={tall} loading="lazy" decoding="async" />
+            <h3><button type="button" aria-expanded={id === open} aria-controls={`${id}-panel`} onClick={() => press(id)}><span>{name}</span></button></h3>
+            <p>{line}</p>
+          </div>
           <div
-            className="panel" id={`${id}-panel`} data-open={id === open} role="region" aria-labelledby={id}
+            className="panel" id={`${id}-panel`} data-open={id === open} role="region" aria-label={name}
             ref={(element) => { if (element) panels.current.set(id, element); else panels.current.delete(id) }}
           >
             <div className="panel-body">{panel}</div>

@@ -1,6 +1,11 @@
-/* Before the script runs, show only the first project. With scripting off, show them all. */
+/* Projects start closed. With scripting off nothing can open them, so they're all written out. */
 @media (scripting: enabled) {
   .panel[data-open='false']:not([hidden]) { display: none; }
+}
+@media (scripting: none) {
+  .browser, .project { display: block; }
+  .card img { max-width: 24rem; }
+  .card button::after { content: none; }
 }
 @media (min-width: 110rem) {
   :root { --sheet: 72rem; }
@@ -20,35 +25,23 @@
   .hero-facts p + p:not(.hero-links) { margin-top: var(--s1); }
   .hero h1 > span { display: table; margin-bottom: var(--s1); }
   .hero h1 span { padding: .12em .35em .18em; background: var(--ink); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-  .altitude { min-height: 90vh; justify-content: flex-start; padding-top: 14vh; }
+  .altitude { min-height: 76vh; justify-content: flex-start; padding-top: 12vh; }
 
-  .browser { display: block; }
-  .project { display: block; }
-  .project h3 button, .project h3 button[aria-expanded='true'] { display: flex; justify-content: space-between; align-items: center; min-height: 3.75rem; padding: var(--s3) var(--s4); border: 0; border-top: 2px solid var(--ink); font-size: var(--size-text); text-align: left; }
-  .project h3 button[aria-expanded='true'] { border-top: 5px solid var(--chute); background: var(--mist); }
-  .project h3 button::after { content: '+'; font-size: var(--size-lead); line-height: 1; }
-  .project h3 button[aria-expanded='true']::after { content: '−'; }
-  .project:last-child { border-bottom: 2px solid var(--ink); }
-  .panel-body { padding: var(--s5) 0 var(--s7); }
+  .panel-body { padding: var(--s5) 0 0; }
   .panel-body .block { margin-inline: calc(-1 * var(--gutter)); padding: var(--s6) var(--gutter); }
 }
 @media (max-width: 56rem) {
-  .sensors li { grid-template-columns: 1fr 1fr auto; padding: var(--s3) 0; }
-  .sensors .part { display: none; }
-  .sensors .state { grid-column: 1 / 3; grid-row: 2; }
-  .sensors button { grid-column: 3; grid-row: 1 / span 2; }
-  .flow { grid-template-columns: 1fr; gap: var(--s2); }
-  .flow li, .flow li:first-child, .flow li:last-child { margin: 0; padding: var(--s3) var(--s4); clip-path: none; }
-  .job, .beside { display: block; }
-  .beside > figure, .beside > div + div, .note .beside > figure { margin-top: var(--s5); }
-  .job .role { margin-bottom: var(--s4); }
+  .beside { gap: var(--s6); }
+  .site-header, .site-header nav { gap: var(--s4); }
+  .site-header .readout span:last-child { display: none; }
   .quick > div { display: block; }
   .quick img { width: 10rem; margin: var(--s6) var(--s6) 0; }
 }
 @media (max-width: 40rem) {
+  .choices button { padding-inline: var(--s3); }
   :root { --size-heading: 1.375rem; --size-lead: 1.25rem; }
   .site-header { gap: var(--s2); padding-right: var(--gutter); }
-  .site-header .brand, .site-header .readout span:last-child { display: none; }
+  .site-header .brand { display: none; }
   .site-header nav { gap: var(--s3); }
   .site-header nav a[href='#flight'], .site-header nav a[href='#about'] { display: none; }
   .note-header .brand { display: block; }
@@ -72,9 +65,25 @@
   .hero-jobs .when { display: none; }
   .hero .actions { gap: var(--s2); }
   .hero .button { padding: var(--s1) var(--s3); min-height: 2.75rem; font-size: var(--size-small); }
-  .pairs, .more-code ul, .guard, .media { grid-template-columns: 1fr; }
+  .beside { display: block; }
+  .beside > figure, .beside > div + div, .note .beside > figure { margin-top: var(--s5); }
+  .sensors, .more-code ul, .guard, .media { grid-template-columns: 1fr; }
+  .job summary { grid-template-columns: 1fr 1.5rem; }
+  .job summary::after { grid-column: 2; }
+  .job .role, .job .when { grid-column: 1 / -1; font-size: var(--size-small); }
+  .job .when { grid-row: 3; }
+  /* Projects become a list, and each one opens in place */
+  .browser, .project { display: block; }
+  .card { display: grid; grid-template-columns: 8.5rem 1fr; gap: 0 var(--s4); padding: var(--s4) 0; border-top: 2px solid var(--ink); }
+  .card img { grid-row: 1 / span 2; align-self: start; }
+  .card h3 { margin-top: 0; font-size: var(--size-text); }
+  .card p { font-size: var(--size-small); line-height: 1.4; }
+  .project:last-child { border-bottom: 2px solid var(--ink); }
+  .job .photos { display: block; }
+  .job .photos figure + figure { margin-top: var(--s4); }
   .score { min-height: 2lh; }
   .computer pre { padding: var(--s4); white-space: pre-wrap; }
+  .verdict { min-height: 4lh; }
   .photos { gap: var(--s3); }
   .photos-3 { flex-wrap: wrap; }
   .photos-3 figure:first-child { flex-basis: 100%; }
@@ -103,13 +112,9 @@
 }
 @media (max-width: 23rem) {
   .site-header .readout { display: none; }
-  .hero-jobs { column-gap: var(--s2); }
-}
-@media (max-width: 21rem) {
+  .hero-facts { padding-inline: var(--s3); }
   .hero-jobs li { display: block; }
   .hero-jobs li span { margin-left: var(--s2); }
-  .sensors li { column-gap: var(--s2); }
-  .sensors button { padding-inline: var(--s2); }
 }
 @media (max-width: 62rem) and (orientation: portrait) {
   .descent img { object-position: 78% 0; }
@@ -144,10 +149,10 @@
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
 @media print {
-  .skip-link, .descent, .strip, .site-header, .altitude, .block.computer, .pipeline, .actions { display: none; }
+  .skip-link, .descent, .strip, .site-header, .altitude, .computer, .pipeline, .actions { display: none; }
   .sheet { width: 100%; }
   .hero { min-height: 0; color: var(--ink); }
-  .panel[hidden] { content-visibility: visible; }
+  .panel[hidden], .job::details-content { content-visibility: visible; }
   .note-top { min-height: 0; padding: 0; }
   .note { padding: 0; }
   .note .inner { padding: 0; }

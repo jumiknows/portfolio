@@ -2,13 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { altitude } from '../lib/descent'
 import { FlightComputer, sensors, type SensorName, type Status, type Version } from '../lib/flightComputer'
 
-const labels: Record<SensorName, { name: string; part: string }> = {
-  temperature: { name: 'Temperature', part: 'MCP9808' },
-  environment: { name: 'Pressure', part: 'BME680' },
-  imu: { name: 'Acceleration', part: 'BNO08X' },
-  geiger: { name: 'Radiation', part: 'Geiger tube' },
-  gps: { name: 'GPS altitude', part: 'Serial GPS' },
-  ultrasonic: { name: 'Distance', part: 'Ultrasonic' },
+const labels: Record<SensorName, string> = {
+  temperature: 'Temperature', environment: 'Pressure', imu: 'Acceleration',
+  geiger: 'Radiation', gps: 'GPS altitude', ultrasonic: 'Distance',
 }
 
 const code: Record<Version, string> = {
@@ -24,10 +20,11 @@ while read_level() != target:
 
 const blank: Status = { state: 'logging', reading: '', error: '', samples: 0, retryIn: 0 }
 
-function describe(status: Status) {
-  if (status.state === 'stuck') return 'Still waiting for an echo'
-  if (status.state === 'retrying') return `${status.error}. Retry in ${status.retryIn} s`
-  return `${status.samples} ${status.samples === 1 ? 'sample' : 'samples'}`
+/* Always two short lines, so nothing below moves when a sensor fails */
+function describe({ state, reading, error, samples, retryIn }: Status) {
+  if (state === 'retrying') return { news: error, count: `retry in ${retryIn} s` }
+  const count = `${samples} ${samples === 1 ? 'sample' : 'samples'}`
+  return { news: state === 'stuck' ? 'Still waiting for an echo' : reading || 'starting', count }
 }
 
 export function FlightComputerDemo({ ask }: { ask: string }) {
@@ -67,7 +64,7 @@ export function FlightComputerDemo({ ask }: { ask: string }) {
 
   const stuck = rows[sensors.indexOf('ultrasonic')].state === 'stuck'
   return (
-    <div className="block computer" ref={root}>
+    <div className="computer" ref={root}>
       <p className="ask">{ask}</p>
       <div className="choices" role="group" aria-label="Flight software version">
         {(['2024', '2026'] as const).map((item) => (
@@ -78,14 +75,12 @@ export function FlightComputerDemo({ ask }: { ask: string }) {
       <ul className="sensors">
         {sensors.map((name, i) => {
           const plugged = !unplugged.includes(name)
-          const status = rows[i]
+          const { news, count } = describe(rows[i])
           return (
-            <li key={name} data-state={status.state}>
-              <b>{labels[name].name}</b>
-              <span className="part">{labels[name].part}</span>
-              <span className="reading">{status.reading || 'starting'}</span>
-              <span className="state">{describe(status)}</span>
-              <button type="button" onClick={() => toggle(name)} aria-label={`${plugged ? 'Unplug' : 'Plug in'} ${labels[name].name}`}>{plugged ? 'Unplug' : 'Plug in'}</button>
+            <li key={name} data-state={rows[i].state}>
+              <p><b>{labels[name]}</b> <span className="count">{count}</span></p>
+              <p className="reading">{news}</p>
+              <button type="button" onClick={() => toggle(name)} aria-label={`${plugged ? 'Unplug' : 'Plug in'} ${labels[name]}`}>{plugged ? 'Unplug' : 'Plug in'}</button>
             </li>
           )
         })}
