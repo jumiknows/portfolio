@@ -1,5 +1,7 @@
-import { awards, community, jobs, skills, type Job } from '../content'
+import { awards, community, jobs, puzzle, skills, type Job } from '../content'
+import { DoorsDemo } from './DoorsDemo'
 import { Photo } from './Photo'
+import { Safe } from './Safe'
 
 /* The row says where, when and the best result. Opening it tells the rest, with or without JavaScript. */
 function JobRow({ job }: { job: Job }) {
@@ -26,6 +28,11 @@ export function Work() {
       <div className="inner">
         <h2 id="work-title">Where I’ve worked</h2>
         <div className="jobs">{jobs.map((job) => <JobRow key={job.id} job={job} />)}</div>
+      </div>
+      <div className="block" id="find-what-the-ai-missed">
+        <h3>{puzzle.title}</h3>
+        <p className="prose">{puzzle.text}</p>
+        <Safe message="This demo stopped working. The rest of the page still does."><DoorsDemo /></Safe>
       </div>
     </section>
   )

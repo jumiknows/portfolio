@@ -81,6 +81,8 @@
   .project:last-child { border-bottom: 2px solid var(--ink); }
   .job .photos { display: block; }
   .job .photos figure + figure { margin-top: var(--s4); }
+  .doors { display: block; }
+  .doors .check, .doors .ask + div { margin-top: var(--s5); }
   .score { min-height: 2lh; }
   .computer pre { padding: var(--s4); white-space: pre-wrap; }
   .verdict { min-height: 4lh; }
@@ -115,6 +117,7 @@
   .hero-facts { padding-inline: var(--s3); }
   .hero-jobs li { display: block; }
   .hero-jobs li span { margin-left: var(--s2); }
+  .plan { margin-inline: calc(-1 * var(--gutter)); }
 }
 @media (max-width: 62rem) and (orientation: portrait) {
   .descent img { object-position: 78% 0; }
@@ -140,6 +143,7 @@
   .site-header nav a { min-width: 2.75rem; justify-content: center; }
   .instruction select, .instruction label { min-height: 2.75rem; }
   .quality input { height: 2.75rem; }
+  .plan button { width: 2.75rem; height: 2.75rem; }
 }
 @media (forced-colors: active) {
   .button, .choices button, .project h3 button, .tape span { border: 2px solid ButtonBorder; }

@@ -22,6 +22,8 @@ figcaption { padding-top: var(--s2); font-size: var(--size-small); line-height: 
 .photos figure { flex: var(--shape) 1 0; min-width: 0; }
 
 .block { padding: var(--s8) var(--gutter); background: var(--ink); color: var(--paper); }
+/* A dark block at the end of a sheet runs right down to the sky */
+.sheet:has(> .block:last-child) { padding-bottom: 0; }
 
 /* Jobs. A row shows where, when and the best result, and opens for the rest. */
 .jobs { margin-top: var(--s6); border-bottom: 2px solid var(--ink); }

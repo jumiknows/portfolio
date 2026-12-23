@@ -46,3 +46,27 @@
 .media .choices { margin-top: var(--s5); }
 .quality { display: block; margin-top: var(--s4); }
 .quality input { display: block; width: 100%; height: 2.2rem; accent-color: var(--chute); }
+
+/* The parking garage puzzle */
+.doors { display: grid; grid-template: 'ask ask' auto 'plan check' auto / 1.5fr 1fr; gap: var(--s5) var(--s6); align-items: start; margin-top: var(--s6); }
+.doors .ask { grid-column: 1 / -1; max-width: 34em; margin: 0; }
+.plan { position: relative; background: var(--paper); }
+.plan svg { display: block; width: 100%; height: auto; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.plan .wall { stroke-width: 6; }
+.plan .room { fill: #eef2f9; }
+.plan .gap { stroke: #eef2f9; stroke-width: 8; stroke-linecap: butt; }
+.plan .stall { stroke: #b3bfd6; }
+.plan .car { stroke: #8391b0; fill: var(--paper); }
+.plan img { position: absolute; top: 79.5%; width: 6.2%; height: auto; }
+.plan button { position: absolute; width: 2.25rem; height: 2.25rem; padding: 0; border: 2px solid var(--ink); border-radius: var(--corner); background: var(--paper); color: var(--ink); font-weight: 700; line-height: 1; transform: translate(-50%, -50%); }
+.plan button[data-wrong='true'] { background: var(--hem); color: var(--paper); }
+.plan button:hover { text-decoration: underline; text-underline-offset: .2em; }
+.plan button[aria-pressed='true'] { box-shadow: 0 0 0 4px var(--chute); }
+.fine { margin-top: var(--s3); font-size: var(--size-small); color: #c9d4ec; }
+.check h4 { font-size: var(--size-lead); }
+.check > p { margin-top: var(--s4); }
+.lists { display: grid; grid-template-columns: 1fr 1.4fr; gap: var(--s4); margin-top: var(--s4); line-height: 1.5; }
+.lists mark { padding: 0 .3em; margin: 0 -.3em; background: var(--tape); color: var(--ink); }
+.check .choices { flex-direction: column; align-items: stretch; margin-top: var(--s3); }
+.check .choices button { text-align: left; }
+.check .button { margin-top: var(--s4); }

@@ -13,7 +13,7 @@
     "lint": "oxlint --deny-warnings",
     "cards": "node scripts/share-cards.mjs",
     "test:e2e": "playwright test",
-    "test": "node --experimental-strip-types --test tests/lib.test.ts tests/flight.test.ts"
+    "test": "node --experimental-strip-types --test tests/lib.test.ts tests/flight.test.ts tests/demos.test.ts"
   },
   "dependencies": {
     "@fontsource-variable/anybody": "^5.3.1",

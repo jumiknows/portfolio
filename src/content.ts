@@ -6,6 +6,7 @@ export const links = {
   linkedin: 'https://www.linkedin.com/in/jumiknows/',
   resume: './Ernest-Wong-Resume.pdf',
   waitingNote: './notes/waiting-isnt-an-error/',
+  reviewApp: 'https://oakmont-industries-ltd.github.io/takeoff-review-app/',
 } as const
 
 export interface Link { label: string; href: string }
@@ -109,7 +110,7 @@ export const jobs: readonly Job[] = [
     best: 'Seven AI agents check every door on a building’s drawings. A draft takes them 1.5 hours instead of about a week by hand, and I raised their accuracy from 76% to 98% on part of a past project.',
     more: [
       'Oakmont supplies doors and hardware for commercial buildings. To price a job, someone has to check every door, frame and hinge on the architect’s drawings. Seven Anthropic Claude agents do the first pass, and a project manager makes the final call.',
-      'I built the React and TypeScript app where the project manager reviews what the agents flag. Each flag opens at the right spot on the drawing, and the drawings never leave their computer.',
+      'I built the React and TypeScript app where the project manager reviews what the agents flag. Each flag opens at the right spot on the drawing, and the drawings never leave their computer. To try it, open the app below and press “Try the demo job”.',
       'My main job was to make the agents more accurate. I built an evaluation pipeline that grades them against 7 past projects, and it showed they were already good at doors and frames. Most of the hardware they missed came from company rules that aren’t on the drawings.',
       'I worked out those rules, checked them with the project manager and graded the agents again. On one project, their accuracy on the parking garage’s door hardware went from 76% to 98%.',
       'In December I got to pitch it to the company’s investors and board.',
@@ -119,7 +120,7 @@ export const jobs: readonly Job[] = [
       { src: 'oakmont-desk', alt: 'Ernest at his desk behind a laptop covered in stickers', caption: 'My desk at Oakmont, stickers and all' },
     ],
     links: [
-      { label: 'Try the review app', href: 'https://oakmont-industries-ltd.github.io/takeoff-review-app/' },
+      { label: 'Review app', href: links.reviewApp },
       { label: 'Review app code', href: 'https://github.com/Oakmont-Industries-Ltd/takeoff-review-app' },
     ],
   },
@@ -153,6 +154,12 @@ export const jobs: readonly Job[] = [
     photos: [],
   },
 ]
+
+/* The small version of the Oakmont work that people can play */
+export const puzzle = {
+  title: 'Can you find what the AI missed?',
+  text: 'This is what most of my fall at Oakmont looked like, with a parking garage I made up. The AI read the drawing and listed the parts for all 8 doors. The project manager made his own list, and that’s the answer key.',
+} as const
 
 export const moreCode = [
   {

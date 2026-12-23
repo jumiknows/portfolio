@@ -299,6 +299,37 @@ test('flight computer: the 2024 loop hangs, the 2026 one recovers', async ({ pag
   await expect(distance).toHaveAttribute('data-state', 'logging', { timeout: 7000 })
 })
 
+test('the parking garage puzzle goes from 5 of 8 to a building it has never seen', async ({ page }) => {
+  const puzzle = page.locator('.doors')
+  const news = puzzle.locator('.ask')
+  await puzzle.scrollIntoViewIfNeeded()
+  await expect(news).toContainText('5 of the 8')
+  await puzzle.getByRole('button', { name: 'Door 4, storage room, wrong' }).click()
+  await expect(puzzle.getByRole('heading')).toHaveText('Door 4, storage room')
+  await puzzle.getByRole('button', { name: 'It needs a smarter model' }).click()
+  await expect(puzzle.getByText('A smarter model gets the same drawing')).toBeVisible()
+  await expect(puzzle.getByRole('button', { name: 'Teach the AI his rule' })).toHaveCount(0)
+  await puzzle.getByRole('button', { name: 'He knows something it doesn’t' }).click()
+  await puzzle.getByRole('button', { name: 'Teach the AI his rule' }).click()
+  await expect(news).toContainText('Now it gets all 8')
+  await expect(news, 'the news is above the button, so the page goes back up to it').toBeInViewport()
+  await expect(puzzle.locator('[data-wrong="true"]')).toHaveCount(0)
+  await puzzle.getByRole('button', { name: 'Try a building it has never seen' }).click()
+  await expect(news).toContainText('7 of 8')
+  await expect(puzzle.getByRole('button', { name: 'Door 3, dog wash, wrong' })).toBeVisible()
+  await puzzle.getByRole('button', { name: 'Start over' }).click()
+  await expect(news).toContainText('5 of the 8')
+})
+
+test('the door numbers never sit on top of each other', async ({ page }) => {
+  for (const width of isPhone(page) ? [320, 360, 390, 768] : [1000, 1280, 1920]) {
+    await page.setViewportSize({ width, height: 800 })
+    const boxes = await page.locator('.plan button').evaluateAll((doors) => doors.map((door) => { const { left, right, top, bottom } = door.getBoundingClientRect(); return { left, right, top, bottom } }))
+    const clashes = boxes.flatMap((a, i) => boxes.slice(i + 1).filter((b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom))
+    expect(clashes, `${width} wide`).toEqual([])
+  }
+})
+
 // The C++ counts one last cycle that empties the pipeline, so 8 simple instructions take 8 + 4 + 1
 test('CPU simulator runs the C++ build', async ({ page }) => {
   await page.locator('#cpu-simulator button').click()
