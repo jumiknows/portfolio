@@ -7,7 +7,7 @@ export function OffTheClock() {
     <section className="sheet" data-km="1" data-view="sheet" aria-labelledby="ground-title">
       <div className="inner">
         <h2 id="ground-title">When I’m not coding</h2>
-        <p className="intro">I go fishing, build LEGO and travel when I can. I’m also a certified cat dad.</p>
+        <p className="intro">I go fishing, build LEGO, take photos and travel when I can. Lately I’ve been turning a spare PC into a home server. I’m also a certified cat dad.</p>
       </div>
       <div className="wall">{wall.map((photo) => <Photo key={photo.src} {...photo} />)}</div>
       <details className="more-photos">

@@ -1,4 +1,4 @@
-import { awards, community, jobs, puzzle, skills, type Job } from '../content'
+import { awards, community, jobs, puzzle, skills, workIntro, type Job } from '../content'
 import { DoorsDemo } from './DoorsDemo'
 import { Photo } from './Photo'
 import { Safe } from './Safe'
@@ -27,6 +27,7 @@ export function Work() {
     <section className="sheet" id="work" data-km="17" data-view="sheet" aria-labelledby="work-title">
       <div className="inner">
         <h2 id="work-title">Where I’ve worked</h2>
+        <p className="intro">{workIntro}</p>
         <div className="jobs">{jobs.map((job) => <JobRow key={job.id} job={job} />)}</div>
       </div>
       <div className="block" id="find-what-the-ai-missed">

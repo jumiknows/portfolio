@@ -20,7 +20,7 @@ export const profile = {
   headline: 'I build software, and that’s my cat on the balloon.',
   // Newest first. Add the next internship at the top when it starts.
   jobs: [
-    { where: 'Shared Services Canada', what: 'CanAI Garage', when: 'Starts January 2027' },
+    { where: 'Shared Services Canada', what: 'CanAI Garage', when: 'Jan to Aug 2027' },
     { where: 'Elections Canada', what: 'AI engineering', when: 'May 2026 to now' },
     { where: 'Oakmont Industries', what: 'AI agents', when: 'Sep to Dec 2026' },
     { where: 'Government of Canada', what: 'Site reliability', when: 'Jan 2025 to Aug 2026' },
@@ -34,9 +34,9 @@ export const profile = {
 
 export const quick = [
   { label: 'Now', value: 'AI engineer intern at Elections Canada' },
-  { label: 'Next', value: 'The CanAI Garage at Shared Services Canada, where students build AI tools for the government. I start in January 2027.' },
+  { label: 'In 2027', value: 'The CanAI Garage at Shared Services Canada from January to August, where students build AI tools for the government' },
   { label: 'Before', value: 'AI agents at Oakmont Industries in fall 2026, 20 months of site reliability work on Canada’s patent filing platform, and AI security research at SFU' },
-  { label: 'Results', value: 'I cut release setup for 50+ apps from up to two weeks to a couple of hours. I raised an AI system’s accuracy from 76% to 98% on part of a past project. I also led the flight software for a balloon that reached 30 km.' },
+  { label: 'Results', value: 'I cut release setup for 50+ apps from up to two weeks to a couple of hours. I worked on AI agents that draft a week of door counting in 1.5 hours, and raised their accuracy from 76% to 98% on part of a past project. I also led the flight software for a balloon that reached 30 km.' },
   { label: 'Languages', value: 'Python, Java, C#, TypeScript, JavaScript, C++, SQL, Bash' },
   { label: 'School', value: 'Computing Science at Simon Fraser University, graduating December 2028' },
   { label: 'Looking for', value: 'A software or AI engineering internship for summer 2028' },
@@ -83,6 +83,8 @@ export const flight = {
   },
 } as const
 
+export const workIntro = 'I like finding the boring part of someone’s day and making it go away, so they can get back to the parts they enjoy.'
+
 /* Newest first. `best` is the one thing to know if someone reads nothing else. The rest opens on a click. */
 export interface Job {
   id: string; where: string; role: string; dates: string; best: string
@@ -98,7 +100,7 @@ export const jobs: readonly Job[] = [
     dates: 'May 2026 to now',
     best: 'I wrote a Python tool that turns monthly PDF reports into clean Power BI data, and it recovered metrics that earlier reports had missed.',
     more: [
-      'I also built English and French parsers that catch small mistakes, like a zero that should be blank.',
+      'I also built English and French parsers that catch small mistakes, like a zero that should be blank. I checked the numbers against the original HR systems before anyone used them, because a fast report with wrong numbers is worse than no report.',
       'I set up Denodo SQL views so analysts can find HR data issues without writing any SQL.',
     ],
     photos: [],
@@ -114,7 +116,7 @@ export const jobs: readonly Job[] = [
       'I built the React and TypeScript app where the project manager reviews what the agents flag. Each flag opens at the right spot on the drawing, and the drawings never leave their computer. To try it, open the app below and press “Try the demo job”.',
       'My main job was to make the agents more accurate. I built an evaluation pipeline that grades them against 7 past projects, and it showed they were already good at doors and frames. Most of the hardware they missed came from company rules that aren’t on the drawings.',
       'I worked out those rules, checked them with the project manager and graded the agents again. On one project, their accuracy on the parking garage’s door hardware went from 76% to 98%.',
-      'In December I got to pitch it to the company’s investors and board.',
+      'In December I got to pitch it to the company’s investors and board. I also designed an import between two of their other systems, so people could stop typing the same prices twice.',
     ],
     photos: [
       { src: 'review-app', alt: 'The takeoff review app: a floor plan with numbered flags on its doors, beside a panel asking the reviewer to decide flag 1', caption: 'The review app, showing an invented project' },
@@ -134,6 +136,7 @@ export const jobs: readonly Job[] = [
     more: [
       'The release scripts are written in Python with Selenium.',
       'The daily check compares 8 environments and emails the team when a setting doesn’t match. I wrote it in Java and GraphQL, and it runs in Docker on Jenkins. The platform brings in $100M+ a year from 30,000+ users.',
+      'The hardest part was deciding what not to flag. Some settings are supposed to be different, and if every email was full of those, nobody would trust it.',
       'I launched a training environment with its own servers, CI/CD and databases, so new Trademarks employees can practise without touching production.',
       'I also tracked down a Salesforce bug and shipped the fix that brought French content back to the patent portal.',
     ],
