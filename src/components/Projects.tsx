@@ -5,6 +5,7 @@ import { PipelineDemo } from './PipelineDemo'
 import { ProjectBrowser, type Project } from './ProjectBrowser'
 import { Safe } from './Safe'
 import { ShareGuardDemo } from './ShareGuardDemo'
+import { WildfireGame } from './WildfireGame'
 
 const broken = 'This demo stopped working. The code link still does.'
 
@@ -28,21 +29,27 @@ function Esper() {
     <>
       <h4>ESPER</h4>
       <p className="role">DubHacks 2026, team of four. Next.js, FastAPI, scikit-learn</p>
-      <div className="beside beside-even">
+      <div className="beside">
         <div className="prose">
           <p>ESPER helps you plan a camping trip. Tell it where you want to go, and it checks the weather and the wildfire risk. Then it helps you pick your gear, by voice or by waving at the screen.</p>
-          <p>I trained wildfire models on 18,299 U.S. fire reports and NASA data, then tested them on two years they had never seen. With only 20 map squares to flag each day, they caught nearly twice as many fires as counting past fires did.</p>
-          <p>I was surprised by how little NASA’s heat and weather data helped. The season, the terrain and past fires did most of the work.</p>
+          <p>I trained the wildfire models on 18,299 U.S. fire reports and NASA data, then tested them on two years they had never seen. With only 20 map squares to watch each day, they caught nearly twice as many fires as counting past fires did.</p>
           <p>I also wrote the adapters that find gear from 11 sources like Best Buy and eBay.</p>
         </div>
-        <div>
-          <Photo src="wildfire-map" alt="Grid map of Washington State. Brighter cells have higher predicted wildfire risk, with the highest near Spokane and Yakima" caption="What my model predicted for Washington in summer 2024. Brighter means higher risk" />
-          <Photo src="dubhacks-team" alt="Ernest and three teammates in a photo booth that says DubHacks 2026" caption="Our team at DubHacks" />
+        <Photo src="dubhacks-team" alt="Ernest and three teammates in a photo booth that says DubHacks 2026" caption="Our team at DubHacks" />
+      </div>
+      <div className="block">
+        <h4>Beat my model</h4>
+        <div className="prose">
+          <p>This is Washington State, cut into 1,751 squares that are 10 km wide. My model picks 20 of them to watch each day. In one real week in October 2026, 23 wildfires were reported and it caught none of them. You only need one to beat it.</p>
+        </div>
+        <Safe message={broken}><WildfireGame /></Safe>
+        <div className="prose">
+          <p>It had a bad week. Over two years of tests it caught about 1 fire in 10, and counting past fires caught 1 in 20. Even then, a week with none happens about one time in ten. The very next day, a fire started in its second favourite square.</p>
         </div>
       </div>
       <p className="links">
+        <a className="link" href="https://github.com/jumiknows/dubhacks-2026/blob/main/research/results/wa-discovery-nextday-v1/report.md">Full test report</a>
         <a className="link" href="https://devpost.com/software/g-speak">ESPER on Devpost</a>
-        <a className="link" href="https://github.com/jumiknows/dubhacks-2026/blob/main/research/results/wa-discovery-nextday-v1/report.md">How I tested the models</a>
         <a className="link" href="https://github.com/jumiknows/dubhacks-2026">ESPER code</a>
       </p>
     </>
@@ -91,7 +98,7 @@ function Street() {
 
 /* Each picture needs a line that says what it is and what he did. The strongest project comes first. */
 const projects: readonly Project[] = [
-  { id: 'wildfire-model', name: 'ESPER', line: 'It checks the wildfire risk before you go camping. I trained the model behind this map.', tall: 401, panel: <Esper /> },
+  { id: 'wildfire-model', name: 'ESPER', line: 'It checks the wildfire risk before you go camping. I trained the model, and you can try to beat it.', tall: 401, panel: <Esper /> },
   { id: 'arm-flap-game', name: 'Flap or Flop', line: 'A game where you flap your arms to fly a pigeon. We built it in 24 hours.', tall: 401, panel: <FlapOrFlop /> },
   { id: 'cpu-simulator', name: 'CPU simulator', line: 'Our C++ code, running right here. Make an instruction wait and see how much slower it gets.', tall: 401, panel: <Pipeline /> },
   { id: 'screen-privacy', name: 'ShareGuard', line: 'It covers your passwords while you share your screen. You can try it here.', tall: 361, panel: <Safe message={broken}><ShareGuardDemo /></Safe> },

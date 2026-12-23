@@ -81,6 +81,7 @@
   .project:last-child { border-bottom: 2px solid var(--ink); }
   .job .photos { display: block; }
   .job .photos figure + figure { margin-top: var(--s4); }
+  .wildfire { grid-template: 'ask' 'map' 'turn' / 1fr; }
   .doors { display: block; }
   .doors .check, .doors .ask + div { margin-top: var(--s5); }
   .score { min-height: 2lh; }

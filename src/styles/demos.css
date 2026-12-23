@@ -47,6 +47,27 @@
 .quality { display: block; margin-top: var(--s4); }
 .quality input { display: block; width: 100%; height: 2.2rem; accent-color: var(--chute); }
 
+/* The wildfire map is drawn in map squares, so one unit is 10 km */
+.wildfire { display: grid; grid-template: 'map ask' auto 'map turn' 1fr / 1.9fr 1fr; gap: var(--s4) var(--s6); margin-top: var(--s5); }
+.wildfire .ask { grid-area: ask; margin: 0; }
+.washington { grid-area: map; }
+.turn { grid-area: turn; }
+.map { position: relative; touch-action: manipulation; }
+.map[data-picking='true'] { cursor: crosshair; }
+.map svg { display: block; width: 100%; height: auto; }
+.map .town ~ svg { position: absolute; inset: 0; }
+.land { fill: #2f3d70; }
+.map pattern path { fill: none; stroke: var(--ink); stroke-width: .14; }
+.pick { fill: var(--tape); }
+.crew { fill: rgb(255 255 255 / .4); stroke: var(--paper); stroke-width: .4; }
+.paw { fill: var(--paper); }
+.fire { fill: var(--fire); stroke: var(--ink); stroke-width: .22; }
+.hit { fill: none; stroke: var(--paper); stroke-width: .4; }
+.cursor { fill: none; stroke: var(--paper); stroke-width: .3; stroke-dasharray: .5 .3; }
+.town { position: absolute; font-size: var(--size-small); line-height: 1.3; color: #c9d4ec; transform: translate(-50%, -130%); pointer-events: none; }
+.beside-town { transform: translate(-150%, -40%); }
+.legend .round::before { border-radius: 50%; }
+
 /* The parking garage puzzle */
 .doors { display: grid; grid-template: 'ask ask' auto 'plan check' auto / 1.5fr 1fr; gap: var(--s5) var(--s6); align-items: start; margin-top: var(--s6); }
 .doors .ask { grid-column: 1 / -1; max-width: 34em; margin: 0; }

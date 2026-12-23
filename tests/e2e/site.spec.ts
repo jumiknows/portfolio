@@ -330,6 +330,45 @@ test('the door numbers never sit on top of each other', async ({ page }) => {
   }
 })
 
+test('beat my model: a tie, a win and a turn for Stitch', async ({ page }) => {
+  await page.locator('#wildfire-model button').click()
+  const news = page.locator('.turn .verdict')
+  const see = page.getByRole('button', { name: 'See the fires' })
+  await see.scrollIntoViewIfNeeded()
+  await see.click()
+  await expect(news).toContainText('so far')
+  await expect(news).toContainText('you tied with my model', { timeout: 20_000 })
+  await expect(page.locator('.map .fire')).toHaveCount(23)
+  await expect(page.locator('.map .hit')).toHaveCount(0)
+
+  // A crew on the spot where a fire just was has to catch it
+  await page.locator('.map').scrollIntoViewIfNeeded()
+  const map = (await page.locator('.map').boundingBox())!
+  const fire = (await page.locator('.map .fire').nth(5).boundingBox())!
+  const position = { x: fire.x + fire.width / 2 - map.x, y: fire.y + fire.height / 2 - map.y }
+  await page.getByRole('button', { name: 'Play again' }).click()
+  await page.locator('.map').click({ position })
+  await expect(page.locator('.map .crew')).toHaveCount(1)
+  await expect(news).toContainText('4 more to send')
+  await see.click()
+  await expect(news).toContainText('You caught 1 of the 23', { timeout: 20_000 })
+
+  await page.getByRole('button', { name: 'Let Stitch pick' }).click()
+  await expect(page.locator('.map .paw')).toHaveCount(5)
+  await expect(news).toContainText('Stitch picked at random', { timeout: 20_000 })
+})
+
+test('beat my model works from the keyboard', async ({ page }) => {
+  test.skip(isPhone(page), 'Phones have no arrow keys')
+  await page.locator('#wildfire-model button').click()
+  await page.getByRole('application', { name: 'Map of Washington' }).focus()
+  for (const key of ['ArrowRight', 'ArrowDown', 'Enter']) await page.keyboard.press(key)
+  await expect(page.locator('.map .crew')).toHaveCount(1)
+  await expect(page.locator('.turn .verdict')).toContainText('4 more to send')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.map .crew'), 'Enter on a crew calls it back').toHaveCount(0)
+})
+
 // The C++ counts one last cycle that empties the pipeline, so 8 simple instructions take 8 + 4 + 1
 test('CPU simulator runs the C++ build', async ({ page }) => {
   await page.locator('#cpu-simulator button').click()
