@@ -1,4 +1,4 @@
-import { moreCode } from '../content'
+import { links, moreCode } from '../content'
 import { MediaLabDemo } from './MediaLabDemo'
 import { Photo } from './Photo'
 import { PipelineDemo } from './PipelineDemo'
@@ -48,6 +48,7 @@ function Esper() {
         </div>
       </div>
       <p className="links">
+        <a className="link" href={links.wildfireNote}>What a bad week taught me</a>
         <a className="link" href="https://github.com/jumiknows/dubhacks-2026/blob/main/research/results/wa-discovery-nextday-v1/report.md">Full test report</a>
         <a className="link" href="https://devpost.com/software/g-speak">ESPER on Devpost</a>
         <a className="link" href="https://github.com/jumiknows/dubhacks-2026">ESPER code</a>

@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
-const notes = ['waiting-isnt-an-error']
+const notes = ['0-for-23', 'waiting-isnt-an-error']
 
 test('the site links to every note', async ({ page, request }) => {
   await page.goto('/')

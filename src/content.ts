@@ -6,6 +6,7 @@ export const links = {
   linkedin: 'https://www.linkedin.com/in/jumiknows/',
   resume: './Ernest-Wong-Resume.pdf',
   waitingNote: './notes/waiting-isnt-an-error/',
+  wildfireNote: './notes/0-for-23/',
   reviewApp: 'https://oakmont-industries-ltd.github.io/takeoff-review-app/',
 } as const
 

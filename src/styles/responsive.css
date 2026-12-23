@@ -48,6 +48,9 @@
   .note-header nav a[href$='#flight'], .note-header nav a[href$='#contact'] { display: none; }
   .note-top { min-height: 60vh; }
   .note pre { padding: var(--s4); }
+  .models li { grid-template-columns: 1fr 3.5rem; gap: var(--s2) var(--s4); }
+  .models li > span:first-child { grid-column: 1 / -1; }
+  .models .ends { margin-left: 0; }
   .health, .health tbody, .health tr { display: block; }
   .health thead { display: none; }
   .health tr { padding: var(--s3) 0; border-bottom: 1px solid #c6cfe0; }
