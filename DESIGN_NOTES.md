@@ -48,11 +48,13 @@ Merging the three cloud layers would have saved more, but the clouds went flat.
 - The header stays visible and marks the current section, so nobody is stuck in the fall
 - It has to work for someone who gives it 30 seconds. Every job shows its best result in one row, and all six projects fit on one laptop screen as pictures. The rest opens on a click
 - A project opens under the row its picture is in, and on a phone under the one you tapped. Every project has its own link, and the browser's find in page opens the one that holds the match
+- The AI work can be played, not only read. The parking garage puzzle sits right under the jobs, because a closed row was hiding the strongest one. It takes about five clicks and ends the way the real work did, on a building the AI had never seen
+- Beat my model shows a week the wildfire model lost. The two-year test is right beside it, so nobody has to guess whether it was a bad week or a bad model. Stitch picks at random, which is the baseline any model should have to beat
 - Jobs use the browser's own details element, so they open without JavaScript. With scripting off, every project is written out
 - Photos beyond the first seven are one click away instead of in everyone's path
 - The photo wall fills even rows instead of CSS columns. Tab moves left to right, and Safari scrolls to the wrong place inside columns
 
-The first version was about 19 laptop screens long. This one is about 12, with a third fewer words. Four student portfolios that friends sent were three and a half screens at most, which is what started the cut.
+The first version was about 19 laptop screens long. This one is about 13, with a quarter fewer words. Four student portfolios that friends sent were three and a half screens at most, which is what started the cut.
 
 Based on Nielsen Norman Group's research on scroll effects, and the Vercel Web Interface Guidelines.
 
@@ -82,7 +84,7 @@ GitHub Pages can't send headers, so the content security policy is a meta tag ad
 - Two short sentences can sit together. Three in a row sound like an advert
 - Use "we" for team work and "I" only for his own part
 - Graduation date and internship term stay in the first screen
-- A demo runs real project code, a tested port of it, or it doesn't ship
+- A demo runs real project code, a tested port of it or real project data. The one exception is the parking garage, because the real drawings belong to customers, and it says it's made up
 - Use the wording and numbers from the resume package
 - The wildfire map is redrawn from the figure in the ESPER report, without the recorded fires. Brightness follows the square root of the score, so small risks still show
 - Photos with other people need their OK first. Strip metadata from every photo

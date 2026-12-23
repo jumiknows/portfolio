@@ -10,6 +10,8 @@ The page starts at 30 km with the Balloon4 payload and Stitch the cat, and falls
 | --- | --- | --- |
 | The descent | A WebGL view of Vancouver from a parachute, drawn with three.js and custom shaders | Air pressure and temperature are tested against the 1976 standard atmosphere |
 | Flight computer | Both versions of the [Balloon4](https://github.com/jumiknows/Balloon4-Flight-Computer) logger, ported from Python | Tests cover the endless echo loop in 2024 and the timeout in 2026 |
+| Parking garage puzzle | A made-up building that shows how I graded the takeoff agents at Oakmont. Nothing in it comes from a real project | Tests check the score at every step |
+| Beat my model | One real week of wildfires in Washington against the [ESPER](https://github.com/jumiknows/dubhacks-2026) model's own picks | `wildfire/build.mjs` makes the data. Tests check every number the site says about it |
 | Processor pipeline | The C++ from the [pipeline simulator](https://github.com/jumiknows/Processor-Pipeline-Simulator), compiled to WebAssembly | 40 random programs must take as many cycles as the native build |
 | ShareGuard | The secret detector from [shareguard](https://github.com/jumiknows/shareguard) | Detector tests |
 | Multimedia Lab | Dithering and DCT from [multimedia-systems-lab](https://github.com/jumiknows/multimedia-systems-lab) | Output is compared with the original Java |
@@ -41,6 +43,7 @@ src/scene/            Terrain, atmosphere, clouds, payload and parachute
 src/lib/              Air model, flight computer, pipeline loader, detector, image transforms, sound
 src/styles/           Tokens, descent, sheets, demos. All media queries are in responsive.css
 wasm/pipeline/        C++ source, the small bridge and build.sh
+wildfire/             The public fire records for the game, and the script that puts them on the model's map
 public/scene/         Maps, cut-outs and the stills used when WebGL isn't available
 public/photos/        WebP photos with metadata removed
 public/projects/      The six project pictures
@@ -54,9 +57,18 @@ tests/e2e/            Browser tests: accessibility, keyboard, demos, phones, no 
 
 `public/Ernest-Wong-Resume.pdf` is the General SWE version from the resume package, with the security clearance line left out because this copy is public. Replace the file to update it. The build also copies it to `resume.pdf`, its old name, so links already sent out keep working. `public/resume.html` is the two-page web version.
 
+## Rebuild the wildfire week
+
+```bash
+git clone https://github.com/jumiknows/dubhacks-2026 ../dubhacks-2026
+node wildfire/build.mjs ../dubhacks-2026
+```
+
+It places each fire on the model's squares, checks that all 1,751 squares are where they should be, writes `src/wildfireWeek.json` and prints the numbers the site uses. The top of the script says where the fire records come from.
+
 ## Update the first screen
 
-`profile` in `src/content.ts` holds the greeting, the internships so far, the graduation date and the term he's looking for. Add the next internship to the top of `jobs` as soon as it's confirmed, and change the Now and Next rows in `quick` with it. Keep it to four rows so phones still fit it under Stitch.
+`profile` in `src/content.ts` holds the greeting, the internships so far, the graduation date and the term he's looking for. Add the next internship to the top of `jobs` as soon as it's confirmed, and change the first rows in `quick` with it. Keep it to four rows so phones still fit it under Stitch.
 
 ## Add a job
 
