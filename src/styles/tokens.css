@@ -73,6 +73,8 @@ h3, h4 { font-size: var(--size-heading); line-height: 1.12; }
 .button { display: inline-flex; align-items: center; min-height: 3rem; padding: var(--s2) var(--s5); border: 2px solid var(--ink); border-radius: var(--corner); background: var(--paper); color: var(--ink); font-weight: 700; text-decoration: none; }
 .button-main { background: var(--chute); }
 .button:hover { background: var(--ink); color: var(--paper); }
+/* Dark panels are the same colour as a button under the mouse, so there it needs a light edge */
+.block .button:hover { border-color: var(--paper); }
 .button:active, .choices button:active { transform: translateY(2px); }
 
 .choices { display: flex; flex-wrap: wrap; gap: var(--s2); }

@@ -330,6 +330,14 @@ test('the door numbers never sit on top of each other', async ({ page }) => {
   }
 })
 
+test('a button on a dark panel keeps its outline under the mouse', async ({ page }) => {
+  test.skip(isPhone(page), 'Phones have no mouse')
+  await page.locator('#wildfire-model button').click()
+  const see = page.getByRole('button', { name: 'See the fires' })
+  await see.hover()
+  await expect(see).toHaveCSS('border-top-color', 'rgb(255, 255, 255)')
+})
+
 test('beat my model: a tie, a win and a turn for Stitch', async ({ page }) => {
   await page.locator('#wildfire-model button').click()
   const news = page.locator('.turn .verdict')
