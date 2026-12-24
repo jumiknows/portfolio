@@ -1,5 +1,6 @@
 import { links, moreCode } from '../content'
 import { MediaLabDemo } from './MediaLabDemo'
+import { Names } from './Names'
 import { Photo } from './Photo'
 import { PipelineDemo } from './PipelineDemo'
 import { ProjectBrowser, type Project } from './ProjectBrowser'
@@ -8,18 +9,16 @@ import { ShareGuardDemo } from './ShareGuardDemo'
 import { SleepDemo } from './SleepDemo'
 import { WildfireGame } from './WildfireGame'
 
-const broken = 'This demo stopped working. The code link still does.'
-
 function Pipeline() {
   return (
     <>
-      <h4>Processor pipeline simulator</h4>
-      <p className="role">C++17, team course project</p>
+      <h4>CPU simulator</h4>
+      <p className="role"><Names>C++17, team course project</Names></p>
       <div className="prose">
         <p>A processor starts the next instruction before the last one is done, until one of them needs an answer that isn’t ready. I wrote the part that spots those conflicts and makes the right one wait.</p>
         <p>This is our C++ code running in your browser with WebAssembly. Change an instruction, or make it wait for the one above, and see how many more cycles it takes.</p>
       </div>
-      <div className="block"><Safe message={broken}><PipelineDemo /></Safe></div>
+      <div className="block"><Safe><PipelineDemo /></Safe></div>
       <p className="links"><a className="link" href="https://github.com/jumiknows/Processor-Pipeline-Simulator">Simulator code</a></p>
     </>
   )
@@ -29,7 +28,7 @@ function Esper() {
   return (
     <>
       <h4>ESPER</h4>
-      <p className="role">DubHacks 2026, team of four. Next.js, FastAPI, scikit-learn</p>
+      <p className="role"><Names>DubHacks 2026, team of four. Next.js, FastAPI, scikit-learn</Names></p>
       <div className="beside">
         <div className="prose">
           <p>ESPER helps you plan a camping trip. Tell it where you want to go, and it checks the weather and the wildfire risk. Then it helps you pick your gear, by voice or by waving at the screen.</p>
@@ -41,9 +40,9 @@ function Esper() {
       <div className="block">
         <h4>Beat my model</h4>
         <div className="prose">
-          <p>This is Washington State, cut into 1,751 squares that are 10 km wide. My model picks 20 of them to watch each day. In one real week in October 2026, 23 wildfires were reported and it caught none of them. You only need one to beat it.</p>
+          <p>This is Washington State, cut into 1,751 squares that are 10&nbsp;km wide. My model picks 20 of them to watch each day. In one real week in October 2026, 23 wildfires were reported and it caught none of them. You only need one to beat it.</p>
         </div>
-        <Safe message={broken}><WildfireGame /></Safe>
+        <Safe><WildfireGame /></Safe>
         <div className="prose">
           <p>It had a bad week. Over two years of tests it caught about 1 fire in 10, and counting past fires caught 1 in 20. Even then, a week with none happens about one time in ten. The very next day, a fire started in its second favourite square.</p>
         </div>
@@ -62,7 +61,7 @@ function HomeServer() {
   return (
     <>
       <h4>Home server</h4>
-      <p className="role">Home project, December 2026. Ubuntu, Docker, Tailscale, Raspberry Pi</p>
+      <p className="role"><Names>Home project, December 2026. Ubuntu, Docker, Tailscale, Raspberry Pi</Names></p>
       <div className="prose">
         <p>I turned an old PC into a server that runs AI agents, keeps its own backups and plays movies on the TV. I set it up and tested it step by step with Claude, which wrote most of the scripts.</p>
         <p>The agents get their own walled-off space. They can use the internet but can’t see anything else on our network, and one command wipes it clean. I can reach the server from anywhere, but nothing on it is open to the internet.</p>
@@ -70,7 +69,7 @@ function HomeServer() {
       </div>
       <div className="block">
         <h4>Can you get it to sleep?</h4>
-        <Safe message={broken}><SleepDemo /></Safe>
+        <Safe><SleepDemo /></Safe>
       </div>
     </>
   )
@@ -80,7 +79,7 @@ function MindTheNose() {
   return (
     <>
       <h4>Mind the Nose</h4>
-      <p className="role">Solo project with Claude, December 2026. TypeScript, Three.js</p>
+      <p className="role"><Names>Solo project with Claude, December 2026. TypeScript, Three.js</Names></p>
       <div className="prose">
         <p>A kid named Nod is asleep, and dust bunnies are climbing onto the bed to make Nod sneeze. You’re the cat hiding under the quilt. Pounce to throw them off, and last until 6 am. Up to four people can play on one screen.</p>
         <p>I wrote the brief and Claude wrote the code. It came up with 25 ideas, scored them by my rules and built the winner. Its first favourite got dropped because someone had already made it.</p>
@@ -98,7 +97,7 @@ function FlapOrFlop() {
   return (
     <>
       <h4>Flap or Flop</h4>
-      <p className="role">StormHacks 2026, team of four. TypeScript, Phaser, MediaPipe</p>
+      <p className="role"><Names>StormHacks 2026, team of four. TypeScript, Phaser, MediaPipe</Names></p>
       <div className="prose">
         <p>Flap your arms at your webcam to make a pigeon fly. We built it in 24 hours and showed it off in chicken suits.</p>
         <p>I wrote the game itself, including the flight physics, the obstacles and the cat that swipes at you. It also gets harder the higher you fly. A teammate got the webcam tracking working first, and I rebuilt the arm-flap and head-tilt controls on top of it overnight to cut the lag between your arms and the bird.</p>
@@ -119,8 +118,8 @@ function FlapOrFlop() {
 function Street() {
   return (
     <>
-      <h4>3D street walkthrough</h4>
-      <p className="role">Capstone with PCI Developments. Unity and C#, desktop and VR</p>
+      <h4>3D street</h4>
+      <p className="role"><Names>Capstone with PCI Developments. Unity and C#, desktop and VR</Names></p>
       <div className="prose">
         <p>It’s hard to picture a new street from planning drawings, so we turned one development into a place you can walk through in the sun, the rain or the middle of the night.</p>
         <p>I worked on the desktop version: the minimap, walking and teleporting, traffic, and the weather and lighting controls.</p>
@@ -154,12 +153,12 @@ function MoreCode() {
 const projects: readonly Project[] = [
   { id: 'wildfire-model', name: 'ESPER', line: 'It checks the wildfire risk before you go camping. I trained the model, and you can try to beat it.', tall: 401, panel: <Esper /> },
   { id: 'home-server', name: 'Home server', line: 'An old PC that turns itself off when nobody needs it. Can you get it to sleep?', tall: 401, panel: <HomeServer /> },
-  { id: 'mind-the-nose', name: 'Mind the Nose', line: 'You’re the lump under the blanket. You can play it right here.', tall: 401, panel: <MindTheNose /> },
+  { id: 'mind-the-nose', name: 'Mind the Nose', line: 'In this game you’re the lump under the blanket. You can play it right here.', tall: 401, panel: <MindTheNose /> },
   { id: 'arm-flap-game', name: 'Flap or Flop', line: 'A game where you flap your arms to fly a pigeon. We built it in 24 hours.', tall: 401, panel: <FlapOrFlop /> },
   { id: 'cpu-simulator', name: 'CPU simulator', line: 'Our C++ code, running right here. Make an instruction wait and see how much slower it gets.', tall: 401, panel: <Pipeline /> },
-  { id: 'screen-privacy', name: 'ShareGuard', line: 'It covers your passwords while you share your screen. You can try it here.', tall: 401, panel: <Safe message={broken}><ShareGuardDemo /></Safe> },
+  { id: 'screen-privacy', name: 'ShareGuard', line: 'It covers your passwords while you share your screen. You can try it here.', tall: 401, panel: <Safe><ShareGuardDemo /></Safe> },
   { id: 'street-in-3d', name: '3D street', line: 'Walk around a street that isn’t built yet, in the sun, the rain or at night.', tall: 361, panel: <Street /> },
-  { id: 'image-lab', name: 'Image lab', line: 'Image compression, demonstrated by my cat. You can try it here.', tall: 361, panel: <Safe message={broken}><MediaLabDemo /></Safe> },
+  { id: 'image-lab', name: 'Image lab', line: 'Image compression, demonstrated by my cat. You can try it here.', tall: 361, panel: <Safe><MediaLabDemo /></Safe> },
   { id: 'more-code', name: 'More code', line: 'Five smaller things, from a PDF reader for a jogging professor to a goose.', tall: 361, panel: <MoreCode /> },
 ]
 

@@ -12,10 +12,7 @@
 .note figcaption { margin-top: var(--s2); font-size: var(--size-small); color: var(--quiet); }
 .note img { width: 100%; height: auto; }
 
-.note pre { padding: var(--s4) var(--s5); background: var(--ink); color: var(--paper); font: 400 var(--size-small)/1.6 var(--code); white-space: pre-wrap; overflow-wrap: anywhere; }
-.note pre span { display: block; padding-left: 2ch; text-indent: -2ch; }
-.note pre [data-indent='4'] { padding-left: 6ch; text-indent: -6ch; }
-.note pre [data-indent='8'] { padding-left: 10ch; text-indent: -10ch; }
+.note pre { padding: var(--s4) var(--s5); background: var(--ink); color: var(--paper); }
 
 .note table { width: 100%; max-width: 46rem; margin-top: var(--s5); border-collapse: collapse; font-size: var(--size-small); text-align: left; }
 .note th, .note td { padding: var(--s2) var(--s4) var(--s2) 0; border-bottom: 1px solid #c6cfe0; vertical-align: top; }

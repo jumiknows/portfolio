@@ -44,7 +44,7 @@ const clipped = prose.filter((p) => {
 const sizes = [...css.matchAll(/font(?:-size)?:\s*([^;}]+)/g)].map((m) => m[1]).filter((v) => !/^inherit|var\(--size-/.test(v))
 
 const spaces = [...css.matchAll(/(?<![a-z-])(?:margin|padding|gap|column-gap|row-gap)(?:-[a-z]+)*:\s*([^;}]+)/g)].map((m) => m[1])
-  .filter((v) => v.replace(/calc\([^;]*\)|max\([^;]*\)/g, (f) => (/var\(--|vh/.test(f) ? '' : f)).split(/\s+/).some((part) => part && !/^(0|auto|-?[0-9.]+em|[0-9]+ch|2px|[0-9]+vh|var\(--(s[1-8]|gutter|bar)\)|!important|\)|\+|-|\*|1)$/.test(part)))
+  .filter((v) => v.replace(/calc\([^;]*\)|max\([^;]*\)/g, (f) => (/var\(--|vh/.test(f) ? '' : f)).split(/\s+/).some((part) => part && !/^(0|auto|-?[0-9.]+em|[0-9]+ch|2px|[0-9]+s?vh|var\(--(s[1-8]|gutter|bar)\)|!important|\)|\+|-|\*|1)$/.test(part)))
 
 const checks = [
   ['1. Purple to blue gradient', !gradients.some((g) => (g.match(/#[0-9a-f]{6}/gi) ?? []).some((h) => hue(h) > 245 && hue(h) < 320))],

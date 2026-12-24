@@ -10,6 +10,10 @@
 @media (min-width: 110rem) {
   :root { --sheet: 72rem; }
 }
+/* Narrow columns, where a longer project name would take two lines */
+@media (min-width: 62rem) and (max-width: 75rem), (max-width: 48rem) {
+  .card h3 { font-size: var(--size-text); }
+}
 @media (max-width: 62rem) {
   :root { --sheet: 100%; --size-name: 11.5vw; }
   /* The bar is short on room, so sound becomes a speaker and Pause motion moves to the first screen */
@@ -30,22 +34,30 @@
   .panel-body { padding: var(--s5) 0 0; }
   .panel-body .block { margin-inline: calc(-1 * var(--gutter)); padding: var(--s6) var(--gutter); }
 }
+/* The text fills the screen here, so Stitch gets the sunset to himself first. Contact links skip past him to the text. */
+@media (max-width: 62rem) and (orientation: portrait) {
+  .landing { padding-top: 82svh; scroll-margin-top: calc(var(--bar) + 6svh - 82svh); }
+}
 @media (max-width: 56rem) {
   .beside { gap: var(--s6); }
   .site-header, .site-header nav { gap: var(--s4); }
   .site-header .readout span:last-child { display: none; }
   .quick > div { display: block; }
-  .quick img { width: 10rem; margin: var(--s6) var(--s6) 0; }
+  .quick-top { padding: var(--s3) var(--s4) var(--s3) var(--s6); }
+  .quick .quick-top + img { width: 10rem; margin: var(--s2) var(--s6) var(--s5); }
 }
 @media (max-width: 40rem) {
   .choices button { padding-inline: var(--s3); }
   :root { --size-heading: 1.375rem; --size-lead: 1.25rem; }
   .site-header { gap: var(--s2); padding-right: var(--gutter); }
   .site-header .brand { display: none; }
-  .site-header nav { gap: var(--s3); }
+  /* If someone's own text settings make the links too wide, they scroll instead of pushing the sound button off */
+  .site-header nav { gap: var(--s2); min-width: 0; margin-right: calc(-1 * var(--s2)); overflow-x: auto; scrollbar-width: none; }
+  .site-header nav a { flex-shrink: 0; }
   .site-header nav a[href='#flight'], .site-header nav a[href='#about'] { display: none; }
+  .note-header nav { margin-right: 0; }
   .note-header .brand { display: block; }
-  .note-header nav a[href$='#flight'], .note-header nav a[href$='#contact'] { display: none; }
+  .note-header nav a[href$='#flight'], .note-header nav a[href$='#about'], .note-header nav a[href$='#contact'] { display: none; }
   .note-top { min-height: 60vh; }
   .note pre { padding: var(--s4); }
   .models li { grid-template-columns: 1fr 3.5rem; gap: var(--s2) var(--s4); }
@@ -70,6 +82,7 @@
   .hero .button { padding: var(--s1) var(--s3); min-height: 2.75rem; font-size: var(--size-small); }
   .beside { display: block; }
   .beside > figure, .beside > div + div, .note .beside > figure { margin-top: var(--s5); }
+  .beside-even > div + div { margin-top: var(--s7); }
   .sensors, .more-code, .guard, .media { grid-template-columns: 1fr; }
   .job summary { grid-template-columns: 1fr 1.5rem; }
   .job summary::after { grid-column: 2; }
@@ -79,7 +92,7 @@
   .browser, .project { display: block; }
   .card { display: grid; grid-template-columns: 8.5rem 1fr; gap: 0 var(--s4); padding: var(--s4) 0; border-top: 2px solid var(--ink); }
   .card img { grid-row: 1 / span 2; align-self: start; }
-  .card h3 { margin-top: 0; font-size: var(--size-text); }
+  .card h3 { margin-top: 0; }
   .card p { font-size: var(--size-small); line-height: 1.4; }
   .project:last-child { border-bottom: 2px solid var(--ink); }
   .job .photos { display: block; }
@@ -88,7 +101,7 @@
   .puzzle { display: block; }
   .puzzle .check, .puzzle .ask + div { margin-top: var(--s5); }
   .score { min-height: 2lh; }
-  .computer pre { padding: var(--s4); white-space: pre-wrap; }
+  .computer pre { padding: var(--s4); }
   .verdict { min-height: 4lh; }
   .photos { gap: var(--s3); }
   .photos-3 { flex-wrap: wrap; }
@@ -97,9 +110,12 @@
   .instruction + .instruction { margin-top: var(--s3); }
   .instruction ol { grid-column: 1 / -1; height: 1.4rem; }
   .wall { --share: 44%; gap: var(--s4) var(--s3); }
-  .quick h2, .quick dl, .quick .actions { padding-left: var(--s5); padding-right: var(--s5); }
+  .quick-top, .quick dl, .quick .actions { padding-left: var(--s5); padding-right: var(--s5); }
   .quick dl > div { display: block; }
-  .quick img { margin: var(--s5) var(--s5) 0; }
+  .quick .quick-top + img { margin: var(--s2) var(--s5) var(--s5); }
+  /* The photo already fills most of a phone, so opening it uses every pixel */
+  .lightbox { width: 100vw; max-width: none; padding: 0 0 var(--s4); }
+  .lightbox figcaption, .lightbox .button { margin-left: var(--gutter); margin-right: var(--gutter); }
 }
 @media (max-width: 40rem) {
   .ride-top, .ride-foot { left: var(--s4); }
@@ -116,11 +132,14 @@
   .ride .actions { gap: var(--s2); }
   .ride .actions .button { padding: var(--s1) var(--s3); min-height: 2.75rem; font-size: var(--size-small); }
 }
-@media (max-width: 23rem) {
+@media (max-width: 24rem) {
   .site-header .readout { display: none; }
+}
+@media (max-width: 23rem) {
   .hero-facts { padding-inline: var(--s3); }
   .hero-jobs li { display: block; }
   .hero-jobs li span { margin-left: var(--s2); }
+  .card { grid-template-columns: 6rem 1fr; }
   .plan { margin-inline: calc(-1 * var(--gutter)); }
 }
 @media (max-width: 62rem) and (orientation: portrait) {
@@ -150,6 +169,7 @@
   .plan button { width: 2.75rem; height: 2.75rem; }
 }
 @media (forced-colors: active) {
+  .plan button[data-wrong='true'] { forced-color-adjust: none; }
   .button, .choices button, .project h3 button, .tape span { border: 2px solid ButtonBorder; }
   .choices button[aria-pressed='true'], .project h3 button[aria-expanded='true'] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
 }

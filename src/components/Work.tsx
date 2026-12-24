@@ -1,5 +1,6 @@
 import { awards, community, jobs, puzzle, skills, workIntro, type Job } from '../content'
 import { DoorsDemo } from './DoorsDemo'
+import { Names } from './Names'
 import { Photo } from './Photo'
 import { Safe } from './Safe'
 
@@ -33,7 +34,7 @@ export function Work() {
       <div className="block" id="find-what-the-ai-missed">
         <h3>{puzzle.title}</h3>
         <p className="prose">{puzzle.text}</p>
-        <Safe message="This demo stopped working. The rest of the page still does."><DoorsDemo /></Safe>
+        <Safe><DoorsDemo /></Safe>
       </div>
     </section>
   )
@@ -55,7 +56,7 @@ export function Community() {
       <div className="inner beside beside-even">
         <div>
           <h3>Tools</h3>
-          <dl className="facts">{skills.map((group) => <div key={group.label}><dt>{group.label}</dt><dd>{group.value}</dd></div>)}</dl>
+          <dl className="facts">{skills.map((group) => <div key={group.label}><dt>{group.label}</dt><dd><Names>{group.value}</Names></dd></div>)}</dl>
         </div>
         <div>
           <h3>Awards and certifications</h3>

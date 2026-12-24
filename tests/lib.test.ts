@@ -19,7 +19,7 @@ const source: Raster = {
     i % 4 === 3 ? 255 : bytes[Math.floor(i / 4) * 3 + (i % 4)]),
 }
 
-test('Floyd Steinberg matches the Java output', () => {
+test('Floyd-Steinberg matches the Java output', () => {
   assert.deepEqual(dropAlpha(floydSteinberg(source)), rgb(reference.floydSteinberg))
 })
 

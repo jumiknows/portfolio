@@ -16,7 +16,7 @@ export default function App() {
   return (
     <>
       <a className="skip-link" href="#main">Skip to content</a>
-      <Safe><Descent /></Safe>
+      <Safe quiet><Descent /></Safe>
       <SiteHeader />
       <main id="main">
         <Hero />
@@ -35,7 +35,7 @@ export default function App() {
       </main>
       <Strip />
       <Lightbox />
-      <Safe><Ride /></Safe>
+      <Safe quiet><Ride /></Safe>
     </>
   )
 }

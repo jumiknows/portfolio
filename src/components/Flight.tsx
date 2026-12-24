@@ -26,7 +26,7 @@ export function Flight() {
         <h3>{rewrite.title}</h3>
         <p className="prose">{rewrite.text}</p>
         <p className="links"><a className="link" href={links.waitingNote}>Read the full story</a></p>
-        <Safe message="This demo stopped working. The code link above still does."><FlightComputerDemo ask={rewrite.ask} /></Safe>
+        <Safe><FlightComputerDemo ask={rewrite.ask} /></Safe>
       </div>
       <div className="inner beside beside-even">
         <div>

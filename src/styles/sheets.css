@@ -36,13 +36,13 @@ figcaption { padding-top: var(--s2); font-size: var(--size-small); line-height: 
 .job h3, .card h3 { font-size: var(--size-lead); line-height: 1.25; }
 .job .when { color: var(--quiet); font-variant-numeric: tabular-nums; }
 .job .role { grid-column: 1 / -1; margin-top: 0; }
-.job .best { grid-column: 1 / -1; max-width: 38em; margin-top: var(--s2); text-wrap: balance; }
+.job .best { grid-column: 1 / -1; max-width: 36em; margin-top: var(--s2); text-wrap: pretty; }
 .job .more { padding-bottom: var(--s7); }
 .job .more .prose { margin-top: 0; }
 
 /* Projects. Three pictures to a row, and the open project sits under the row its picture is in.
    Phones stack the same markup as a list (responsive.css). */
-.browser { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: var(--s5); margin-top: var(--s6); padding: 0 var(--gutter); }
+.browser { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s5); margin-top: var(--s6); padding: 0 var(--gutter); }
 .project { display: contents; }
 .card { position: relative; grid-row: 1; padding-bottom: var(--s6); }
 .card img { width: 100%; height: auto; }
@@ -69,6 +69,7 @@ figcaption { padding-top: var(--s2); font-size: var(--size-small); line-height: 
 
 .facts { display: grid; gap: var(--s4); margin-top: var(--s5); }
 .facts dt { font-weight: 700; }
+.facts + h3 { margin-top: var(--s7); }
 .more-code { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5) var(--s7); margin-top: var(--s5); }
 .more-code p { margin-top: var(--s1); }
 
@@ -84,9 +85,12 @@ figcaption { padding-top: var(--s2); font-size: var(--size-small); line-height: 
 .quick::backdrop, .lightbox::backdrop { background: rgb(6 11 30 / .82); }
 .quick { width: min(58rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); overflow: auto; }
 .quick > div { display: grid; grid-template-columns: 15rem 1fr; }
-.quick img { width: calc(100% - var(--s6)); height: auto; margin: var(--s6) 0 0 var(--s6); grid-row: 1 / span 3; }
-.quick h2 { padding: var(--s6) var(--s6) 0; font-size: var(--size-heading); }
-.quick dl { padding: var(--s5) var(--s6) 0; line-height: 1.45; }
+.quick > div > * { grid-column: 2; }
+/* The name and the way out stay on top while the rest scrolls */
+.quick-top { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: var(--s4); padding: var(--s5) var(--s5) var(--s4) var(--s6); background: var(--paper); }
+.quick h2 { font-size: var(--size-heading); }
+.quick .quick-top + img { grid-area: 1 / 1 / span 3; width: calc(100% - var(--s6)); height: auto; margin: var(--s5) 0 0 var(--s6); }
+.quick dl { padding: var(--s2) var(--s6) 0; line-height: 1.45; }
 .quick dl > div { display: grid; grid-template-columns: 7.5rem 1fr; gap: var(--s4); }
 .quick dl > div + div { margin-top: var(--s3); }
 .quick dt { font-weight: 700; }
