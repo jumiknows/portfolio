@@ -16,6 +16,8 @@
 .brand { font-weight: 700; }
 .readout { display: flex; gap: var(--s3); font-variant-numeric: tabular-nums; color: var(--tape); }
 .switches { display: flex; }
+/* Room for the longer of its two labels, so it never jumps to another row when pressed */
+.button.needs-scene span { min-width: 6.4em; text-align: center; }
 .switches button { min-width: 7rem; min-height: 2.75rem; padding: 0 var(--s2); border: 0; background: none; font-size: var(--size-small); color: #c9d4ec; }
 .sound svg { display: none; width: 1.5rem; height: 1.5rem; fill: none; stroke: currentcolor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .sound svg path:first-child { fill: currentcolor; }

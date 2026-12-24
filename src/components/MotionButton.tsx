@@ -6,7 +6,7 @@ export function MotionButton({ className = '' }: { className?: string }) {
   const paused = useSyncExternalStore(onPause, isPaused, () => false)
   return (
     <button className={`needs-scene ${className}`} type="button" onClick={() => setPaused(!paused)}>
-      {paused ? 'Play motion' : 'Pause motion'}
+      <span>{paused ? 'Play motion' : 'Pause motion'}</span>
     </button>
   )
 }
