@@ -194,11 +194,17 @@ export interface Rig {
   update(dt: number, time: number, fall: number): void
   pop(): void
   reset(): void
+  /* Skips to the end of whatever is still swinging or opening */
+  settle(): void
   push(force: number): void
   popped: boolean
   stitchAwake(on: boolean): void
   /* Stitch is a flat photo, so he turns to whoever is looking. Radians. */
   face(turn: number, tilt: number): void
+  /* How wide the balloon is, compared with its width at 30 km */
+  swell(width: number): void
+  /* Lifts the folded parachute out of the way when the camera looks down past it. Metres. */
+  aside(up: number): void
   /* 0 in daylight, 1 at sunset. Low sun shines through the cloth. */
   glow(dusk: number): void
   stitch: THREE.Mesh
@@ -236,12 +242,12 @@ export function createRig(sun: THREE.Vector3, textures: { awake: THREE.Texture; 
   open.visible = false
   swing.add(stowed, open)
 
+  // The neck stays put while the balloon above it grows
+  const neck = 2.37
+  let size = 1.5
   const balloon = latex(sun)
-  balloon.scale.setScalar(1.5)
-  const balloonY = 4.32
-  balloon.position.y = balloonY
   swing.add(balloon)
-  const tether = lines([new THREE.Vector3(0, ring.y, 0)], new THREE.Vector3(0, balloonY - 1.95, 0))
+  const tether = lines([new THREE.Vector3(0, ring.y, 0)], new THREE.Vector3(0, neck, 0))
   swing.add(tether)
 
   // Latex shreds
@@ -251,7 +257,7 @@ export function createRig(sun: THREE.Vector3, textures: { awake: THREE.Texture; 
   swing.add(shreds)
   const pieces = Array.from({ length: 54 }, () => {
     const d = new THREE.Vector3().randomDirection()
-    return { from: d.clone().multiplyScalar(1.5), speed: d.multiplyScalar(1.5 + Math.random() * 4.5), spin: new THREE.Vector3().randomDirection().multiplyScalar(7), scale: 0.5 + Math.random() * 1.7 }
+    return { from: d.clone(), speed: d.multiplyScalar(1.5 + Math.random() * 4.5), spin: new THREE.Vector3().randomDirection().multiplyScalar(7), scale: 0.5 + Math.random() * 1.7 }
   })
   const dummy = new THREE.Object3D()
 
@@ -268,12 +274,25 @@ export function createRig(sun: THREE.Vector3, textures: { awake: THREE.Texture; 
   const rig: Rig = {
     root, popped: false, stitch: awake, balloon,
     stitchAwake(on) { awake.visible = on; asleep.visible = !on },
-    face(turn, tilt) { seat.rotation.y = turn; awake.rotation.x = asleep.rotation.x = tilt * 0.55; seat.position.z = Math.max(0, -tilt - 0.5) * -0.3 },
+    face(turn, tilt) {
+      seat.rotation.y = turn
+      awake.rotation.x = asleep.rotation.x = tilt * 0.55
+      // From above he moves back a little, away from the camera, so he stays on the box
+      const back = Math.max(0, -tilt - 0.5) * 0.3
+      seat.position.set(-back * Math.sin(turn), 0, -back * Math.cos(turn))
+    },
     glow(dusk) {
       cloth.emissiveIntensity = 0.12 + 0.55 * dusk
       for (const cat of [awake, asleep]) (cat.material as THREE.MeshBasicMaterial).color.setRGB(1, 1 - 0.14 * dusk, 1 - 0.32 * dusk)
     },
+    swell(width) { if (!rig.popped) size = 1.5 * width },
+    aside(up) { stowed.position.y = 1.98 + up },
     push(value) { force += value },
+    settle() {
+      if (rig.popped) sinceOpen = 99
+      angle = 0.05
+      speed = force = 0
+    },
     pop() {
       if (rig.popped) return
       rig.popped = true
@@ -286,7 +305,6 @@ export function createRig(sun: THREE.Vector3, textures: { awake: THREE.Texture; 
       open.visible = false
       shreds.visible = false
       stowed.visible = balloon.visible = tether.visible = true
-      balloon.scale.setScalar(1.5)
       swing.position.y = 0
     },
     update(dt, time, fall) {
@@ -302,23 +320,24 @@ export function createRig(sun: THREE.Vector3, textures: { awake: THREE.Texture; 
       awake.rotation.z = -angle * 0.35
       asleep.scale.set(1, breathe, 1)
 
+      balloon.position.y = neck + 1.3 * size
       if (!rig.popped) {
-        balloon.scale.setScalar(1.5 + Math.sin(time * 0.7) * 0.012)
+        balloon.scale.setScalar(size * (1 + Math.sin(time * 0.7) * 0.008))
         balloon.rotation.z = -angle * 0.3
         return
       }
       sinceOpen += dt
       const t = sinceOpen
       balloon.visible = t < 0.07
-      balloon.scale.setScalar(1.5 + t * 4)
+      balloon.scale.setScalar(size + t * 4)
       tether.visible = t < 0.07
       shreds.visible = t > 0.05 && t < 2.6
       if (shreds.visible) {
         pieces.forEach((piece, i) => {
           const s = t - 0.05
           const drag = (1 - Math.exp(-s * 2.2)) / 2.2
-          dummy.position.copy(piece.from).addScaledVector(piece.speed, drag)
-          dummy.position.y += balloonY + s * 2.4
+          dummy.position.copy(piece.from).multiplyScalar(size).addScaledVector(piece.speed, drag)
+          dummy.position.y += balloon.position.y + s * 2.4
           dummy.rotation.set(piece.spin.x * s, piece.spin.y * s, piece.spin.z * s)
           dummy.scale.setScalar(piece.scale * Math.max(0, 1 - s / 2.5))
           dummy.updateMatrix()

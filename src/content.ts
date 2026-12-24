@@ -46,8 +46,8 @@ export const quick = [
 export const climbNotes = [
   { km: 0, title: 'Stitch is ready for launch', text: 'Drag to look around, and tap him to say hi.' },
   { km: 1.2, title: 'Up through the clouds', text: 'A real balloon takes over an hour to get to the top, so this one is a bit faster.' },
-  { km: 12, title: 'We’re higher than the planes now', text: 'The balloon gets bigger as the air gets thinner.' },
-  { km: 25, title: 'It’s going to pop soon', text: 'It keeps growing until it can’t stretch any more.' },
+  { km: 12, title: 'We’re higher than the planes now', text: 'Look up! The balloon gets bigger as the air gets thinner.' },
+  { km: 25, title: 'It’s going to pop soon', text: 'It can’t stretch much more. Tap the balloon if you can’t wait.' },
 ] as const
 export const fallNotes = [
   { km: 30, title: 'Pop! We made it to 30 km', text: 'Our real balloon got this high too.' },

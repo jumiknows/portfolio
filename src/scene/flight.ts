@@ -1,5 +1,6 @@
 import * as THREE from 'three'
-import { cloudMaterial, fanGeometry, skyMaterial, terrainMaterial, towers, type Uniforms } from './terrain'
+import { cloudMaterial, fanGeometry, mistMaterial, skyMaterial, terrainMaterial, towers, type Uniforms } from './terrain'
+import { balloonWidth } from '../lib/air'
 import type { Look } from '../lib/ride'
 import { createPicture } from './picture'
 import { createRig } from './rig'
@@ -104,7 +105,7 @@ export async function createFlight(canvas: HTMLCanvasElement, base: string, qual
   const sun = new THREE.Vector3(0, 1, 0)
   const uniforms: Uniforms = {
     uSun: { value: sun }, uDusk: { value: 0 }, uEye: { value: 30 }, uTime: { value: 0 }, uExposure: { value: 1.5 }, uCentre: { value: new THREE.Vector2() },
-    uHeading: { value: 0 }, uSpread: { value: 1.2 }, uNearRing: { value: 1 }, uFarRing: { value: 900 },
+    uHeading: { value: 0 }, uPitch: { value: 0 }, uMist: { value: 0 }, uSpread: { value: 1.2 }, uNearRing: { value: 1 }, uFarRing: { value: 900 },
     uColor0: { value: textures.c0 }, uColor1: { value: textures.c1 }, uColor2: { value: textures.c2 },
     uHeight0: { value: textures.d0 }, uHeight1: { value: textures.d1 }, uHeight2: { value: textures.d2 }, uClouds: { value: textures.clouds }, uWaves: { value: textures.waves },
   }
@@ -137,6 +138,9 @@ export async function createFlight(canvas: HTMLCanvasElement, base: string, qual
     { km: 8.8, floor: 0.56, scale: 95, opacity: 0.22 },
   ].map((c) => ({ ...c, mesh: add(cloudFan, cloudMaterial(uniforms, c.km, c.floor, c.scale, c.opacity), 3) }))
 
+  const screen = new THREE.PlaneGeometry(2, 2)
+  const mist = add(screen, mistMaterial(uniforms, 0.97), 6)
+
   // The rig is drawn in its own pass, in metres, so nothing fights for depth precision
   const close = new THREE.Scene()
   const rig = createRig(sun, { awake: textures.awake, asleep: textures.asleep })
@@ -160,6 +164,11 @@ export async function createFlight(canvas: HTMLCanvasElement, base: string, qual
   } as const
   close.add(sunLight, sunLight.target, bounce, fill)
   const closeCamera = new THREE.PerspectiveCamera(50, 1, 0.1, 80)
+  // A little of the cloud drifts in front of the box as well
+  const veil = new THREE.Mesh(screen, mistMaterial(uniforms, 0.3))
+  veil.frustumCulled = false
+  veil.renderOrder = 9
+  close.add(veil)
 
   // Ice crystals drifting up past the camera sell the fall
   const flakes = new THREE.BufferGeometry()
@@ -194,6 +203,7 @@ export async function createFlight(canvas: HTMLCanvasElement, base: string, qual
     uniforms.uEye.value = k.km
     uniforms.uTime.value = time
     uniforms.uHeading.value = heading
+    uniforms.uPitch.value = pitch
     const high = degToRad(sunHeight(k.km))
     const bearing = degToRad(SUN_BEARING)
     sun.set(Math.sin(bearing) * Math.cos(high), Math.sin(high), -Math.cos(bearing) * Math.cos(high))
@@ -231,6 +241,9 @@ export async function createFlight(canvas: HTMLCanvasElement, base: string, qual
     camera.updateProjectionMatrix()
     closeCamera.position.set(0, 0, 0)
 
+    // You fall through the middle of a cloud just above 2 km, and it opens up on the way out
+    uniforms.uMist.value = THREE.MathUtils.smoothstep(k.km, 1.8, 2) * (1 - THREE.MathUtils.smoothstep(k.km, 2.3, 3.1))
+    mist.visible = veil.visible = uniforms.uMist.value > 0.001
     city.visible = k.km < 9
     for (const c of layers) c.mesh.renderOrder = k.km > c.km ? 3 + c.km * 0.01 : 4 - c.km * 0.01
 
@@ -249,6 +262,8 @@ export async function createFlight(canvas: HTMLCanvasElement, base: string, qual
     }
     rig.root.rotation.y = -heading + degToRad(turn)
     rig.face(-degToRad(turn), now.ride * pitch)
+    rig.swell(balloonWidth(k.km))
+    rig.aside(now.ride * THREE.MathUtils.smoothstep(-now.pitch, 32, 60) * 1.2)
     sunLight.target.position.copy(rig.root.position)
     sunLight.position.copy(rig.root.position).addScaledVector(sun, 6)
     fill.position.copy(new THREE.Vector3(0.4, 0.3, 1).applyEuler(closeCamera.rotation))
@@ -275,7 +290,7 @@ export async function createFlight(canvas: HTMLCanvasElement, base: string, qual
     get popped() { return rig.popped },
     get info() { return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles } },
     set(target) { Object.assign(state, target) },
-    jump() { Object.assign(now, state); previousKm = now.km; facing = along(now.km).heading },
+    jump() { Object.assign(now, state); previousKm = now.km; facing = along(now.km).heading; rig.settle() },
     look(x, y) { state.lookX = x; state.lookY = y },
     steer(x) { state.steer = x },
     ride(look) {

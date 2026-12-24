@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { calm, onDescent } from '../lib/descent'
-import { alongStops, STOPS } from '../lib/ride'
+import { alongStops, nearestStop, STOPS } from '../lib/ride'
 
 const places: Record<number, string> = { 30: 'top', 19: 'rays', 11: 'airliners', 2: 'clouds', 0: 'contact' }
 
@@ -11,7 +11,7 @@ export function Strip({ onGo }: { onGo?: (km: number) => void }) {
 
   useEffect(() => onDescent(({ km }) => {
     marker.current?.style.setProperty('--at', String(alongStops(km)))
-    setHere(STOPS.reduce((near, stop) => (Math.abs(alongStops(stop) - alongStops(km)) < Math.abs(alongStops(near) - alongStops(km)) ? stop : near)))
+    setHere(nearestStop(km))
   }), [])
 
   const label = (km: number) => <>{km}<span> km</span></>

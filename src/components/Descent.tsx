@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { altitude, calm, isReading, onCue, onDescent, type View } from '../lib/descent'
 import { isPaused } from '../lib/motion'
 import { Pace } from '../lib/pace'
-import { ride } from '../lib/ride'
+import { nearestStop, ride } from '../lib/ride'
 import type { Flight, Quality } from '../scene/flight'
 
 /* The falling payload behind the page. Real-time WebGL where the device can manage it,
@@ -23,9 +23,12 @@ const narrow: Record<View, Frame> = {
   hero: { focus: 0.78, lift: 0.16, size: 0.46, tilt: 0 },
   sheet: { focus: 0.5, lift: -0.5, size: 0.62, tilt: 0 },
   open: { focus: 0.5, lift: -0.74, size: 0.6, tilt: 0 },
-  sea: { focus: 0.62, lift: -0.7, size: 0.5, tilt: 0 },
+  sea: { focus: 0.6, lift: -0.2, size: 0.52, tilt: 0 },
   ride: { focus: 0.5, lift: -0.74, size: 0.6, tilt: 0 },
 }
+
+/* Paused, the page shows one picture for each stop. 2 km is inside a cloud, so that one looks at it from above. */
+const pausedAt = (km: number) => { const stop = nearestStop(km); return stop === 2 ? 2.65 : Math.max(stop, 0.05) }
 
 // ?scene=high or ?scene=low skips the device checks, for testing
 const forcedQuality = () => new URLSearchParams(window.location.search).get('scene')
@@ -87,6 +90,7 @@ export function Descent() {
       let pace = new Pace()
       let sharpness = 1
       let nap = 0
+      let touched = 0
       const small = window.matchMedia('(max-width: 62rem)')
       const tall = window.matchMedia('(max-width: 62rem) and (orientation: portrait)')
       const aim = () => scene.set((tall.matches ? narrow : wide)[view])
@@ -100,11 +104,12 @@ export function Descent() {
         else if (descent.km > 29.97) scene.reset()
       }))
       cleanups.push(onCue((name) => {
+        touched += 1
         if (name === 'pop') scene.pop()
         if (name === 'purr') {
           scene.stitchAwake(false)
           window.clearTimeout(nap)
-          nap = window.setTimeout(() => scene.stitchAwake(true), 6000)
+          nap = window.setTimeout(() => { touched += 1; scene.stitchAwake(true) }, 6000)
         }
       }))
 
@@ -158,14 +163,20 @@ export function Descent() {
         const riding = ride.look !== null
         const reading = !riding && isReading(small.matches ? 0 : window.innerHeight / 2)
         const covered = reading && small.matches
-        // While paused the picture can't change, so draw it once and leave it
-        const paused = isPaused() && !riding
-        const picture = paused ? `paused ${reading}` : 'moving'
+        // While paused nothing moves by itself. A ride still goes wherever you steer it, and the page cuts
+        // from one picture to the next instead of sliding past.
+        const paused = isPaused()
+        const spot = ride.look ? [altitude(), ride.look.turn, ride.look.pitch, ride.rising] : [pausedAt(altitude()), view, reading]
+        const picture = paused ? [...spot, touched].join() : 'moving'
         // Beside the text, half the frames are plenty once scrolling stops
         odd = !odd
         const skip = paused ? picture === drawn : reading && odd && time - scrolled > 1000
+        if (paused && !skip) {
+          if (!riding) scene.set({ km: pausedAt(altitude()) })
+          scene.jump()
+        } else if (!paused && drawn !== picture) scene.set({ km: altitude() })
         scene.crop(reading && !covered ? edge : 0)
-        scene.frame(isPaused() ? 0 : Math.min(gap, 100) / 1000, !covered && !skip)
+        scene.frame(paused ? 0 : Math.min(gap, 100) / 1000, !covered && !skip)
         if (!skip) drawn = covered ? '' : picture
         // Only the whole view in motion says how fast this device is
         if (reading || paused || forcedQuality()) return

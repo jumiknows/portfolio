@@ -239,6 +239,37 @@ export function cloudMaterial(uniforms: Uniforms, altitude: number, floor: numbe
   })
 }
 
+/* What you see from inside a cloud. It covers the whole view and thins out into wisps at the top and bottom. */
+export function mistMaterial(uniforms: Uniforms, thick: number) {
+  return new THREE.ShaderMaterial({
+    uniforms: { ...uniforms, uThick: { value: thick } },
+    transparent: true,
+    depthTest: false,
+    depthWrite: false,
+    vertexShader: /* glsl */ `
+      uniform float uHeading, uPitch;
+      varying vec2 vLook;
+      void main() {
+        // Fixed to the world and not the screen, so it stays put when you look around
+        vLook = position.xy / vec2(projectionMatrix[0][0], projectionMatrix[1][1]) + vec2(uHeading, uPitch);
+        gl_Position = vec4(position.xy, 0.0, 1.0);
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform sampler2D uClouds;
+      uniform float uMist, uEye, uTime, uThick;
+      varying vec2 vLook;
+      void main() {
+        // Near cloud rushes up past you faster than far cloud
+        float far = texture2D(uClouds, vLook * 0.42 + vec2(uTime * 0.004, uEye * 0.7)).r;
+        float near = texture2D(uClouds, vLook * 0.19 + vec2(0.3 - uTime * 0.007, uEye * 1.1)).r;
+        float body = far * 0.5 + near * 0.62;
+        float edge = 1.05 - uMist * 1.15;
+        vec3 colour = mix(vec3(0.70, 0.77, 0.86), vec3(0.98, 0.97, 0.95), clamp(0.35 + vLook.y * 0.45 + (body - 0.5) * 1.1, 0.0, 1.0));
+        gl_FragColor = vec4(colour, smoothstep(edge, edge + 0.42, body) * uThick);
+      }`,
+  })
+}
+
 /* Downtown Vancouver, 3.7 km east of the splashdown point. Buildings are generic boxes. */
 export function towers(uniforms: Uniforms) {
   const count = 300
