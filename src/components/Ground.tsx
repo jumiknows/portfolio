@@ -1,6 +1,7 @@
 import { links, morePhotos, wall } from '../content'
 import { cue } from '../lib/descent'
 import { Photo } from './Photo'
+import { RideButton } from './RideButton'
 
 export function OffTheClock() {
   return (
@@ -29,11 +30,12 @@ export function Landing() {
         <a className="button" href={links.github}>GitHub</a>
         <a className="button" href={links.linkedin}>LinkedIn</a>
         <button className="button" type="button" onClick={() => cue('purr')}>Pet Stitch</button>
+        <RideButton label="Ride back up with Stitch" />
       </div>
       <details>
         <summary>How this page works</summary>
         <p>The view is drawn live in your browser with WebGL. The coastline comes from survey data and the main summits are at their real heights. The slopes in between are simulated erosion, and the downtown towers are just boxes.</p>
-        <p>The sky works out how sunlight scatters through the air at your height, so it goes from black to blue as you fall.</p>
+        <p>The sky works out how sunlight scatters through the air at your height, so it goes from black to blue as you fall. The sun goes down on the way, so you always land at sunset.</p>
         <p>If your device can’t draw it, or you’ve asked for less motion, you get pictures instead.</p>
         <p><a className="link" href="https://github.com/jumiknows/portfolio">Source code</a></p>
       </details>

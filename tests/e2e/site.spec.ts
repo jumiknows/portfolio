@@ -377,6 +377,11 @@ test('beat my model works from the keyboard', async ({ page }) => {
   await expect(page.locator('.map .crew'), 'Enter on a crew calls it back').toHaveCount(0)
 })
 
+test('jumping to the end leaves no strip of the page above under the header', async ({ page }) => {
+  await page.locator('.site-header').getByRole('link', { name: 'Contact' }).click()
+  await expect.poll(() => page.evaluate(() => Math.abs(document.querySelector('#contact')!.getBoundingClientRect().top - document.querySelector('.site-header')!.getBoundingClientRect().bottom))).toBeLessThan(1.5)
+})
+
 // The C++ counts one last cycle that empties the pipeline, so 8 simple instructions take 8 + 4 + 1
 test('CPU simulator runs the C++ build', async ({ page }) => {
   await page.locator('#cpu-simulator button').click()

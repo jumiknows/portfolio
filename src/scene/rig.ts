@@ -77,6 +77,12 @@ function lines(from: THREE.Vector3[], to: THREE.Vector3, color = '#e8ecf2') {
 
 const GORES = 12
 
+// Light comes through the cloth in the cloth's own colour, so the red stays red
+const cloth = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.62, emissive: '#ffffff' })
+cloth.onBeforeCompile = (shader) => {
+  shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= vColor.rgb;')
+}
+
 function canopy() {
   const group = new THREE.Group()
   const across = GORES * 10
@@ -107,7 +113,6 @@ function canopy() {
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
   geometry.setIndex(index)
   geometry.computeVertexNormals()
-  const cloth = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.62, emissive: '#ff7a10', emissiveIntensity: 0.1 })
   group.add(new THREE.Mesh(geometry, cloth))
   const hem = Array.from({ length: GORES }, (_, k) => {
     const a = (k / GORES) * Math.PI * 2
@@ -194,6 +199,8 @@ export interface Rig {
   stitchAwake(on: boolean): void
   /* Stitch is a flat photo, so he turns to whoever is looking. Radians. */
   face(turn: number, tilt: number): void
+  /* 0 in daylight, 1 at sunset. Low sun shines through the cloth. */
+  glow(dusk: number): void
   stitch: THREE.Mesh
   balloon: THREE.Object3D
 }
@@ -262,6 +269,10 @@ export function createRig(sun: THREE.Vector3, textures: { awake: THREE.Texture; 
     root, popped: false, stitch: awake, balloon,
     stitchAwake(on) { awake.visible = on; asleep.visible = !on },
     face(turn, tilt) { seat.rotation.y = turn; awake.rotation.x = asleep.rotation.x = tilt * 0.55; seat.position.z = Math.max(0, -tilt - 0.5) * -0.3 },
+    glow(dusk) {
+      cloth.emissiveIntensity = 0.12 + 0.55 * dusk
+      for (const cat of [awake, asleep]) (cat.material as THREE.MeshBasicMaterial).color.setRGB(1, 1 - 0.14 * dusk, 1 - 0.32 * dusk)
+    },
     push(value) { force += value },
     pop() {
       if (rig.popped) return

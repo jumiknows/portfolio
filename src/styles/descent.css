@@ -31,6 +31,8 @@
 .hero-links { display: flex; flex-wrap: wrap; gap: 0 var(--s5); margin-top: var(--s2); }
 .hero .actions { margin-top: var(--s4); }
 
+/* The sheet above ends exactly at the header, with no strip of white under it */
+.altitude, .landing { scroll-margin-top: calc(-1 * var(--s4)); }
 .altitude { min-height: 52vh; padding: var(--s8) var(--gutter); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: var(--s3); }
 .tape { max-width: 16em; font-size: var(--size-title); line-height: 1.3; }
 .tape span { padding: .04em .22em .08em; background: var(--tape); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
