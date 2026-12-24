@@ -8,15 +8,15 @@ The page starts at 30 km with the Balloon4 payload and Stitch the cat, and falls
 
 | Demo | What it is | How it's checked |
 | --- | --- | --- |
-| The descent | A WebGL view of Vancouver from a parachute, drawn with three.js and custom shaders | Air pressure and temperature are tested against the 1976 standard atmosphere |
+| The descent | A WebGL view of Vancouver from a parachute, drawn with three.js and custom shaders | Air pressure and temperature are tested against the 1976 standard atmosphere, and the balloon grows by the same numbers |
 | Flight computer | Both versions of the [Balloon4](https://github.com/jumiknows/Balloon4-Flight-Computer) logger, ported from Python | Tests cover the endless echo loop in 2024 and the timeout in 2026 |
 | Parking garage puzzle | A made-up building that shows how I graded the takeoff agents at Oakmont. Nothing in it comes from a real project | Tests check the score at every step |
 | Beat my model | One real week of wildfires in Washington against the [ESPER](https://github.com/jumiknows/dubhacks-2026) model's own picks | `wildfire/build.mjs` makes the data. Tests check every number the site says about it |
 | Home server | The rules my server uses to turn itself off, ported from its real script | Tests cover the six quiet checks, and the error that the first version mistook for a no |
 | Mind the Nose | A game from its own project, as one finished file. Claude wrote the code from my brief | Browser tests check that it opens, stays off the network and links back here |
-| Processor pipeline | The C++ from the [pipeline simulator](https://github.com/jumiknows/Processor-Pipeline-Simulator), compiled to WebAssembly | 40 random programs must take as many cycles as the native build |
+| CPU simulator | The C++ from the [pipeline simulator](https://github.com/jumiknows/Processor-Pipeline-Simulator), compiled to WebAssembly | 40 random programs must take as many cycles as the native build |
 | ShareGuard | The secret detector from [shareguard](https://github.com/jumiknows/shareguard) | Detector tests |
-| Multimedia Lab | Dithering and DCT from [multimedia-systems-lab](https://github.com/jumiknows/multimedia-systems-lab) | Output is compared with the original Java |
+| Image lab | Dithering and DCT from [multimedia-systems-lab](https://github.com/jumiknows/multimedia-systems-lab) | Output is compared with the original Java |
 
 ## Run it
 
@@ -38,7 +38,7 @@ Add `?scene=high` or `?scene=low` to the address to force the live scene on a ma
 ## Where things live
 
 ```text
-src/content.ts        Copy, links, jobs and awards
+src/content.ts        Copy, links, jobs, school and awards
 src/components/       Page sections and demos
 src/notes/            Engineering write-ups, one file each
 src/scene/            Terrain, atmosphere, clouds, payload and parachute

@@ -36,6 +36,10 @@ Below 1.4 km the parachute turns around to face it. It never turns faster than 7
 
 People drag to look around on the ride, so check any change to the light in every direction. The first version only looked right facing the sunset, and behind you the towers were still in broad daylight.
 
+**Clouds.** The cloud layers are flat sheets, so from between them there's almost nothing to see, right where the page says "Here come the clouds!". So from 3 km to 1.8 the view fills with mist, made from the same noise as the sheets. Most of it is behind the payload and a little is in front, so Stitch goes hazy but never disappears.
+
+**The balloon.** It's about four times as wide at 30 km as on the ground, worked out from the air pressure and temperature at each height. On a ride you can look up and watch it grow, or tap it to pop it early and fall from there.
+
 **Two passes.** The world is drawn in kilometres and the payload in metres, each with its own depth range. One pass for both would run out of depth precision.
 
 **Keeping it smooth.** On a laptop with Intel graphics, one full-size frame went from about 40 ms to 12, and you can't tell the two pictures apart. Screens refresh every 17 ms, so that's the difference between a stutter and a smooth fall. What made it faster, biggest first:
@@ -57,7 +61,7 @@ Merging the three cloud layers would have saved more, but the clouds went flat.
 
 - The first screen answers who, what, where he has worked, when he is free and how to reach him. His full name sits once in the corner, and the big heading says what he does. The 30-second version repeats it with a photo
 - Stitch is in view on the first screen at every size, because the headline points at him and he's what people remember. A test checks this on phones
-- The strip on the right jumps to a height. Ride with Stitch starts on the water, climbs with the balloon until it pops, and falls back down with a note at each height
+- The strip on the right jumps to a height. Ride with Stitch starts on the water, climbs with the balloon until it pops, and falls back down with a note at each height. A test checks that every note stays up long enough to read
 - Scrolling is never taken over. The scene reacts to the scroll, and the page always moves at the speed you set
 - The header stays visible and marks the current section, so nobody is stuck in the fall
 - It has to work for someone who gives it 30 seconds. Every job shows its best result in one row, and all nine projects fit in about one laptop screen as pictures. The rest opens on a click
@@ -66,6 +70,7 @@ Merging the three cloud layers would have saved more, but the clouds went flat.
 - Beat my model shows a week the wildfire model lost. The two-year test is right beside it, so nobody has to guess whether it was a bad week or a bad model. Stitch picks at random, which is the baseline any model should have to beat
 - The home server starts with something anyone can do, which is switch three things off. Then it breaks one of its own checks. That last step is the point, because an error isn't the same as a no
 - Mind the Nose says Claude wrote the code. It's true, and it's the first thing people ask about a game this size
+- On a phone the text at the landing used to cover Stitch, so the first screen of it is only him and the sunset. Contact links skip straight to the text
 - The end leads back to the start. The last button rides the balloon up from the water you just landed on
 - Jobs use the browser's own details element, so they open without JavaScript. With scripting off, every project is written out
 - Photos beyond the first seven are one click away instead of in everyone's path
@@ -79,7 +84,7 @@ Based on Nielsen Norman Group's research on scroll effects, and the Vercel Web I
 
 - Target is WCAG 2.2 AA. axe runs on every project panel in every browser test
 - Touch targets are at least 44 pixels, mouse targets at least 24
-- Motion can be paused on any screen size and the choice is remembered. Sound starts on the first click, stays quiet in hidden tabs and remembers being muted. It doesn't start by itself for keyboards, reduced motion, or a click that leaves the page
+- Motion can be paused on any screen size and the choice is remembered. Paused, the page shows one still view for each height instead of moving, and a ride only goes where you steer it. Sound starts on the first click, stays quiet in hidden tabs and remembers being muted. It doesn't start by itself for keyboards, reduced motion, or a click that leaves the page
 - There are no single-key shortcuts. They fire by accident for people who use voice control
 - Reduced motion, data saver, no WebGL or a lost graphics card all show stills
 - A broken demo shows a message and leaves the rest of the page alone
