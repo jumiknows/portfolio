@@ -32,7 +32,9 @@ The route is made up. The real Balloon4 did not come down in English Bay.
 | 0.4 km | 5° |
 | The sea | 4° |
 
-Below 1.4 km the parachute turns around to face it. It never turns faster than 75 degrees a second, or 26 on a ride, however fast someone scrolls. Three things needed help at that low angle: clouds and water get warmer near the sun and violet away from it, land goes dark because you're looking at its shaded side, and the parachute glows in its own colour, so the red stays red.
+Below 1.4 km the parachute turns around to face it. It never turns faster than 75 degrees a second, or 26 on a ride, however fast someone scrolls. Three things needed help at that low angle: clouds and water get warmer near the sun and violet away from it, land goes dark because you're looking at its shaded side, and the parachute glows in its own colour, so the red stays red. Downtown gets the same orange light as the box, on the walls that face the sun.
+
+People drag to look around on the ride, so check any change to the light in every direction. The first version only looked right facing the sunset, and behind you the towers were still in broad daylight.
 
 **Two passes.** The world is drawn in kilometres and the payload in metres, each with its own depth range. One pass for both would run out of depth precision.
 
