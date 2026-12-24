@@ -76,6 +76,24 @@ function HomeServer() {
   )
 }
 
+function MindTheNose() {
+  return (
+    <>
+      <h4>Mind the Nose</h4>
+      <p className="role">Solo project with Claude, December 2026. TypeScript, Three.js</p>
+      <div className="prose">
+        <p>A kid named Nod is asleep, and dust bunnies are climbing onto the bed to make Nod sneeze. You’re the cat hiding under the quilt. Pounce to throw them off, and last until 6 am. Up to four people can play on one screen.</p>
+        <p>I wrote the brief and Claude wrote the code. It came up with 25 ideas, scored them by my rules and built the winner. Its first favourite got dropped because someone had already made it.</p>
+        <p>The quilt is a real wave simulation. The same moves always give the same night, so a whole game can be saved in a few kilobytes.</p>
+      </div>
+      <div className="photos photos-2">
+        <Photo src="nose-pounce" alt="A lump under a patchwork quilt throws a dozen fluffy dust bunnies off the corner of a sleeping child’s bed" caption="Everybody off the bed" />
+        <Photo src="nose-games" alt="The same bed close to midnight, with sparks on the quilt and dust bunnies hanging over the edge" caption="It gets harder as the night goes on" />
+      </div>
+    </>
+  )
+}
+
 function FlapOrFlop() {
   return (
     <>
@@ -120,6 +138,7 @@ function Street() {
 const projects: readonly Project[] = [
   { id: 'wildfire-model', name: 'ESPER', line: 'It checks the wildfire risk before you go camping. I trained the model, and you can try to beat it.', tall: 401, panel: <Esper /> },
   { id: 'home-server', name: 'Home server', line: 'An old PC that turns itself off when nobody needs it. Can you get it to sleep?', tall: 401, panel: <HomeServer /> },
+  { id: 'mind-the-nose', name: 'Mind the Nose', line: 'You’re the lump under the blanket. You can play it right here.', tall: 401, panel: <MindTheNose /> },
   { id: 'arm-flap-game', name: 'Flap or Flop', line: 'A game where you flap your arms to fly a pigeon. We built it in 24 hours.', tall: 401, panel: <FlapOrFlop /> },
   { id: 'cpu-simulator', name: 'CPU simulator', line: 'Our C++ code, running right here. Make an instruction wait and see how much slower it gets.', tall: 401, panel: <Pipeline /> },
   { id: 'screen-privacy', name: 'ShareGuard', line: 'It covers your passwords while you share your screen. You can try it here.', tall: 361, panel: <Safe message={broken}><ShareGuardDemo /></Safe> },

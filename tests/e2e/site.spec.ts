@@ -181,11 +181,11 @@ test('nothing jumps while you scroll', async ({ page }) => {
 })
 
 test('meets WCAG 2.2 AA with every project open', async ({ page }) => {
-  test.slow() // Seven full audits
+  test.slow() // Eight full audits
   await scrollThrough(page)
   await page.evaluate(() => document.querySelectorAll('details').forEach((details) => { details.open = true }))
   const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']
-  for (const id of ['cpu-simulator', 'wildfire-model', 'arm-flap-game', 'screen-privacy', 'image-lab', 'street-in-3d', 'home-server']) {
+  for (const id of ['cpu-simulator', 'wildfire-model', 'arm-flap-game', 'screen-privacy', 'image-lab', 'street-in-3d', 'home-server', 'mind-the-nose']) {
     const button = page.locator(`#${id} button`)
     if (await button.getAttribute('aria-expanded') !== 'true') await button.click()
     const { violations } = await new AxeBuilder({ page }).withTags(tags).analyze()
@@ -484,7 +484,7 @@ test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
   test('every project is readable', async ({ page }) => {
     let end = 0
-    for (const title of ['ESPER', 'Home server', 'Flap or Flop', 'Processor pipeline simulator', 'ShareGuard', '3D street walkthrough', 'Multimedia Lab']) {
+    for (const title of ['ESPER', 'Home server', 'Mind the Nose', 'Flap or Flop', 'Processor pipeline simulator', 'ShareGuard', '3D street walkthrough', 'Multimedia Lab']) {
       const heading = page.getByRole('heading', { level: 4, name: title, exact: true })
       await expect(heading).toBeVisible()
       // They were all written on top of each other once
