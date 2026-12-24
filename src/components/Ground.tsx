@@ -1,5 +1,5 @@
 import { links, morePhotos, wall } from '../content'
-import { cue } from '../lib/descent'
+import { calm, cue } from '../lib/descent'
 import { Photo } from './Photo'
 import { RideButton } from './RideButton'
 
@@ -19,6 +19,14 @@ export function OffTheClock() {
   )
 }
 
+/* On a phone these words are in front of him, so go up to where you can see him */
+function petStitch() {
+  cue('purr')
+  const landing = document.getElementById('contact')
+  if (!landing || !document.body.classList.contains('scene-live') || !window.matchMedia('(max-width: 62rem) and (orientation: portrait)').matches) return
+  window.scrollTo({ top: landing.getBoundingClientRect().top + window.scrollY, behavior: calm() ? 'instant' : 'smooth' })
+}
+
 export function Landing() {
   return (
     <section className="landing" id="contact" data-km="0.4" data-view="sea" aria-labelledby="contact-title">
@@ -29,7 +37,7 @@ export function Landing() {
         <a className="button button-main" href={links.resume}>Resume (PDF)</a>
         <a className="button" href={links.github}>GitHub</a>
         <a className="button" href={links.linkedin}>LinkedIn</a>
-        <button className="button" type="button" onClick={() => cue('purr')}>Pet Stitch</button>
+        <button className="button" type="button" onClick={petStitch}>Pet Stitch</button>
         <RideButton label="Ride back up with Stitch" />
       </div>
       <details>

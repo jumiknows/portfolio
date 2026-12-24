@@ -1,4 +1,4 @@
-import { awards, community, jobs, puzzle, skills, workIntro, type Job } from '../content'
+import { awards, community, education, jobs, puzzle, skills, workIntro, type Job } from '../content'
 import { DoorsDemo } from './DoorsDemo'
 import { Names } from './Names'
 import { Photo } from './Photo'
@@ -55,6 +55,8 @@ export function Community() {
       </div>
       <div className="inner beside beside-even">
         <div>
+          <h3>School</h3>
+          <dl className="facts">{education.map((school) => <div key={school.title}><dt>{school.title}</dt><dd>{school.detail}</dd></div>)}</dl>
           <h3>Tools</h3>
           <dl className="facts">{skills.map((group) => <div key={group.label}><dt>{group.label}</dt><dd><Names>{group.value}</Names></dd></div>)}</dl>
         </div>

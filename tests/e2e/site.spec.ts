@@ -3,6 +3,12 @@ import { expect, test, type Page } from '@playwright/test'
 
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 992
 
+/* The page hides whatever sticks out sideways, so no scroll bar gives away words that are cut off */
+const cutOff = (page: Page) => page.evaluate(() => [...document.querySelectorAll('main *, header *')].filter((element) => {
+  const { left, right, width, height } = element.getBoundingClientRect()
+  return width > 1 && height > 1 && (left < -1 || right > window.innerWidth + 1) && element.checkVisibility() && !element.closest('svg, dialog, .timeline, .flyer')
+}).map((element) => `${element.tagName} ${element.textContent?.slice(0, 30)}`))
+
 async function scrollThrough(page: Page) {
   await page.evaluate(async () => {
     for (let y = 0; y < document.documentElement.scrollHeight; y += window.innerHeight) {
@@ -122,7 +128,13 @@ test('you can ride with Stitch to the sea and come back to the same place', asyn
   for (const button of await ride.getByRole('button').all()) await expect(button).toBeInViewport({ ratio: 1 })
   const { violations } = await new AxeBuilder({ page }).include('.ride').analyze()
   expect(violations.map((v) => v.id)).toEqual([])
-  await page.keyboard.press('ArrowDown')
+  // Popping the balloon on the way up starts the fall from the same height. Paused, only the arrow keys move it.
+  await ride.getByRole('button', { name: 'Pause motion' }).click()
+  for (let i = 0; i < 12; i += 1) await page.keyboard.press('ArrowDown')
+  await expect(ride.getByText('Up through the clouds')).toBeVisible()
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent('cue', { detail: 'pop' })))
+  await expect(ride.getByText('Planes fly at this height')).toBeVisible()
+  await ride.getByRole('button', { name: 'Play motion' }).click()
   await ride.getByRole('button', { name: '30 km', exact: true }).click()
   await expect(ride.getByText('Pop! We made it to 30 km')).toBeVisible()
   await ride.getByRole('button', { name: '0 km', exact: true }).click()
@@ -252,7 +264,7 @@ test('a picture stays where you clicked it', async ({ page }) => {
   const before = await next.boundingBox()
   await next.click()
   await expect(page.locator('#wildfire-model button')).toHaveAttribute('aria-expanded', 'false')
-  await expect(page.getByRole('heading', { name: '3D street walkthrough' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 4, name: '3D street' })).toBeVisible()
   // Where the picture is over at least eight frames and half a second. It should never move.
   const tops = await next.evaluate((button) => new Promise<number[]>((done) => {
     const seen: number[] = []
@@ -413,6 +425,7 @@ test('you can press the TV in the picture instead of its switch', async ({ page 
 })
 
 test('jumping to the end leaves no strip of the page above under the header', async ({ page }) => {
+  test.skip(isPhone(page), 'A phone skips past the sunset to the text')
   await page.locator('.site-header').getByRole('link', { name: 'Contact' }).click()
   await expect.poll(() => page.evaluate(() => Math.abs(document.querySelector('#contact')!.getBoundingClientRect().top - document.querySelector('.site-header')!.getBoundingClientRect().bottom))).toBeLessThan(1.5)
 })
@@ -440,6 +453,8 @@ test('dialogs open, close with Escape and give focus back', async ({ page }) => 
   await expect(page.getByRole('dialog', { name: 'Ernest, in 30 seconds' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Ernest, in 30 seconds' }), 'opens at the top, even on a phone').toBeInViewport()
   await expect(page.locator('.quick img')).toBeInViewport()
+  await page.locator('.quick').evaluate((box) => box.scrollTo(0, box.scrollHeight))
+  await expect(page.locator('.quick').getByRole('button', { name: 'Close' }), 'the way out never scrolls away').toBeInViewport({ ratio: 1 })
   await page.keyboard.press('Escape')
   await expect(page.locator('.quick')).not.toBeVisible()
   await expect(opener).toBeFocused()
@@ -450,6 +465,28 @@ test('nothing scrolls sideways, down to 320 pixels', async ({ page }) => {
     await page.setViewportSize({ width, height: 800 })
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `${width} wide`).toBeLessThanOrEqual(0)
   }
+})
+
+test('nothing is cut off on a small phone, whichever project is open', async ({ page }) => {
+  test.skip(!isPhone(page))
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 800 })
+    expect(await cutOff(page), `${width} wide`).toEqual([])
+    for (const project of await page.locator('.card button').all()) {
+      await project.click()
+      expect(await cutOff(page), `${width} wide`).toEqual([])
+    }
+  }
+})
+
+test('a phone shows the sunset before the text, and Contact skips to the text', async ({ page }) => {
+  test.skip(!isPhone(page))
+  const thanks = page.getByRole('heading', { name: 'Thanks for falling with us!' })
+  const gap = await thanks.evaluate((heading) => heading.getBoundingClientRect().top - document.querySelector('#contact')!.getBoundingClientRect().top)
+  expect(gap / page.viewportSize()!.height).toBeGreaterThan(0.7)
+  await page.getByRole('banner').getByRole('link', { name: 'Contact' }).click()
+  await expect(thanks).toBeInViewport({ ratio: 1 })
+  await expect(page.getByRole('link', { name: 'ernest_wong@sfu.ca' })).toBeInViewport({ ratio: 1 })
 })
 
 test('code on a phone is never cut off', async ({ page }) => {
@@ -484,7 +521,7 @@ test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
   test('every project is readable', async ({ page }) => {
     let end = 0
-    for (const title of ['ESPER', 'Home server', 'Mind the Nose', 'Flap or Flop', 'Processor pipeline simulator', 'ShareGuard', '3D street walkthrough', 'Multimedia Lab', 'More code']) {
+    for (const title of ['ESPER', 'Home server', 'Mind the Nose', 'Flap or Flop', 'CPU simulator', 'ShareGuard', '3D street', 'Image lab', 'More code']) {
       const heading = page.getByRole('heading', { level: 4, name: title, exact: true })
       await expect(heading).toBeVisible()
       // They were all written on top of each other once

@@ -36,9 +36,9 @@ export const quick = [
   { label: 'Now', value: 'AI engineer intern at Elections Canada' },
   { label: 'In 2027', value: 'The CanAI Garage at Shared Services Canada from January to August, where students build AI tools for the government' },
   { label: 'Before', value: 'AI agents at Oakmont Industries in fall 2026, 20 months of site reliability work on Canada’s patent filing platform, and AI security research at SFU' },
-  { label: 'Results', value: 'I cut release setup for 50+ apps from up to two weeks to a couple of hours. I worked on AI agents that draft a week of door counting in 1.5 hours, and raised their accuracy from 76% to 98% on part of a past project. I also led the flight software for a balloon that reached 30 km.' },
+  { label: 'Results', value: 'I cut release setup for 50+ apps from up to two weeks to a couple of hours. I worked on AI agents that draft a week of door counting in 1.5\u00a0hours, and raised their accuracy from 76% to 98% on part of a past project. I also led the flight software for a balloon that reached 30\u00a0km.' },
   { label: 'Languages', value: 'Python, Java, C#, TypeScript, JavaScript, C++, SQL, Bash' },
-  { label: 'School', value: 'Computing Science at Simon Fraser University, graduating December 2028' },
+  { label: 'School', value: 'Computing Science at Simon Fraser University, graduating December 2028. I also have a Computer Systems Technology diploma with Distinction from BCIT.' },
   { label: 'Looking for', value: 'A software or AI engineering internship for summer 2028' },
 ] as const
 
@@ -65,7 +65,7 @@ export const flight = {
   intro: 'I spent three years with the SFU Satellite Design Team and UBC Orbit, as Vice President, Embedded Systems Lead and mission operations developer. I loved how much everyone cared about the work and helped each other out.',
   balloon: {
     title: 'Balloon4 flight computer',
-    text: 'I led the Python flight software for a weather balloon that reached 30 km. It ran 10+ sensors and subsystems on a Raspberry Pi Zero.',
+    text: 'I led the Python flight software for a weather balloon that reached 30\u00a0km. It ran 10+ sensors and subsystems on a Raspberry\u00a0Pi\u00a0Zero.',
     link: { label: 'Balloon4 code', href: 'https://github.com/jumiknows/Balloon4-Flight-Computer' },
   },
   rewrite: {
@@ -110,7 +110,7 @@ export const jobs: readonly Job[] = [
     where: 'Oakmont Industries',
     role: 'Software Engineering Intern, AI Systems Integration',
     dates: 'Sep to Dec 2026',
-    best: 'Seven AI agents check every door on a building’s drawings. A draft takes them 1.5 hours instead of about a week by hand, and I raised their accuracy from 76% to 98% on part of a past project.',
+    best: 'Seven AI agents check every door on a building’s drawings. A draft takes them 1.5\u00a0hours instead of about a week by hand, and I raised their accuracy from 76% to 98% on part of a past project.',
     more: [
       'Oakmont supplies doors and hardware for commercial buildings. To price a job, someone has to check every door, frame and hinge on the architect’s drawings. Seven Anthropic Claude agents do the first pass, and a project manager makes the final call.',
       'I built the React and TypeScript app where the project manager reviews what the agents flag. Each flag opens at the right spot on the drawing, and the drawings never leave their computer. To try it, open the app below and press “Try the demo job”.',
@@ -150,7 +150,7 @@ export const jobs: readonly Job[] = [
     where: 'Simon Fraser University',
     role: 'Research Assistant, AI Cybersecurity',
     dates: 'May to Aug 2024',
-    best: 'I built a language model filter that flags personal data in 22,000 essays at over 80% F1.',
+    best: 'I built a language model filter that flags personal data in 22,000 essays at over 80%\u00a0F1.',
     more: [
       'The filter is a RoBERTa model running in Spark.',
       'I found the leaks it missed by using prompt attacks that trick AI models into revealing secrets.',
@@ -203,6 +203,12 @@ export const community = {
     { title: 'Computing Instructor, École Montgomery', detail: 'Taught after-school block coding, Python and Minecraft Education.' },
   ],
 } as const
+
+export const education = [
+  { title: 'Simon Fraser University', detail: 'BSc in Computing Science, graduating December 2028' },
+  { title: 'British Columbia Institute of Technology', detail: 'Diploma in Computer Systems Technology with Distinction, 2021' },
+  { title: 'University of Glasgow', detail: 'Field studies in cybercrime, August 2024' },
+] as const
 
 export const skills = [
   { label: 'Languages', value: 'Python, Java, C#, TypeScript, JavaScript, C++, SQL, Bash' },
