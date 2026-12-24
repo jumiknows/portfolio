@@ -57,6 +57,8 @@ figcaption { padding-top: var(--s2); font-size: var(--size-small); line-height: 
 .panel { grid-row: 2; grid-column: 1 / -1; }
 .project:nth-child(n + 4) .card { grid-row: 3; }
 .project:nth-child(n + 4) .panel { grid-row: 4; }
+.project:nth-child(n + 7) .card { grid-row: 5; }
+.project:nth-child(n + 7) .panel { grid-row: 6; }
 /* Closed panels share the open panel's grid cell. Without this they stretch over it and block clicks. */
 .panel[data-open='false'] { align-self: start; pointer-events: none; }
 .panel-body { margin-bottom: var(--s7); padding: var(--s6) 0 0; border-top: 5px solid var(--chute); }

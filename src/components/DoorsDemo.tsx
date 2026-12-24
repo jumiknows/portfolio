@@ -42,7 +42,7 @@ export function DoorsDemo() {
   }
 
   return (
-    <div className="doors">
+    <div className="puzzle doors">
       <p className="ask" role="status" tabIndex={-1} ref={news}>
         {!taught && `The AI got ${right} of the ${doors.length} doors right. Pick a red one to see what it missed.`}
         {taught && !elsewhere && `Now it gets all ${right}. That’s easy, because the rule came from this building.`}

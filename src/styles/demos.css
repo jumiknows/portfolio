@@ -68,9 +68,9 @@
 .beside-town { transform: translate(-150%, -40%); }
 .legend .round::before { border-radius: 50%; }
 
-/* The parking garage puzzle */
-.doors { display: grid; grid-template: 'ask ask' auto 'plan check' auto / 1.5fr 1fr; gap: var(--s5) var(--s6); align-items: start; margin-top: var(--s6); }
-.doors .ask { grid-column: 1 / -1; max-width: 34em; margin: 0; }
+/* The parking garage and home server puzzles. The question goes on top, with a picture beside what it shows. */
+.puzzle { display: grid; grid-template: 'ask ask' auto 'picture check' auto / 1.5fr 1fr; gap: var(--s5) var(--s6); align-items: start; margin-top: var(--s6); }
+.puzzle .ask { grid-column: 1 / -1; max-width: 34em; margin: 0; }
 .plan { position: relative; background: var(--paper); }
 .plan svg { display: block; width: 100%; height: auto; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .plan .wall { stroke-width: 6; }
@@ -91,3 +91,42 @@
 .check .choices { flex-direction: column; align-items: stretch; margin-top: var(--s3); }
 .check .choices button { text-align: left; }
 .check .button { margin-top: var(--s4); }
+
+/* The living room at night. Whatever is running lights up. */
+.house { position: relative; }
+.room { position: relative; overflow: clip; background: #24315f; }
+.room svg { display: block; width: 100%; height: auto; fill: none; stroke: #c9d4ec; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.room img { position: absolute; height: auto; }
+.room .floor { fill: #1b264d; stroke: none; }
+.room .skirting { stroke: #5a699a; }
+.room .glass { fill: #0d1a40; stroke: none; }
+.room .moon { fill: #ffe9b8; stroke: none; }
+.room .stars { stroke: #ffe9b8; }
+.room .solid { fill: #35437a; }
+.room .screen, .room .light { fill: #0d1a40; }
+.room .face, .room .play { stroke: none; }
+.room [data-on='true'] .screen, .room [data-on='true'] .light { fill: var(--tape); }
+.room [data-on='true'] .face { stroke: var(--ink); stroke-width: 5; }
+.room [data-on='true'] .copying { stroke: var(--tape); }
+.room [data-on='true'] .play { fill: var(--ink); }
+.room .glow { fill: rgb(246 184 31 / .14); stroke: none; }
+.room[data-dark='true'] svg { filter: brightness(.6); }
+.room[data-dark='true'] img { filter: brightness(.8); }
+.house-switches { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); margin-top: var(--s2); }
+.house-switches button { min-height: 3.5rem; padding: var(--s1); border: 2px solid currentColor; border-radius: var(--corner); background: none; font-weight: 700; line-height: 1.3; }
+.house-switches button[aria-checked='true'] { background: var(--tape); border-color: var(--tape); color: var(--ink); }
+.house-switches button:hover { text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: .15em; }
+.house-switches button[aria-disabled='true'] { cursor: default; text-decoration: none; }
+.house-switches span { display: inline-block; width: 100%; font-size: var(--size-small); font-weight: 400; }
+/* You can press the thing in the picture too */
+.house-switches button::before { content: ''; position: absolute; left: 0; bottom: 4rem; width: 33.3%; height: 45%; }
+.house-switches button:nth-child(2)::before { left: 33.3%; height: 32%; }
+.house-switches button:nth-child(3)::before { left: 66.7%; }
+.asks { margin-top: var(--s3); border-bottom: 1px solid var(--rule); }
+.asks li { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s4); padding: var(--s2) 0; border-top: 1px solid var(--rule); }
+.asks mark, .asks strong { padding: 0 .4em; margin-right: -.4em; font-weight: 700; }
+.asks mark { background: var(--tape); color: var(--ink); }
+.asks strong { background: var(--hem); }
+.ticks { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--s1); margin-top: var(--s2); }
+.ticks span { height: 1rem; border: 2px solid #c9d4ec; }
+.ticks span[data-on='true'] { background: var(--tape); border-color: var(--tape); }

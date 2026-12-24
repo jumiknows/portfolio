@@ -181,11 +181,11 @@ test('nothing jumps while you scroll', async ({ page }) => {
 })
 
 test('meets WCAG 2.2 AA with every project open', async ({ page }) => {
-  test.slow() // Six full audits
+  test.slow() // Seven full audits
   await scrollThrough(page)
   await page.evaluate(() => document.querySelectorAll('details').forEach((details) => { details.open = true }))
   const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']
-  for (const id of ['cpu-simulator', 'wildfire-model', 'arm-flap-game', 'screen-privacy', 'image-lab', 'street-in-3d']) {
+  for (const id of ['cpu-simulator', 'wildfire-model', 'arm-flap-game', 'screen-privacy', 'image-lab', 'street-in-3d', 'home-server']) {
     const button = page.locator(`#${id} button`)
     if (await button.getAttribute('aria-expanded') !== 'true') await button.click()
     const { violations } = await new AxeBuilder({ page }).withTags(tags).analyze()
@@ -377,6 +377,41 @@ test('beat my model works from the keyboard', async ({ page }) => {
   await expect(page.locator('.map .crew'), 'Enter on a crew calls it back').toHaveCount(0)
 })
 
+test('the home server falls asleep once nobody needs it, and an error keeps it on', async ({ page }) => {
+  await page.locator('#home-server button').click()
+  const puzzle = page.locator('.sleep')
+  const news = puzzle.locator('.ask')
+  const movie = puzzle.getByRole('switch', { name: 'Movie' })
+  await expect(news).toContainText('Three things are keeping my server awake')
+  for (const name of ['AI agent', 'Backup']) await puzzle.getByRole('switch', { name }).click()
+  await expect(news).toContainText('Only the movie is keeping it awake')
+  await expect(puzzle.getByText('0 of 6')).toBeVisible()
+  await movie.click()
+  await expect(news).toContainText('Nobody needed it for an hour', { timeout: 20_000 })
+  await expect(puzzle.getByText('6 of 6')).toBeVisible()
+
+  await puzzle.getByRole('button', { name: 'Wake it up' }).click()
+  await expect(news).toContainText('all it gets is an error')
+  await expect(news, 'the news is above the button, so the page goes back up to it').toBeInViewport()
+  await puzzle.getByRole('button', { name: /^Turn off/ }).click()
+  await expect(puzzle.getByText('what my first version would have done')).toBeVisible()
+  await expect(movie, 'the movie stops with the server').not.toBeChecked()
+  await puzzle.getByRole('button', { name: /^Stay on/ }).click()
+  await expect(puzzle.getByText('That’s how it works now')).toBeVisible()
+  await expect(movie).toBeChecked()
+  await puzzle.getByRole('button', { name: 'Start over' }).click()
+  await expect(news).toContainText('Three things')
+})
+
+test('you can press the TV in the picture instead of its switch', async ({ page }) => {
+  await page.locator('#home-server button').click()
+  const room = page.locator('.sleep .room')
+  await room.scrollIntoViewIfNeeded()
+  const box = (await room.boundingBox())!
+  await page.mouse.click(box.x + box.width * 0.83, box.y + box.height * 0.5)
+  await expect(page.locator('.sleep').getByRole('switch', { name: 'Movie' })).not.toBeChecked()
+})
+
 test('jumping to the end leaves no strip of the page above under the header', async ({ page }) => {
   await page.locator('.site-header').getByRole('link', { name: 'Contact' }).click()
   await expect.poll(() => page.evaluate(() => Math.abs(document.querySelector('#contact')!.getBoundingClientRect().top - document.querySelector('.site-header')!.getBoundingClientRect().bottom))).toBeLessThan(1.5)
@@ -449,7 +484,7 @@ test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
   test('every project is readable', async ({ page }) => {
     let end = 0
-    for (const title of ['ESPER', 'Flap or Flop', 'Processor pipeline simulator', 'ShareGuard', '3D street walkthrough', 'Multimedia Lab']) {
+    for (const title of ['ESPER', 'Home server', 'Flap or Flop', 'Processor pipeline simulator', 'ShareGuard', '3D street walkthrough', 'Multimedia Lab']) {
       const heading = page.getByRole('heading', { level: 4, name: title, exact: true })
       await expect(heading).toBeVisible()
       // They were all written on top of each other once

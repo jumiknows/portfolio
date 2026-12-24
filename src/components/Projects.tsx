@@ -5,6 +5,7 @@ import { PipelineDemo } from './PipelineDemo'
 import { ProjectBrowser, type Project } from './ProjectBrowser'
 import { Safe } from './Safe'
 import { ShareGuardDemo } from './ShareGuardDemo'
+import { SleepDemo } from './SleepDemo'
 import { WildfireGame } from './WildfireGame'
 
 const broken = 'This demo stopped working. The code link still does.'
@@ -57,6 +58,24 @@ function Esper() {
   )
 }
 
+function HomeServer() {
+  return (
+    <>
+      <h4>Home server</h4>
+      <p className="role">Home project, December 2026. Ubuntu, Docker, Tailscale, Raspberry Pi</p>
+      <div className="prose">
+        <p>I turned an old PC into a server that runs AI agents, keeps its own backups and plays movies on the TV. I set it up and tested it step by step with Claude, which wrote most of the scripts.</p>
+        <p>The agents get their own walled-off space. They can use the internet but can’t see anything else on our network, and one command wipes it clean. I can reach the server from anywhere, but nothing on it is open to the internet.</p>
+        <p>It also saves power. After an hour with nothing to do it turns itself off, and I can wake it up from my phone.</p>
+      </div>
+      <div className="block">
+        <h4>Can you get it to sleep?</h4>
+        <Safe message={broken}><SleepDemo /></Safe>
+      </div>
+    </>
+  )
+}
+
 function FlapOrFlop() {
   return (
     <>
@@ -97,9 +116,10 @@ function Street() {
   )
 }
 
-/* Each picture needs a line that says what it is and what he did. The strongest project comes first. */
+/* Each picture needs a line that says what it is and what he did. The strongest projects come first. */
 const projects: readonly Project[] = [
   { id: 'wildfire-model', name: 'ESPER', line: 'It checks the wildfire risk before you go camping. I trained the model, and you can try to beat it.', tall: 401, panel: <Esper /> },
+  { id: 'home-server', name: 'Home server', line: 'An old PC that turns itself off when nobody needs it. Can you get it to sleep?', tall: 401, panel: <HomeServer /> },
   { id: 'arm-flap-game', name: 'Flap or Flop', line: 'A game where you flap your arms to fly a pigeon. We built it in 24 hours.', tall: 401, panel: <FlapOrFlop /> },
   { id: 'cpu-simulator', name: 'CPU simulator', line: 'Our C++ code, running right here. Make an instruction wait and see how much slower it gets.', tall: 401, panel: <Pipeline /> },
   { id: 'screen-privacy', name: 'ShareGuard', line: 'It covers your passwords while you share your screen. You can try it here.', tall: 361, panel: <Safe message={broken}><ShareGuardDemo /></Safe> },

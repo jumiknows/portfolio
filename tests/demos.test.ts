@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { aiList, answerKey, buildings, isRight, score } from '../src/lib/doors.ts'
+import { busyWith, check, checksNeeded, clock, minutesApart, type House } from '../src/lib/sleep.ts'
 import { caught, crewLimit, dayName, days, fires, fits, nearest, squares, stitchPicks, townNear, watched, type Square } from '../src/lib/wildfire.ts'
 
 const key = (square: Square) => square.join()
@@ -64,4 +65,31 @@ test('the parking garage goes from 5 of 8 to 8 of 8, and the new building shows 
   assert.deepEqual(second.filter((door) => !isRight(door, true)).map((door) => door.room), ['dogs'])
   // The AI never invents parts. Everything on its list is on the answer key too.
   for (const door of [...first, ...second]) for (const part of aiList(door, true)) assert.ok(answerKey(door).includes(part))
+})
+
+const quietHouse: House = { agent: false, backup: false, movie: false }
+
+test('the server needs six quiet checks in a row, and anything busy starts the count again', () => {
+  assert.equal(checksNeeded * minutesApart, 60)
+  let quiet = 0
+  for (let i = 0; i < 5; i++) quiet = check(quiet, quietHouse)
+  assert.equal(quiet, 5)
+  for (const thing of ['agent', 'backup', 'movie'] as const) {
+    assert.equal(busyWith({ ...quietHouse, [thing]: true }), thing)
+    assert.equal(check(quiet, { ...quietHouse, [thing]: true }), 0)
+  }
+  assert.equal(check(quiet, quietHouse), checksNeeded)
+})
+
+/* The first version of the script would have turned off in the middle of a movie */
+test('an error from the movie app keeps the server on, and the first version got that wrong', () => {
+  const broken: House = { ...quietHouse, movie: null }
+  assert.equal(busyWith(broken), 'movie')
+  assert.equal(check(5, broken), 0)
+  assert.equal(busyWith(broken, false), null)
+  assert.equal(check(5, broken, false), checksNeeded)
+})
+
+test('the clock starts at 10 pm and goes past midnight', () => {
+  assert.deepEqual([0, 10, 60, 110, 120, 185, 840].map(clock), ['10:00 pm', '10:10 pm', '11:00 pm', '11:50 pm', '12:00 am', '1:05 am', '12:00 pm'])
 })
