@@ -1,7 +1,7 @@
 /* Sheets stand against the left edge. The right third stays open for the fall. */
 .sheet { width: var(--sheet); padding: var(--s8) 0; background: var(--paper); overflow: clip; }
 .inner { padding: 0 var(--gutter); }
-.inner + .inner, .inner + .block, .block + .inner, .browser + .inner { margin-top: var(--s8); }
+.inner + .inner, .inner + .block, .block + .inner { margin-top: var(--s8); }
 .inner + .beside { margin-top: var(--s7); }
 .intro { max-width: 34em; margin-top: var(--s5); font-size: var(--size-lead); line-height: 1.5; }
 .prose { max-width: 36em; margin-top: var(--s4); }
@@ -69,7 +69,7 @@ figcaption { padding-top: var(--s2); font-size: var(--size-small); line-height: 
 
 .facts { display: grid; gap: var(--s4); margin-top: var(--s5); }
 .facts dt { font-weight: 700; }
-.more-code ul { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5) var(--s7); margin-top: var(--s5); }
+.more-code { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5) var(--s7); margin-top: var(--s5); }
 .more-code p { margin-top: var(--s1); }
 
 /* Rows of equal height, filled from each photo's shape. Not CSS columns: Safari scrolls to the wrong

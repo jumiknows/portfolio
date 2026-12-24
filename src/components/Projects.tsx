@@ -134,6 +134,22 @@ function Street() {
   )
 }
 
+function MoreCode() {
+  return (
+    <>
+      <h4>More code</h4>
+      <ul className="more-code">
+        {moreCode.map((project) => (
+          <li key={project.href}>
+            <a className="link" href={project.href}>{project.title}</a>
+            <p>{project.description}</p>
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+}
+
 /* Each picture needs a line that says what it is and what he did. The strongest projects come first. */
 const projects: readonly Project[] = [
   { id: 'wildfire-model', name: 'ESPER', line: 'It checks the wildfire risk before you go camping. I trained the model, and you can try to beat it.', tall: 401, panel: <Esper /> },
@@ -141,9 +157,10 @@ const projects: readonly Project[] = [
   { id: 'mind-the-nose', name: 'Mind the Nose', line: 'You’re the lump under the blanket. You can play it right here.', tall: 401, panel: <MindTheNose /> },
   { id: 'arm-flap-game', name: 'Flap or Flop', line: 'A game where you flap your arms to fly a pigeon. We built it in 24 hours.', tall: 401, panel: <FlapOrFlop /> },
   { id: 'cpu-simulator', name: 'CPU simulator', line: 'Our C++ code, running right here. Make an instruction wait and see how much slower it gets.', tall: 401, panel: <Pipeline /> },
-  { id: 'screen-privacy', name: 'ShareGuard', line: 'It covers your passwords while you share your screen. You can try it here.', tall: 361, panel: <Safe message={broken}><ShareGuardDemo /></Safe> },
+  { id: 'screen-privacy', name: 'ShareGuard', line: 'It covers your passwords while you share your screen. You can try it here.', tall: 401, panel: <Safe message={broken}><ShareGuardDemo /></Safe> },
   { id: 'street-in-3d', name: '3D street', line: 'Walk around a street that isn’t built yet, in the sun, the rain or at night.', tall: 361, panel: <Street /> },
   { id: 'image-lab', name: 'Image lab', line: 'Image compression, demonstrated by my cat. You can try it here.', tall: 361, panel: <Safe message={broken}><MediaLabDemo /></Safe> },
+  { id: 'more-code', name: 'More code', line: 'Five smaller things, from a PDF reader for a jogging professor to a goose.', tall: 361, panel: <MoreCode /> },
 ]
 
 export function Projects() {
@@ -154,17 +171,6 @@ export function Projects() {
         <p className="intro">Pick a picture to see more.</p>
       </div>
       <ProjectBrowser projects={projects} />
-      <div className="inner more-code">
-        <h3>More code</h3>
-        <ul>
-          {moreCode.map((project) => (
-            <li key={project.href}>
-              <a className="link" href={project.href}>{project.title}</a>
-              <p>{project.description}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
     </section>
   )
 }

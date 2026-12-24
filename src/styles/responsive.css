@@ -70,7 +70,7 @@
   .hero .button { padding: var(--s1) var(--s3); min-height: 2.75rem; font-size: var(--size-small); }
   .beside { display: block; }
   .beside > figure, .beside > div + div, .note .beside > figure { margin-top: var(--s5); }
-  .sensors, .more-code ul, .guard, .media { grid-template-columns: 1fr; }
+  .sensors, .more-code, .guard, .media { grid-template-columns: 1fr; }
   .job summary { grid-template-columns: 1fr 1.5rem; }
   .job summary::after { grid-column: 2; }
   .job .role, .job .when { grid-column: 1 / -1; font-size: var(--size-small); }

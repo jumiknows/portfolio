@@ -4,7 +4,7 @@ import { flushSync } from 'react-dom'
 /* `tall` is the height of the picture at 728 wide. Every picture in a row has the same one. */
 export interface Project { id: string; name: string; line: string; tall: number; panel: ReactNode }
 
-/* Six pictures you can take in at a glance. A project opens under the row its picture is in.
+/* Pictures you can take in at a glance. A project opens under the row its picture is in.
    Phones get a list, and the project opens under the one you tapped. Each project has its own
    link, and "find in page" opens the project that holds the match. */
 export function ProjectBrowser({ projects }: { projects: readonly Project[] }) {
