@@ -2,7 +2,7 @@
 
 The source for [jumiknows.github.io/portfolio](https://jumiknows.github.io/portfolio/).
 
-The page starts at 30 km with the Balloon4 payload and Stitch the cat, and falls to English Bay as you scroll. You can also ride up from the sea with Stitch.
+The page starts at 30 km with the Balloon4 payload and Stitch the cat, and falls to English Bay as you scroll, where you land at sunset. You can also ride up from the sea with Stitch.
 
 ## What runs on the page
 
@@ -12,6 +12,8 @@ The page starts at 30 km with the Balloon4 payload and Stitch the cat, and falls
 | Flight computer | Both versions of the [Balloon4](https://github.com/jumiknows/Balloon4-Flight-Computer) logger, ported from Python | Tests cover the endless echo loop in 2024 and the timeout in 2026 |
 | Parking garage puzzle | A made-up building that shows how I graded the takeoff agents at Oakmont. Nothing in it comes from a real project | Tests check the score at every step |
 | Beat my model | One real week of wildfires in Washington against the [ESPER](https://github.com/jumiknows/dubhacks-2026) model's own picks | `wildfire/build.mjs` makes the data. Tests check every number the site says about it |
+| Home server | The rules my server uses to turn itself off, ported from its real script | Tests cover the six quiet checks, and the error that the first version mistook for a no |
+| Mind the Nose | A game from its own project, as one finished file. Claude wrote the code from my brief | Browser tests check that it opens, stays off the network and links back here |
 | Processor pipeline | The C++ from the [pipeline simulator](https://github.com/jumiknows/Processor-Pipeline-Simulator), compiled to WebAssembly | 40 random programs must take as many cycles as the native build |
 | ShareGuard | The secret detector from [shareguard](https://github.com/jumiknows/shareguard) | Detector tests |
 | Multimedia Lab | Dithering and DCT from [multimedia-systems-lab](https://github.com/jumiknows/multimedia-systems-lab) | Output is compared with the original Java |
@@ -46,7 +48,8 @@ wasm/pipeline/        C++ source, the small bridge and build.sh
 wildfire/             The public fire records for the game, and the script that puts them on the model's map
 public/scene/         Maps, cut-outs and the stills used when WebGL isn't available
 public/photos/        WebP photos with metadata removed
-public/projects/      The six project pictures
+public/projects/      The nine project pictures
+public/mind-the-nose/         The game, exactly as its own project built it
 scripts/              Quality check, prerendering, share pictures and design lint
 public/404.html       What a broken link shows
 tests/                Unit tests and their reference data
@@ -80,7 +83,11 @@ Notes are short engineering write-ups at `notes/<slug>/`. Add a file to `src/not
 
 ## Add a project
 
-Add it to the `projects` list in `src/components/Projects.tsx` with one line on what it is and what he did. Put a picture 728 pixels wide at `public/projects/<id>.webp`. Pictures in the same row need the same height, which is 401 in the first row and 361 in the second. Keep the list at six so both rows are full.
+Add it to the `projects` list in `src/components/Projects.tsx` with one line on what it is and what he did. Put a picture 728 pixels wide at `public/projects/<id>.webp`. Pictures in the same row need the same height, which is 401 in the first two rows and 361 in the last. Keep the list at nine so every row is full. Smaller things go in `moreCode` in `src/content.ts`, and the last card opens them.
+
+## Update the game
+
+Replace `public/mind-the-nose/index.html` with the new single-file build, and `share.jpg` if the title screen looks different. `scripts/prerender.mjs` adds the share picture, the security policy and the link back here, so the file itself never needs editing.
 
 ## Update the photos
 
