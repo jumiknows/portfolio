@@ -64,12 +64,16 @@ Merging the three cloud layers would have saved more, but the clouds went flat.
 - The strip on the right jumps to a height. Ride with Stitch starts on the water, climbs with the balloon until it pops, and falls back down with a note at each height. A test checks that every note stays up long enough to read
 - Scrolling is never taken over. The scene reacts to the scroll, and the page always moves at the speed you set
 - The header stays visible and marks the current section, so nobody is stuck in the fall
-- It has to work for someone who gives it 30 seconds. Every job shows its best result in one row, and all nine projects fit in about one laptop screen as pictures. The rest opens on a click
+- It has to work for someone who gives it 30 seconds. Every job shows its best result in one row, and the three strongest projects fill the first laptop screen of theirs. The rest opens on a click
+- Projects go by strength, not by date, and their size says so. ESPER comes first because it was tested on two years it had never seen. Then a game that four people built in a day and strangers played, and one that people can play right there. After those come the tools and the C++, and the lab work is last. Jobs stay in the order they started, because that's how people read a resume
+- Each project names its tools, so someone who is scanning for Python or C++ finds it without opening anything
+- The 30-second version starts with what he's looking for and his results. The resume and the links sit beside his photo, because at the bottom they needed a scroll on most laptops
 - A project opens under the row its picture is in, and on a phone under the one you tapped. Every project has its own link, and the browser's find in page opens the one that holds the match
 - The AI work can be played, not only read. The parking garage puzzle sits right under the jobs, because a closed row was hiding the strongest one. It takes about five clicks and ends the way the real work did, on a building the AI had never seen
 - Beat my model shows a week the wildfire model lost. The two-year test is right beside it, so nobody has to guess whether it was a bad week or a bad model. Stitch picks at random, which is the baseline any model should have to beat
 - The home server starts with something anyone can do, which is switch three things off. Then it breaks one of its own checks. That last step is the point, because an error isn't the same as a no
-- Mind the Nose says Claude wrote the code. It's true, and it's the first thing people ask about a game this size
+- Mind the Nose and the cartoon studio say that Claude wrote the code. It's true, and it's the first thing people ask about anything this size. So the text is about what he did: the brief, the notes, and how a note became a test
+- The cartoon was drawn again for this page in a wide shape. The real ones are upright, for phones. It has no sound and no autoplay, and the film only downloads when someone presses play
 - On a phone the text at the landing used to cover Stitch, so the first screen of it is only him and the sunset. Contact links skip straight to the text
 - The end leads back to the start. The last button rides the balloon up from the water you just landed on
 - Jobs use the browser's own details element, so they open without JavaScript. With scripting off, every project is written out

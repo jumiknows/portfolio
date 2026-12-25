@@ -14,6 +14,7 @@ The page starts at 30 km with the Balloon4 payload and Stitch the cat, and falls
 | Beat my model | One real week of wildfires in Washington against the [ESPER](https://github.com/jumiknows/dubhacks-2026) model's own picks | `wildfire/build.mjs` makes the data. Tests check every number the site says about it |
 | Home server | The rules my server uses to turn itself off, ported from its real script | Tests cover the six quiet checks, and the error that the first version mistook for a no |
 | Mind the Nose | A game from its own project, as one finished file. Claude wrote the code from my brief | Browser tests check that it opens, stays off the network and links back here |
+| Cartoon studio | Five seconds of a cartoon about Stitch, drawn by a Python and GLSL studio that Claude runs and I direct | Browser tests check that the film only downloads when someone presses play |
 | CPU simulator | The C++ from the [pipeline simulator](https://github.com/jumiknows/Processor-Pipeline-Simulator), compiled to WebAssembly | 40 random programs must take as many cycles as the native build |
 | ShareGuard | The secret detector from [shareguard](https://github.com/jumiknows/shareguard) | Detector tests |
 | Image lab | Dithering and DCT from [multimedia-systems-lab](https://github.com/jumiknows/multimedia-systems-lab) | Output is compared with the original Java |
@@ -49,7 +50,8 @@ wildfire/             The public fire records for the game, and the script that 
 public/scene/         Maps, cut-outs and the stills used when WebGL isn't available
 public/photos/        WebP photos with metadata removed
 public/projects/      The nine project pictures
-public/mind-the-nose/         The game, exactly as its own project built it
+public/clips/         The cartoon and its still
+public/mind-the-nose/ The game, exactly as its own project built it
 scripts/              Quality check, prerendering, share pictures and design lint
 public/404.html       What a broken link shows
 tests/                Unit tests and their reference data
@@ -71,11 +73,11 @@ It places each fire on the model's squares, checks that all 1,751 squares are wh
 
 ## Update the first screen
 
-`profile` in `src/content.ts` holds the greeting, the internships so far, the graduation date and the term he's looking for. Add the next internship to the top of `jobs` as soon as it's confirmed, and change the first rows in `quick` with it. Keep it to four rows so phones still fit it under Stitch.
+`profile` in `src/content.ts` holds the greeting, the internships so far, the graduation date and the term he's looking for. Add the next internship to the top of `jobs` as soon as it's confirmed, and change the rows "Now", "In 2027" and "Before" in `quick` with it. Keep it to four rows so phones still fit it under Stitch.
 
 ## Add a job
 
-Add it to the top of the second `jobs` list in `src/content.ts`. `best` is the one thing to know about it, in one or two sentences. Everything else goes in `more` and opens on a click.
+Add it to the second `jobs` list in `src/content.ts`. Jobs go by the month they started, newest first, like the resume. `best` is the one thing to know about it, in one or two sentences. Everything else goes in `more` and opens on a click.
 
 ## Write a note
 
@@ -83,7 +85,9 @@ Notes are short engineering write-ups at `notes/<slug>/`. Add a file to `src/not
 
 ## Add a project
 
-Add it to the `projects` list in `src/components/Projects.tsx` with one line on what it is and what he did. Put a picture 728 pixels wide at `public/projects/<id>.webp`. Pictures in the same row need the same height, which is 401 in the first two rows and 361 in the last. Keep the list at nine so every row is full. Smaller things go in `moreCode` in `src/content.ts`, and the last card opens them.
+Add it to the `projects` list in `src/components/Projects.tsx`, with what it is, what he did, and up to four tools. The list goes by what would impress a recruiter most, not by date, and the page shows it: the first project gets a whole row, the next two share one, and the rest go three to a row. Keep it at nine so every row is full.
+
+Put a picture at `public/projects/<id>.webp`, 1200 pixels wide for the first three and 728 for the rest. Pictures in the same row need the same shape: 728 by 401, or 728 by 361 in the last row. Smaller things go in `moreCode` in `src/content.ts`, in the row under the pictures.
 
 ## Update the game
 
