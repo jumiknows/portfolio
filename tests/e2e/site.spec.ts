@@ -126,10 +126,11 @@ test('you can ride with Stitch to the sea and come back to the same place', asyn
   await expect(ride.getByText('Stitch is ready for launch')).toBeInViewport()
   await expect(page.getByRole('heading', { level: 1 })).toBeHidden()
   for (const button of await ride.getByRole('button').all()) await expect(button).toBeInViewport({ ratio: 1 })
+  // Popping the balloon on the way up starts the fall from the same height. Paused, only the arrow keys move it.
+  // It pauses before the audit, because on a busy machine the balloon would climb too high in the meantime.
+  await ride.getByRole('button', { name: 'Pause motion' }).click()
   const { violations } = await new AxeBuilder({ page }).include('.ride').analyze()
   expect(violations.map((v) => v.id)).toEqual([])
-  // Popping the balloon on the way up starts the fall from the same height. Paused, only the arrow keys move it.
-  await ride.getByRole('button', { name: 'Pause motion' }).click()
   for (let i = 0; i < 12; i += 1) await page.keyboard.press('ArrowDown')
   await expect(ride.getByText('Up through the clouds')).toBeVisible()
   await page.evaluate(() => window.dispatchEvent(new CustomEvent('cue', { detail: 'pop' })))
@@ -197,7 +198,7 @@ test('meets WCAG 2.2 AA with every project open', async ({ page }) => {
   await scrollThrough(page)
   await page.evaluate(() => document.querySelectorAll('details').forEach((details) => { details.open = true }))
   const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']
-  for (const id of ['cpu-simulator', 'wildfire-model', 'arm-flap-game', 'screen-privacy', 'image-lab', 'street-in-3d', 'home-server', 'mind-the-nose', 'more-code']) {
+  for (const id of ['wildfire-model', 'arm-flap-game', 'mind-the-nose', 'screen-privacy', 'cpu-simulator', 'home-server', 'cartoon-studio', 'street-in-3d', 'image-lab']) {
     const button = page.locator(`#${id} button`)
     if (await button.getAttribute('aria-expanded') !== 'true') await button.click()
     const { violations } = await new AxeBuilder({ page }).withTags(tags).analyze()
@@ -252,7 +253,7 @@ test('each project has its own link', async ({ page }) => {
   await page.locator('#wildfire-model button').click()
   await expect(page).toHaveURL(/#wildfire-model$/)
   await expect(page.locator('#image-lab button')).toHaveAttribute('aria-expanded', 'false')
-  await expect(page.getByText('nearly twice as many fires')).toBeVisible()
+  await expect(page.locator('#wildfire-model-panel').getByText('nearly twice as many fires')).toBeVisible()
 })
 
 // Closing a tall project further up used to pull the next one out from under the mouse.
@@ -282,8 +283,40 @@ test('a picture stays where you clicked it', async ({ page }) => {
   await expect(next).toHaveAttribute('aria-expanded', 'false')
 })
 
+test('the strongest projects come first and biggest', async ({ page }) => {
+  await expect(page.locator('.card h3')).toHaveText(['ESPER', 'Flap or Flop', 'Mind the Nose', 'ShareGuard', 'CPU simulator', 'Home server', 'Cartoon studio', '3D street', 'Image lab'])
+  const widths = await page.locator('.card img').evaluateAll((pictures) => pictures.map((picture) => Math.round(picture.getBoundingClientRect().width)))
+  // On a phone only the first one is big, and the rest are a list
+  const steps = isPhone(page) ? [0, 1] : [0, 1, 3]
+  expect(widths, 'pictures only ever get smaller').toEqual(widths.toSorted((a, b) => b - a))
+  expect(new Set(steps.map((i) => widths[i])).size).toBe(steps.length)
+})
+
+test('the cartoon only loads once someone wants it', async ({ page, request }) => {
+  const clips: string[] = []
+  page.on('request', (sent) => { if (sent.url().includes('/clips/')) clips.push(sent.url()) })
+  await page.reload({ waitUntil: 'networkidle' })
+  expect(clips, 'the page loads without it, and without its still').toEqual([])
+  await page.locator('#cartoon-studio button').click()
+  const video = page.locator('#cartoon-studio-panel video')
+  await expect(video).toHaveAttribute('poster', /\.webp$/)
+  await expect(video).not.toHaveAttribute('autoplay')
+  await page.waitForLoadState('networkidle')
+  expect(clips.filter((url) => url.endsWith('.mp4'))).toEqual([])
+  const file = await request.get(new URL((await video.getAttribute('src'))!, page.url()).href)
+  expect(file.headers()['content-type']).toContain('mp4')
+  expect((await file.body()).length).toBeLessThan(1_000_000)
+})
+
+test('the smaller projects are one click away', async ({ page }) => {
+  const row = page.locator('#more-code')
+  await expect(row.getByRole('link').first()).toBeHidden()
+  await row.locator('summary').click()
+  await expect(row.getByRole('link').filter({ visible: true })).toHaveCount(5)
+})
+
 test('every job shows its best result before you open it', async ({ page }) => {
-  const jobs = page.locator('.job')
+  const jobs = page.locator('#work .job')
   await expect(jobs).toHaveCount(4)
   for (const job of await jobs.all()) {
     await expect(job.locator('.best')).toBeVisible()
@@ -521,7 +554,7 @@ test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
   test('every project is readable', async ({ page }) => {
     let end = 0
-    for (const title of ['ESPER', 'Home server', 'Mind the Nose', 'Flap or Flop', 'CPU simulator', 'ShareGuard', '3D street', 'Image lab', 'More code']) {
+    for (const title of ['ESPER', 'Flap or Flop', 'Mind the Nose', 'ShareGuard', 'CPU simulator', 'Home server', 'Cartoon studio', '3D street', 'Image lab']) {
       const heading = page.getByRole('heading', { level: 4, name: title, exact: true })
       await expect(heading).toBeVisible()
       // They were all written on top of each other once

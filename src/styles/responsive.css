@@ -92,11 +92,13 @@
   .job .when { grid-row: 3; }
   /* Projects become a list, and each one opens in place */
   .browser, .project { display: block; }
-  .card { display: grid; grid-template-columns: 8.5rem 1fr; gap: 0 var(--s4); padding: var(--s4) 0; border-top: 2px solid var(--ink); }
-  .card img { grid-row: 1 / span 2; align-self: start; }
+  .card { display: grid; grid-template-columns: 8.5rem 1fr; grid-template-rows: auto auto 1fr; gap: 0 var(--s4); padding: var(--s4) 0; border-top: 2px solid var(--ink); }
+  .card img { grid-row: 1 / span 3; align-self: start; }
   .card h3 { margin-top: 0; }
   .card p { font-size: var(--size-small); line-height: 1.4; }
-  .project:last-child { border-bottom: 2px solid var(--ink); }
+  .card .tech { margin-top: var(--s1); }
+  .project:first-child .card { display: block; padding-top: 0; border-top: 0; }
+  .project:first-child .card h3 { margin-top: var(--s1); }
   .job .photos { display: block; }
   .job .photos figure + figure { margin-top: var(--s4); }
   .wildfire { grid-template: 'ask' 'map' 'turn' / 1fr; }

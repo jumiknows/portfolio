@@ -1,4 +1,5 @@
 import { links, moreCode } from '../content'
+import { Clip } from './Clip'
 import { MediaLabDemo } from './MediaLabDemo'
 import { Names } from './Names'
 import { Photo } from './Photo'
@@ -32,7 +33,7 @@ function Esper() {
       <div className="beside">
         <div className="prose">
           <p>ESPER helps you plan a camping trip. Tell it where you want to go, and it checks the weather and the wildfire risk. Then it helps you pick your gear, by voice or by waving at the screen.</p>
-          <p>I trained the wildfire models on 18,299 U.S. fire reports and NASA data, then tested them on two years they had never seen. With only 20 map squares to watch each day, they caught nearly twice as many fires as counting past fires did.</p>
+          <p>I built the wildfire models from 18,299 U.S. fire reports and NASA data, then tested them on two years they had never seen. With only 20 map squares to watch each day, they caught nearly twice as many fires as counting past fires did.</p>
           <p>I also wrote the adapters that find gear from 11 sources like Best Buy and eBay.</p>
         </div>
         <Photo src="dubhacks-team" alt="Ernest and three teammates in a photo booth that says DubHacks 2026" caption="Our team at DubHacks" />
@@ -81,13 +82,30 @@ function MindTheNose() {
       <h4>Mind the Nose</h4>
       <p className="role"><Names>Solo project with Claude, December 2026. TypeScript, Three.js</Names></p>
       <div className="prose">
-        <p>A kid named Nod is asleep, and dust bunnies are climbing onto the bed to make Nod sneeze. You’re the cat hiding under the quilt. Pounce to throw them off, and last until 6 am. Up to four people can play on one screen.</p>
-        <p>I wrote the brief and Claude wrote the code. It came up with 25 ideas, scored them by my rules and built the winner. Its first favourite got dropped because someone had already made it.</p>
-        <p>The quilt is a real wave simulation. The same moves always give the same night, so a whole game can be saved in a few kilobytes.</p>
+        <p>A kid named Nod is asleep, and dust bunnies are climbing onto the bed to make Nod sneeze. You’re the cat hiding under the quilt. Pounce to throw them off, and last until 6 am. There are nine games in it, and up to four people can play on one screen.</p>
+        <p>I wrote the brief and Claude wrote the code. Then I played it and said what bugged me. When two buttons started the same game, that became a test. When it lagged on my laptop, Claude measured it there and got it from 10 to 57 frames a second.</p>
+        <p>It also wrote 164 tests, and a checker that goes through every screen. The checker found 191 problems on its first run, and now it finds none.</p>
       </div>
       <div className="photos photos-2">
-        <Photo src="nose-pounce" alt="A lump under a patchwork quilt throws a dozen fluffy dust bunnies off the corner of a sleeping child’s bed" caption="Everybody off the bed" />
-        <Photo src="nose-games" alt="The same bed close to midnight, with sparks on the quilt and dust bunnies hanging over the edge" caption="It gets harder as the night goes on" />
+        <Photo src="nose-pounce" alt="A lump under a patchwork quilt throws fluffy dust bunnies off the foot of a sleeping child’s bed" caption="Everybody off the bed" />
+        <Photo src="nose-games" alt="The game’s menu, sewn like a sampler, with a picture for each of the nine games" caption="Nine ways to keep Nod asleep, or not" />
+      </div>
+    </>
+  )
+}
+
+function CartoonStudio() {
+  return (
+    <>
+      <h4>Cartoon studio</h4>
+      <p className="role"><Names>With Claude, started in December 2026. Python, GLSL, Blender</Names></p>
+      <div className="prose">
+        <p>I’m making short cartoons where Stitch has strange rules. In this one, the sun can’t come up until he wakes up. Nothing is filmed, and there’s no AI video tool behind it. Code draws every frame, right down to the fur.</p>
+      </div>
+      <Clip name="stitch-tuesday" label="Cartoon Stitch sleeps in a brass bed above the clouds. The captions say: The sun can’t come up until my cat wakes up. It’s been Tuesday for nine days. At first it was great. No school." caption="The first five seconds. This clip has no sound" />
+      <div className="prose">
+        <p>I’m the director, so I pick the voices, give notes and have the last word. Claude runs the studio with a team of agents for the pictures, the music and the sound. When I saw things passing through each other like a wall hack, my note became a check that runs on every film.</p>
+        <p>Then Gemini plays three grumpy viewers and tears the film apart. They gave one of ours 41 out of 100. Claude also showed them a cartoon with 28 million views, and it got 22. So now we ignore the score and fix the seconds where they’d stop watching.</p>
       </div>
     </>
   )
@@ -133,33 +151,18 @@ function Street() {
   )
 }
 
-function MoreCode() {
-  return (
-    <>
-      <h4>More code</h4>
-      <ul className="more-code">
-        {moreCode.map((project) => (
-          <li key={project.href}>
-            <a className="link" href={project.href}>{project.title}</a>
-            <p>{project.description}</p>
-          </li>
-        ))}
-      </ul>
-    </>
-  )
-}
-
-/* Each picture needs a line that says what it is and what he did. The strongest projects come first. */
+/* The strongest come first, not the newest: tested on real data, then built with a team and played by
+   strangers, then the biggest thing you can play right here. Each line says what it is and what he did. */
 const projects: readonly Project[] = [
-  { id: 'wildfire-model', name: 'ESPER', line: 'It checks the wildfire risk before you go camping. I trained the model, and you can try to beat it.', tall: 401, panel: <Esper /> },
-  { id: 'home-server', name: 'Home server', line: 'An old PC that turns itself off when nobody needs it. Can you get it to sleep?', tall: 401, panel: <HomeServer /> },
-  { id: 'mind-the-nose', name: 'Mind the Nose', line: 'In this game you’re the lump under the blanket. You can play it right here.', tall: 401, panel: <MindTheNose /> },
-  { id: 'arm-flap-game', name: 'Flap or Flop', line: 'A game where you flap your arms to fly a pigeon. We built it in 24 hours.', tall: 401, panel: <FlapOrFlop /> },
-  { id: 'cpu-simulator', name: 'CPU simulator', line: 'Our C++ code, running right here. Make an instruction wait and see how much slower it gets.', tall: 401, panel: <Pipeline /> },
-  { id: 'screen-privacy', name: 'ShareGuard', line: 'It covers your passwords while you share your screen. You can try it here.', tall: 401, panel: <Safe><ShareGuardDemo /></Safe> },
-  { id: 'street-in-3d', name: '3D street', line: 'Walk around a street that isn’t built yet, in the sun, the rain or at night.', tall: 361, panel: <Street /> },
-  { id: 'image-lab', name: 'Image lab', line: 'Image compression, demonstrated by my cat. You can try it here.', tall: 361, panel: <Safe><MediaLabDemo /></Safe> },
-  { id: 'more-code', name: 'More code', line: 'Five smaller things, from a PDF reader for a jogging professor to a goose.', tall: 361, panel: <MoreCode /> },
+  { id: 'wildfire-model', name: 'ESPER', line: 'It checks the wildfire risk before you go camping. I built the model from 18,299 fire reports. On two years it had never seen, it caught nearly twice as many fires as counting past ones did. You can try to beat it.', tech: 'Python, scikit-learn, FastAPI, Next.js', tall: 401, panel: <Esper /> },
+  { id: 'arm-flap-game', name: 'Flap or Flop', line: 'Flap your arms at your webcam to fly a pigeon. Four of us built it in 24 hours, and I wrote the game.', tech: 'TypeScript, Phaser, MediaPipe', tall: 401, panel: <FlapOrFlop /> },
+  { id: 'mind-the-nose', name: 'Mind the Nose', line: 'You’re the cat hiding under the quilt. I directed it, Claude wrote the code, and you can play it right here.', tech: 'TypeScript, Three.js, Claude', tall: 401, panel: <MindTheNose /> },
+  { id: 'screen-privacy', name: 'ShareGuard', line: 'It covers your passwords while you share your screen. You can try it here.', tech: 'JavaScript, Chrome extension', tall: 401, panel: <Safe><ShareGuardDemo /></Safe> },
+  { id: 'cpu-simulator', name: 'CPU simulator', line: 'Our C++ code, running right here. Make an instruction wait and see how much slower it gets.', tech: 'C++17, WebAssembly', tall: 401, panel: <Pipeline /> },
+  { id: 'home-server', name: 'Home server', line: 'An old PC where AI agents run in their own locked room. Can you get it to sleep?', tech: 'Linux, Docker, Tailscale', tall: 401, panel: <HomeServer /> },
+  { id: 'cartoon-studio', name: 'Cartoon studio', line: 'A team of AI agents draws cartoons about my cat, entirely in code. I’m the director.', tech: 'Python, GLSL, Blender, Claude', tall: 361, panel: <CartoonStudio /> },
+  { id: 'street-in-3d', name: '3D street', line: 'We turned a property developer’s plans into a street you can walk around.', tech: 'Unity, C#, VR', tall: 361, panel: <Street /> },
+  { id: 'image-lab', name: 'Image lab', line: 'Image compression, demonstrated by my cat. You can try it here.', tech: 'Java, no libraries', tall: 361, panel: <Safe><MediaLabDemo /></Safe> },
 ]
 
 export function Projects() {
@@ -167,9 +170,27 @@ export function Projects() {
     <section className="sheet" id="projects" data-km="10" data-view="sheet" aria-labelledby="projects-title">
       <div className="inner">
         <h2 id="projects-title">Things I’ve built</h2>
-        <p className="intro">Pick a picture to see more.</p>
+        <p className="intro">Pick a picture to see more. The ones I’m proudest of come first.</p>
       </div>
       <ProjectBrowser projects={projects} />
+      <div className="inner">
+        <div className="jobs">
+          <details className="job" id="more-code">
+            <summary>
+              <h3>More code</h3>
+              <span className="best">Five smaller things, from a PDF reader for a jogging professor to a goose.</span>
+            </summary>
+            <ul className="more more-code">
+              {moreCode.map((project) => (
+                <li key={project.href}>
+                  <a className="link" href={project.href}>{project.title}</a>
+                  <p>{project.description}</p>
+                </li>
+              ))}
+            </ul>
+          </details>
+        </div>
+      </div>
     </section>
   )
 }

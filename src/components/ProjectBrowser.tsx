@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
+import { Names } from './Names'
 
 /* `tall` is the height of the picture at 728 wide. Every picture in a row has the same one. */
-export interface Project { id: string; name: string; line: string; tall: number; panel: ReactNode }
+export interface Project { id: string; name: string; line: string; tech: string; tall: number; panel: ReactNode }
 
-/* Pictures you can take in at a glance. A project opens under the row its picture is in.
+/* Pictures you can take in at a glance. The first is the biggest, the next two are half a row each, and
+   the rest go three to a row. A project opens under the row its picture is in.
    Phones get a list, and the project opens under the one you tapped. Each project has its own
    link, and "find in page" opens the project that holds the match. */
 export function ProjectBrowser({ projects }: { projects: readonly Project[] }) {
@@ -54,12 +56,13 @@ export function ProjectBrowser({ projects }: { projects: readonly Project[] }) {
 
   return (
     <div className="browser">
-      {projects.map(({ id, name, line, tall, panel }) => (
+      {projects.map(({ id, name, line, tech, tall, panel }) => (
         <div className="project" key={id}>
           <div className="card" id={id}>
             <img src={`./projects/${id}.webp`} alt="" width="728" height={tall} loading="lazy" decoding="async" />
             <h3><button type="button" aria-expanded={id === open} aria-controls={`${id}-panel`} onClick={() => press(id)}><span>{name}</span></button></h3>
             <p>{line}</p>
+            <p className="tech"><Names>{tech}</Names></p>
           </div>
           <div
             className="panel" id={`${id}-panel`} data-open={id === open} role="region" aria-label={name}
