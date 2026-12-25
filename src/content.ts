@@ -18,11 +18,11 @@ export const profile = {
   // Phones have no room for the name in the header, so the greeting carries it there
   surname: ' Wong',
   headline: 'I build software, and that’s my cat on the balloon.',
-  // Newest first. Add the next internship at the top when it starts.
+  // By the month they started, newest first, like the resume. Add the next internship at the top.
   jobs: [
     { where: 'Shared Services Canada', what: 'CanAI Garage', when: 'Jan to Aug 2027' },
-    { where: 'Elections Canada', what: 'AI engineering', when: 'May 2026 to now' },
     { where: 'Oakmont Industries', what: 'AI agents', when: 'Sep to Dec 2026' },
+    { where: 'Elections Canada', what: 'AI engineering', when: 'May 2026 to now' },
     { where: 'Government of Canada', what: 'Site reliability', when: 'Jan 2025 to Aug 2026' },
   ],
   proof: 'I cut release setup for 50+ government apps from up to two weeks to a couple of hours.',
@@ -32,14 +32,16 @@ export const profile = {
   ],
 } as const
 
+/* What a recruiter needs first comes first */
 export const quick = [
+  { label: 'Looking for', value: 'A software or AI engineering internship for summer 2028' },
+  { label: 'Results', value: 'I cut release setup for 50+ apps from up to two weeks to a couple of hours. I worked on AI agents that draft a week of door counting in 1.5\u00a0hours, and raised their accuracy from 76% to 98% on part of a past project. I also led the flight software for a balloon that reached 30\u00a0km.' },
   { label: 'Now', value: 'AI engineer intern at Elections Canada' },
   { label: 'In 2027', value: 'The CanAI Garage at Shared Services Canada from January to August, where students build AI tools for the government' },
   { label: 'Before', value: 'AI agents at Oakmont Industries in fall 2026, 20 months of site reliability work on Canada’s patent filing platform, and AI security research at SFU' },
-  { label: 'Results', value: 'I cut release setup for 50+ apps from up to two weeks to a couple of hours. I worked on AI agents that draft a week of door counting in 1.5\u00a0hours, and raised their accuracy from 76% to 98% on part of a past project. I also led the flight software for a balloon that reached 30\u00a0km.' },
+  { label: 'Projects', value: 'A wildfire model I tested on two years it had never seen, and a webcam game that four of us built in 24\u00a0hours' },
   { label: 'Languages', value: 'Python, Java, C#, TypeScript, JavaScript, C++, SQL, Bash' },
-  { label: 'School', value: 'Computing Science at Simon Fraser University, graduating December 2028. I also have a Computer Systems Technology diploma with Distinction from BCIT.' },
-  { label: 'Looking for', value: 'A software or AI engineering internship for summer 2028' },
+  { label: 'School', value: 'Computing Science at Simon Fraser University, graduating December 2028, after a diploma with Distinction at BCIT' },
 ] as const
 
 /* Said one at a time while riding with Stitch. First the way up, then the way down. */
@@ -85,7 +87,7 @@ export const flight = {
 
 export const workIntro = 'I like finding the boring part of someone’s day and making it go away, so they can get back to the parts they enjoy.'
 
-/* Newest first. `best` is the one thing to know if someone reads nothing else. The rest opens on a click. */
+/* By the month they started, newest first, like the resume. `best` is the one thing to know if someone reads nothing else. The rest opens on a click. */
 export interface Job {
   id: string; where: string; role: string; dates: string; best: string
   more: readonly string[]
@@ -93,18 +95,6 @@ export interface Job {
   links?: readonly Link[]
 }
 export const jobs: readonly Job[] = [
-  {
-    id: 'elections-canada',
-    where: 'Elections Canada',
-    role: 'AI Engineer Intern',
-    dates: 'May 2026 to now',
-    best: 'I wrote a Python tool that turns monthly PDF reports into clean Power BI data, and it recovered metrics that earlier reports had missed.',
-    more: [
-      'I also built English and French parsers that catch small mistakes, like a zero that should be blank. I checked the numbers against the original HR systems before anyone used them, because a fast report with wrong numbers is worse than no report.',
-      'I set up Denodo SQL views so analysts can find HR data issues without writing any SQL.',
-    ],
-    photos: [],
-  },
   {
     id: 'oakmont',
     where: 'Oakmont Industries',
@@ -126,6 +116,18 @@ export const jobs: readonly Job[] = [
       { label: 'Review app', href: links.reviewApp },
       { label: 'Review app code', href: 'https://github.com/Oakmont-Industries-Ltd/takeoff-review-app' },
     ],
+  },
+  {
+    id: 'elections-canada',
+    where: 'Elections Canada',
+    role: 'AI Engineer Intern',
+    dates: 'May 2026 to now',
+    best: 'I wrote a Python tool that turns monthly PDF reports into clean Power BI data, and it recovered metrics that earlier reports had missed.',
+    more: [
+      'I also built English and French parsers that catch small mistakes, like a zero that should be blank. I checked the numbers against the original HR systems before anyone used them, because a fast report with wrong numbers is worse than no report.',
+      'I set up Denodo SQL views so analysts can find HR data issues without writing any SQL.',
+    ],
+    photos: [],
   },
   {
     id: 'ised',

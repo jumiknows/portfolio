@@ -86,15 +86,18 @@ figcaption { padding-top: var(--s2); font-size: var(--size-small); line-height: 
 .quick { width: min(58rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); overflow: auto; }
 .quick > div { display: grid; grid-template-columns: 15rem 1fr; }
 .quick > div > * { grid-column: 2; }
+/* The resume and the links stay next to his photo, however far someone reads */
+.quick .quick-side { position: sticky; top: 0; grid-area: 1 / 1 / span 2; align-self: start; padding: var(--s5) 0 var(--s6) var(--s6); }
+.quick-side img { width: 100%; height: auto; }
+.quick-side .actions { display: grid; margin-top: var(--s4); }
+.quick-side .button { justify-content: center; white-space: nowrap; }
 /* The name and the way out stay on top while the rest scrolls */
 .quick-top { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: var(--s4); padding: var(--s5) var(--s5) var(--s4) var(--s6); background: var(--paper); }
 .quick h2 { font-size: var(--size-heading); }
-.quick .quick-top + img { grid-area: 1 / 1 / span 3; width: calc(100% - var(--s6)); height: auto; margin: var(--s5) 0 0 var(--s6); }
-.quick dl { padding: var(--s2) var(--s6) 0; line-height: 1.45; }
+.quick dl { padding: var(--s2) var(--s6) var(--s6); line-height: 1.45; }
 .quick dl > div { display: grid; grid-template-columns: 7.5rem 1fr; gap: var(--s4); }
 .quick dl > div + div { margin-top: var(--s3); }
 .quick dt { font-weight: 700; }
-.quick .actions { padding: var(--s5) var(--s6) var(--s6); }
 .lightbox { max-width: min(72rem, calc(100vw - 2rem)); padding: var(--s4); }
 .lightbox img { width: auto; height: auto; max-height: calc(100dvh - 11rem); margin: 0 auto; }
 .lightbox .button { margin-top: var(--s3); }

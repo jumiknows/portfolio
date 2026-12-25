@@ -44,7 +44,9 @@
   .site-header .readout span:last-child { display: none; }
   .quick > div { display: block; }
   .quick-top { padding: var(--s3) var(--s4) var(--s3) var(--s6); }
-  .quick .quick-top + img { width: 10rem; margin: var(--s2) var(--s6) var(--s5); }
+  .quick .quick-side { position: static; display: flex; align-items: flex-start; gap: var(--s5); padding: var(--s2) var(--s6) var(--s5); }
+  .quick-side img { flex: 0 1 12rem; width: 0; }
+  .quick-side .actions { margin-top: 0; }
 }
 @media (max-width: 40rem) {
   .choices button { padding-inline: var(--s3); }
@@ -110,9 +112,9 @@
   .instruction + .instruction { margin-top: var(--s3); }
   .instruction ol { grid-column: 1 / -1; height: 1.4rem; }
   .wall { --share: 44%; gap: var(--s4) var(--s3); }
-  .quick-top, .quick dl, .quick .actions { padding-left: var(--s5); padding-right: var(--s5); }
+  .quick-top, .quick dl, .quick .quick-side { padding-left: var(--s5); padding-right: var(--s5); }
+  .quick .quick-side { gap: var(--s4); }
   .quick dl > div { display: block; }
-  .quick .quick-top + img { margin: var(--s2) var(--s5) var(--s5); }
   /* The photo already fills most of a phone, so opening it uses every pixel */
   .lightbox { width: 100vw; max-width: none; padding: 0 0 var(--s4); }
   .lightbox figcaption, .lightbox .button { margin-left: var(--gutter); margin-right: var(--gutter); }
