@@ -292,20 +292,28 @@ test('the strongest projects come first and biggest', async ({ page }) => {
   expect(new Set(steps.map((i) => widths[i])).size).toBe(steps.length)
 })
 
-test('the cartoon only loads once someone wants it', async ({ page, request }) => {
-  const clips: string[] = []
-  page.on('request', (sent) => { if (sent.url().includes('/clips/')) clips.push(sent.url()) })
-  await page.reload({ waitUntil: 'networkidle' })
-  expect(clips, 'the page loads without it, and without its still').toEqual([])
-  await page.locator('#cartoon-studio button').click()
-  const video = page.locator('#cartoon-studio-panel video')
-  await expect(video).toHaveAttribute('poster', /\.webp$/)
-  await expect(video).not.toHaveAttribute('autoplay')
-  await page.waitForLoadState('networkidle')
-  expect(clips.filter((url) => url.endsWith('.mp4'))).toEqual([])
-  const file = await request.get(new URL((await video.getAttribute('src'))!, page.url()).href)
-  expect(file.headers()['content-type']).toContain('mp4')
-  expect((await file.body()).length).toBeLessThan(1_000_000)
+for (const project of ['cartoon-studio', 'mind-the-nose']) {
+  test(`the ${project} clip only loads once someone wants it`, async ({ page, request }) => {
+    const clips: string[] = []
+    page.on('request', (sent) => { if (sent.url().includes('/clips/')) clips.push(sent.url()) })
+    await page.reload({ waitUntil: 'networkidle' })
+    expect(clips, 'the page loads without it, and without its still').toEqual([])
+    await page.locator(`#${project} button`).click()
+    const video = page.locator(`#${project}-panel video`)
+    await expect(video).toHaveAttribute('poster', /\.webp$/)
+    await expect(video).not.toHaveAttribute('autoplay')
+    await page.waitForLoadState('networkidle')
+    expect(clips.filter((url) => url.endsWith('.mp4'))).toEqual([])
+    const file = await request.get(new URL((await video.getAttribute('src'))!, page.url()).href)
+    expect(file.headers()['content-type']).toContain('mp4')
+    expect((await file.body()).length).toBeLessThan(2_000_000)
+  })
+}
+
+test('the game is shown, but not given away', async ({ page, request }) => {
+  await expect(page.locator('a[href*="mind-the-nose/"]')).toHaveCount(0)
+  const answer = await request.get('/mind-the-nose/')
+  expect(await answer.text()).not.toContain('<title>Mind the Nose</title>')
 })
 
 test('the smaller projects are one click away', async ({ page }) => {

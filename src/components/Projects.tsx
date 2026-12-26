@@ -83,8 +83,12 @@ function MindTheNose() {
       <p className="role"><Names>Solo project with Claude, December 2026. TypeScript, Three.js</Names></p>
       <div className="prose">
         <p>A kid named Nod is asleep, and dust bunnies are climbing onto the bed to make Nod sneeze. You’re the cat hiding under the quilt. Pounce to throw them off, and last until 6 am. There are nine games in it, and up to four people can play on one screen.</p>
-        <p>I wrote the brief and Claude wrote the code. Then I played it and said what bugged me. When two buttons started the same game, that became a test. When it lagged on my laptop, Claude measured it there and got it from 10 to 57 frames a second.</p>
+      </div>
+      <Clip name="mind-the-nose" label="Two cats under a patchwork quilt throw dust bunnies off a sleeping child’s bed. After midnight the quilt turns purple and blue, and the bunnies float." caption="From the game, played by the computer. This clip has no sound" />
+      <div className="prose">
+        <p>I wrote the brief and directed it, and Claude wrote the code. I played it and said what bugged me. When two buttons started the same game, that became a test. When it lagged on my laptop, Claude measured it there and got it from 10 to 57 frames a second.</p>
         <p>It also wrote 164 tests, and a checker that goes through every screen. The checker found 191 problems on its first run, and now it finds none.</p>
+        <p>You can’t play it here yet, because it still needs a test on real phones.</p>
       </div>
       <div className="photos photos-2">
         <Photo src="nose-pounce" alt="A lump under a patchwork quilt throws fluffy dust bunnies off the foot of a sleeping child’s bed" caption="Everybody off the bed" />
@@ -152,11 +156,11 @@ function Street() {
 }
 
 /* The strongest come first, not the newest: tested on real data, then built with a team and played by
-   strangers, then the biggest thing you can play right here. Each line says what it is and what he did. */
+   strangers, then the biggest thing he has directed. Each line says what it is and what he did. */
 const projects: readonly Project[] = [
   { id: 'wildfire-model', name: 'ESPER', line: 'It checks the wildfire risk before you go camping. I built the model from 18,299 fire reports. On two years it had never seen, it caught nearly twice as many fires as counting past ones did. You can try to beat it.', tech: 'Python, scikit-learn, FastAPI, Next.js', tall: 401, panel: <Esper /> },
   { id: 'arm-flap-game', name: 'Flap or Flop', line: 'Flap your arms at your webcam to fly a pigeon. Four of us built it in 24 hours, and I wrote the game.', tech: 'TypeScript, Phaser, MediaPipe', tall: 401, panel: <FlapOrFlop /> },
-  { id: 'mind-the-nose', name: 'Mind the Nose', line: 'You’re the cat hiding under the quilt. I directed it, Claude wrote the code, and you can play it right here.', tech: 'TypeScript, Three.js, Claude', tall: 401, panel: <MindTheNose /> },
+  { id: 'mind-the-nose', name: 'Mind the Nose', line: 'You’re a cat under the quilt, keeping dust bunnies off a sleeping kid. I directed it and Claude wrote the code.', tech: 'TypeScript, Three.js, Claude', tall: 401, panel: <MindTheNose /> },
   { id: 'screen-privacy', name: 'ShareGuard', line: 'It covers your passwords while you share your screen. You can try it here.', tech: 'JavaScript, Chrome extension', tall: 401, panel: <Safe><ShareGuardDemo /></Safe> },
   { id: 'cpu-simulator', name: 'CPU simulator', line: 'Our C++ code, running right here. Make an instruction wait and see how much slower it gets.', tech: 'C++17, WebAssembly', tall: 401, panel: <Pipeline /> },
   { id: 'home-server', name: 'Home server', line: 'An old PC where AI agents run in their own locked room. Can you get it to sleep?', tech: 'Linux, Docker, Tailscale', tall: 401, panel: <HomeServer /> },

@@ -13,7 +13,7 @@ The page starts at 30 km with the Balloon4 payload and Stitch the cat, and falls
 | Parking garage puzzle | A made-up building that shows how I graded the takeoff agents at Oakmont. Nothing in it comes from a real project | Tests check the score at every step |
 | Beat my model | One real week of wildfires in Washington against the [ESPER](https://github.com/jumiknows/dubhacks-2026) model's own picks | `wildfire/build.mjs` makes the data. Tests check every number the site says about it |
 | Home server | The rules my server uses to turn itself off, ported from its real script | Tests cover the six quiet checks, and the error that the first version mistook for a no |
-| Mind the Nose | A game from its own project, as one finished file. Claude wrote the code from my brief | Browser tests check that it opens, stays off the network and links back here |
+| Mind the Nose | Nine seconds of a game that Claude wrote from my brief. The game and its code aren't in this repository | Browser tests check that the site has no link to it, and that the film only downloads when someone presses play |
 | Cartoon studio | Five seconds of a cartoon about Stitch, drawn by a Python and GLSL studio that Claude runs and I direct | Browser tests check that the film only downloads when someone presses play |
 | CPU simulator | The C++ from the [pipeline simulator](https://github.com/jumiknows/Processor-Pipeline-Simulator), compiled to WebAssembly | 40 random programs must take as many cycles as the native build |
 | ShareGuard | The secret detector from [shareguard](https://github.com/jumiknows/shareguard) | Detector tests |
@@ -50,8 +50,7 @@ wildfire/             The public fire records for the game, and the script that 
 public/scene/         Maps, cut-outs and the stills used when WebGL isn't available
 public/photos/        WebP photos with metadata removed
 public/projects/      The nine project pictures
-public/clips/         The cartoon and its still
-public/mind-the-nose/ The game, exactly as its own project built it
+public/clips/         The cartoon and the game, five to ten seconds each, with a still
 scripts/              Quality check, prerendering, share pictures and design lint
 public/404.html       What a broken link shows
 tests/                Unit tests and their reference data
@@ -89,9 +88,9 @@ Add it to the `projects` list in `src/components/Projects.tsx`, with what it is,
 
 Put a picture at `public/projects/<id>.webp`, 1200 pixels wide for the first three and 728 for the rest. Pictures in the same row need the same shape: 728 by 401, or 728 by 361 in the last row. Smaller things go in `moreCode` in `src/content.ts`, in the row under the pictures.
 
-## Update the game
+## Update the clips
 
-Replace `public/mind-the-nose/index.html` with the new single-file build, and `share.jpg` if the title screen looks different. `scripts/prerender.mjs` adds the share picture, the security policy and the link back here, so the file itself never needs editing.
+Put `<name>.mp4` (960 by 528, H.264, no sound, under 2 MB) and a still with the same name as `.webp` in `public/clips/`, and use `<Clip>`.
 
 ## Update the photos
 
