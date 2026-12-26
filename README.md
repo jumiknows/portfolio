@@ -13,8 +13,8 @@ The page starts at 30 km with the Balloon4 payload and Stitch the cat, and falls
 | Parking garage puzzle | A made-up building that shows how I graded the takeoff agents at Oakmont. Nothing in it comes from a real project | Tests check the score at every step |
 | Beat my model | One real week of wildfires in Washington against the [ESPER](https://github.com/jumiknows/dubhacks-2026) model's own picks | `wildfire/build.mjs` makes the data. Tests check every number the site says about it |
 | Home server | The rules my server uses to turn itself off, ported from its real script | Tests cover the six quiet checks, and the error that the first version mistook for a no |
-| Mind the Nose | Nine seconds of a game that Claude wrote from my brief. The game and its code aren't in this repository | Browser tests check that the site has no link to it, and that the film only downloads when someone presses play |
-| Cartoon studio | Five seconds of a cartoon about Stitch, drawn by a Python and GLSL studio that Claude runs and I direct | Browser tests check that the film only downloads when someone presses play |
+| Mind the Nose | Nine seconds of a 3D game where the quilt is a wave simulation. The game and its code aren't in this repository | Browser tests check that the site has no link to it, and that the film only downloads when someone wants to watch it |
+| Cartoon studio | Five seconds of a cartoon about Stitch, drawn in Python and GLSL by a team of Claude agents that I direct | Browser tests check that the film only downloads when someone wants to watch it |
 | CPU simulator | The C++ from the [pipeline simulator](https://github.com/jumiknows/Processor-Pipeline-Simulator), compiled to WebAssembly | 40 random programs must take as many cycles as the native build |
 | ShareGuard | The secret detector from [shareguard](https://github.com/jumiknows/shareguard) | Detector tests |
 | Image lab | Dithering and DCT from [multimedia-systems-lab](https://github.com/jumiknows/multimedia-systems-lab) | Output is compared with the original Java |
