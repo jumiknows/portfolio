@@ -18,6 +18,11 @@ export function air(km: number): { celsius: number; hpa: number } {
   return { celsius: kelvin - 273.15, hpa }
 }
 
+/* How wide the balloon is, compared with its width at 30 km. The gas inside spreads out as the air
+   outside gets thinner, so on the ground it's only a quarter as wide. */
+const spread = (km: number) => { const { celsius, hpa } = air(km); return (celsius + 273.15) / hpa }
+export const balloonWidth = (km: number): number => Math.cbrt(spread(km) / spread(30))
+
 /* Rough counts per second for a small Geiger tube. Cosmic rays peak near 19 km. */
 export function geigerCounts(km: number): number {
   return 0.4 + 14 * Math.exp(-(((km - 19) / (km > 19 ? 14 : 6.2)) ** 2))

@@ -6,6 +6,8 @@ export const links = {
   linkedin: 'https://www.linkedin.com/in/jumiknows/',
   resume: './Ernest-Wong-Resume.pdf',
   waitingNote: './notes/waiting-isnt-an-error/',
+  wildfireNote: './notes/0-for-23/',
+  reviewApp: 'https://oakmont-industries-ltd.github.io/takeoff-review-app/',
 } as const
 
 export interface Link { label: string; href: string }
@@ -16,11 +18,11 @@ export const profile = {
   // Phones have no room for the name in the header, so the greeting carries it there
   surname: ' Wong',
   headline: 'I build software, and that’s my cat on the balloon.',
-  // Newest first. Add the next internship at the top when it starts.
+  // By the month they started, newest first, like the resume. Add the next internship at the top.
   jobs: [
-    { where: 'Shared Services Canada', what: 'CanAI Garage', when: 'Starts January 2027' },
-    { where: 'Elections Canada', what: 'AI engineering', when: 'May 2026 to now' },
+    { where: 'Shared Services Canada', what: 'CanAI Garage', when: 'Jan to Aug 2027' },
     { where: 'Oakmont Industries', what: 'AI agents', when: 'Sep to Dec 2026' },
+    { where: 'Elections Canada', what: 'AI engineering', when: 'May 2026 to now' },
     { where: 'Government of Canada', what: 'Site reliability', when: 'Jan 2025 to Aug 2026' },
   ],
   proof: 'I cut release setup for 50+ government apps from up to two weeks to a couple of hours.',
@@ -30,22 +32,24 @@ export const profile = {
   ],
 } as const
 
+/* What a recruiter needs first comes first */
 export const quick = [
-  { label: 'Now', value: 'AI engineer intern at Elections Canada' },
-  { label: 'Next', value: 'The CanAI Garage at Shared Services Canada, where students build AI tools for the government. I start in January 2027.' },
-  { label: 'Before', value: 'AI agents at Oakmont Industries in fall 2026, 20 months of site reliability work on Canada’s patent filing platform, and AI security research at SFU' },
-  { label: 'Results', value: 'I cut release setup for 50+ apps from up to two weeks to a couple of hours. I raised an AI system’s accuracy from 76% to 98% on part of a past project. I also led the flight software for a balloon that reached 30 km.' },
-  { label: 'Languages', value: 'Python, Java, C#, TypeScript, JavaScript, C++, SQL, Bash' },
-  { label: 'School', value: 'Computing Science at Simon Fraser University, graduating December 2028' },
   { label: 'Looking for', value: 'A software or AI engineering internship for summer 2028' },
+  { label: 'Results', value: 'I cut release setup for 50+ apps from up to two weeks to a couple of hours. I worked on AI agents that draft a week of door counting in 1.5\u00a0hours, and raised their accuracy from 76% to 98% on part of a past project. I also led the flight software for a balloon that reached 30\u00a0km.' },
+  { label: 'Now', value: 'AI engineer intern at Elections Canada' },
+  { label: 'In 2027', value: 'The CanAI Garage at Shared Services Canada from January to August, where students build AI tools for the government' },
+  { label: 'Before', value: 'AI agents at Oakmont Industries in fall 2026, 20 months of site reliability work on Canada’s patent filing platform, and AI security research at SFU' },
+  { label: 'Projects', value: 'A wildfire model I tested on two years it had never seen, and a webcam game that four of us built in 24\u00a0hours' },
+  { label: 'Languages', value: 'Python, Java, C#, TypeScript, JavaScript, C++, SQL, Bash' },
+  { label: 'School', value: 'Computing Science at Simon Fraser University, graduating December 2028, after a diploma with Distinction at BCIT' },
 ] as const
 
 /* Said one at a time while riding with Stitch. First the way up, then the way down. */
 export const climbNotes = [
   { km: 0, title: 'Stitch is ready for launch', text: 'Drag to look around, and tap him to say hi.' },
   { km: 1.2, title: 'Up through the clouds', text: 'A real balloon takes over an hour to get to the top, so this one is a bit faster.' },
-  { km: 12, title: 'We’re higher than the planes now', text: 'The balloon gets bigger as the air gets thinner.' },
-  { km: 25, title: 'It’s going to pop soon', text: 'It keeps growing until it can’t stretch any more.' },
+  { km: 12, title: 'We’re higher than the planes now', text: 'Look up! The balloon gets bigger as the air gets thinner.' },
+  { km: 25, title: 'It’s going to pop soon', text: 'It can’t stretch much more. Tap the balloon if you can’t wait.' },
 ] as const
 export const fallNotes = [
   { km: 30, title: 'Pop! We made it to 30 km', text: 'Our real balloon got this high too.' },
@@ -63,7 +67,7 @@ export const flight = {
   intro: 'I spent three years with the SFU Satellite Design Team and UBC Orbit, as Vice President, Embedded Systems Lead and mission operations developer. I loved how much everyone cared about the work and helped each other out.',
   balloon: {
     title: 'Balloon4 flight computer',
-    text: 'I led the Python flight software for a weather balloon that reached 30 km. It ran 10+ sensors and subsystems on a Raspberry Pi Zero.',
+    text: 'I led the Python flight software for a weather balloon that reached 30\u00a0km. It ran 10+ sensors and subsystems on a Raspberry\u00a0Pi\u00a0Zero.',
     link: { label: 'Balloon4 code', href: 'https://github.com/jumiknows/Balloon4-Flight-Computer' },
   },
   rewrite: {
@@ -81,7 +85,9 @@ export const flight = {
   },
 } as const
 
-/* Newest first. `best` is the one thing to know if someone reads nothing else. The rest opens on a click. */
+export const workIntro = 'I like finding the boring part of someone’s day and making it go away, so they can get back to the parts they enjoy.'
+
+/* By the month they started, newest first, like the resume. `best` is the one thing to know if someone reads nothing else. The rest opens on a click. */
 export interface Job {
   id: string; where: string; role: string; dates: string; best: string
   more: readonly string[]
@@ -90,38 +96,38 @@ export interface Job {
 }
 export const jobs: readonly Job[] = [
   {
-    id: 'elections-canada',
-    where: 'Elections Canada',
-    role: 'AI Engineer Intern',
-    dates: 'May 2026 to now',
-    best: 'I wrote a Python tool that turns monthly PDF reports into clean Power BI data, and it recovered metrics that earlier reports had missed.',
-    more: [
-      'I also built English and French parsers that catch small mistakes, like a zero that should be blank.',
-      'I set up Denodo SQL views so analysts can find HR data issues without writing any SQL.',
-    ],
-    photos: [],
-  },
-  {
     id: 'oakmont',
     where: 'Oakmont Industries',
     role: 'Software Engineering Intern, AI Systems Integration',
     dates: 'Sep to Dec 2026',
-    best: 'Seven AI agents check every door on a building’s drawings. A draft takes them 1.5 hours instead of about a week by hand, and I raised their accuracy from 76% to 98% on part of a past project.',
+    best: 'Seven AI agents check every door on a building’s drawings. A draft takes them 1.5\u00a0hours instead of about a week by hand, and I raised their accuracy from 76% to 98% on part of a past project.',
     more: [
       'Oakmont supplies doors and hardware for commercial buildings. To price a job, someone has to check every door, frame and hinge on the architect’s drawings. Seven Anthropic Claude agents do the first pass, and a project manager makes the final call.',
-      'I built the React and TypeScript app where the project manager reviews what the agents flag. Each flag opens at the right spot on the drawing, and the drawings never leave their computer.',
+      'I built the React and TypeScript app where the project manager reviews what the agents flag. Each flag opens at the right spot on the drawing, and the drawings never leave their computer. To try it, open the app below and press “Try the demo job”.',
       'My main job was to make the agents more accurate. I built an evaluation pipeline that grades them against 7 past projects, and it showed they were already good at doors and frames. Most of the hardware they missed came from company rules that aren’t on the drawings.',
       'I worked out those rules, checked them with the project manager and graded the agents again. On one project, their accuracy on the parking garage’s door hardware went from 76% to 98%.',
-      'In December I got to pitch it to the company’s investors and board.',
+      'In December I got to pitch it to the company’s investors and board. I also designed an import between two of their other systems, so people could stop typing the same prices twice.',
     ],
     photos: [
       { src: 'review-app', alt: 'The takeoff review app: a floor plan with numbered flags on its doors, beside a panel asking the reviewer to decide flag 1', caption: 'The review app, showing an invented project' },
       { src: 'oakmont-desk', alt: 'Ernest at his desk behind a laptop covered in stickers', caption: 'My desk at Oakmont, stickers and all' },
     ],
     links: [
-      { label: 'Try the review app', href: 'https://oakmont-industries-ltd.github.io/takeoff-review-app/' },
+      { label: 'Review app', href: links.reviewApp },
       { label: 'Review app code', href: 'https://github.com/Oakmont-Industries-Ltd/takeoff-review-app' },
     ],
+  },
+  {
+    id: 'elections-canada',
+    where: 'Elections Canada',
+    role: 'AI Engineer Intern',
+    dates: 'May 2026 to now',
+    best: 'I wrote a Python tool that turns monthly PDF reports into clean Power BI data, and it recovered metrics that earlier reports had missed.',
+    more: [
+      'I also built English and French parsers that catch small mistakes, like a zero that should be blank. I checked the numbers against the original HR systems before anyone used them, because a fast report with wrong numbers is worse than no report.',
+      'I set up Denodo SQL views so analysts can find HR data issues without writing any SQL.',
+    ],
+    photos: [],
   },
   {
     id: 'ised',
@@ -132,6 +138,7 @@ export const jobs: readonly Job[] = [
     more: [
       'The release scripts are written in Python with Selenium.',
       'The daily check compares 8 environments and emails the team when a setting doesn’t match. I wrote it in Java and GraphQL, and it runs in Docker on Jenkins. The platform brings in $100M+ a year from 30,000+ users.',
+      'The hardest part was deciding what not to flag. Some settings are supposed to be different, and if every email was full of those, nobody would trust it.',
       'I launched a training environment with its own servers, CI/CD and databases, so new Trademarks employees can practise without touching production.',
       'I also tracked down a Salesforce bug and shipped the fix that brought French content back to the patent portal.',
     ],
@@ -145,7 +152,7 @@ export const jobs: readonly Job[] = [
     where: 'Simon Fraser University',
     role: 'Research Assistant, AI Cybersecurity',
     dates: 'May to Aug 2024',
-    best: 'I built a language model filter that flags personal data in 22,000 essays at over 80% F1.',
+    best: 'I built a language model filter that flags personal data in 22,000 essays at over 80%\u00a0F1.',
     more: [
       'The filter is a RoBERTa model running in Spark.',
       'I found the leaks it missed by using prompt attacks that trick AI models into revealing secrets.',
@@ -153,6 +160,12 @@ export const jobs: readonly Job[] = [
     photos: [],
   },
 ]
+
+/* The small version of the Oakmont work that people can play */
+export const puzzle = {
+  title: 'Can you find what the AI missed?',
+  text: 'This is what most of my fall at Oakmont looked like, with a parking garage I made up. The AI read the drawing and listed the parts for all 8 doors. The project manager made his own list, and that’s the answer key.',
+} as const
 
 export const moreCode = [
   {
@@ -192,6 +205,12 @@ export const community = {
     { title: 'Computing Instructor, École Montgomery', detail: 'Taught after-school block coding, Python and Minecraft Education.' },
   ],
 } as const
+
+export const education = [
+  { title: 'Simon Fraser University', detail: 'BSc in Computing Science, graduating December 2028' },
+  { title: 'British Columbia Institute of Technology', detail: 'Diploma in Computer Systems Technology with Distinction, 2021' },
+  { title: 'University of Glasgow', detail: 'Field studies in cybercrime, August 2024' },
+] as const
 
 export const skills = [
   { label: 'Languages', value: 'Python, Java, C#, TypeScript, JavaScript, C++, SQL, Bash' },

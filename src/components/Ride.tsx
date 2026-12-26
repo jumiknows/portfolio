@@ -1,15 +1,13 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { climbNotes, fallNotes, links } from '../content'
 import { air } from '../lib/air'
-import { cue, holdAltitude } from '../lib/descent'
+import { cue, holdAltitude, onCue } from '../lib/descent'
 import { isPaused } from '../lib/motion'
-import { flightHeight, progressAt, ride } from '../lib/ride'
+import { flightHeight, progressAt, ride, ridePace } from '../lib/ride'
 import { MotionButton } from './MotionButton'
 import { SoundButton } from './SoundButton'
 import { Strip } from './Strip'
 
-const CLIMB = 16
-const FALL = 55
 const notes = [...climbNotes, ...fallNotes]
 const views = { Stitch: { turn: 0, pitch: -24 }, 'Look up': { turn: 0, pitch: 46 }, 'Look down': { turn: 0, pitch: -66 } }
 const launch = { turn: 0, pitch: -14 }
@@ -62,7 +60,7 @@ export function Ride() {
       last = time
       // The scene can be taken away mid-fall, for example when a laptop runs out of graphics memory
       if (!document.body.classList.contains('scene-live')) { box.close(); return }
-      if (!isPaused() && !document.hidden) progress.current = Math.min(1, progress.current + gap / (progress.current < 0 ? CLIMB : FALL))
+      if (!isPaused() && !document.hidden) progress.current = Math.min(1, progress.current + gap * ridePace(progress.current))
       const km = flightHeight(progress.current)
       ride.rising = progress.current < 0
       if (rising && !ride.rising) cue('pop')
@@ -76,6 +74,12 @@ export function Ride() {
     }
     frame = requestAnimationFrame(fly)
 
+    // Pop the balloon early and the fall starts from wherever you are
+    const unhook = onCue((name) => {
+      if (name !== 'pop' || progress.current >= 0) return
+      progress.current = -progress.current
+      rising = false
+    })
     const onWheel = (event: WheelEvent) => {
       event.preventDefault()
       progress.current = clamp(progress.current + event.deltaY * 0.0004, -1, 1)
@@ -95,6 +99,7 @@ export function Ride() {
     box.addEventListener('keydown', onKey)
     return () => {
       cancelAnimationFrame(frame)
+      unhook()
       box.removeEventListener('wheel', onWheel)
       box.removeEventListener('keydown', onKey)
       ride.look = null

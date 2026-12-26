@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { CodeLines } from '../components/CodeLines'
 import { links } from '../content'
 
 export interface Note {
@@ -19,15 +20,14 @@ const sections = [
   { id: 'flight', label: 'Flight' },
   { id: 'work', label: 'Work' },
   { id: 'projects', label: 'Projects' },
+  { id: 'about', label: 'About' },
   { id: 'contact', label: 'Contact' },
 ] as const
 
-/* Each line knows its own indent, so a long line wraps under itself on a phone. */
 export function Code({ caption, children }: { caption: string; children: string }) {
-  const lines = children.split('\n')
   return (
     <figure>
-      <pre><code>{lines.map((line, i) => <span key={i} data-indent={line.search(/\S/)}>{line}{i < lines.length - 1 && '\n'}</span>)}</code></pre>
+      <pre><CodeLines>{children}</CodeLines></pre>
       <figcaption>{caption}</figcaption>
     </figure>
   )

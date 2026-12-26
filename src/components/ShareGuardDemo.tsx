@@ -41,7 +41,7 @@ export function ShareGuardDemo() {
           <pre tabIndex={0} role="group" aria-labelledby="audience-label">{audience}</pre>
         </div>
       </div>
-      <p className="note">The order number stays visible because it fails the Luhn checksum that real card numbers pass. Change its last digit to 2 and it gets covered.</p>
+      <p className="remark">The order number stays visible because it fails the Luhn checksum that real card numbers pass. Change its last digit to 2 and it gets covered.</p>
       <p className="links"><a className="link" href="https://github.com/jumiknows/shareguard">ShareGuard code</a></p>
     </>
   )

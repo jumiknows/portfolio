@@ -12,6 +12,7 @@
   --chute: #ff9a1a;
   --tape: #f6b81f;
   --hem: #a3121f;
+  --fire: #ff5c33;
   --quiet: #47526e;
   --mist: #e6ecf6;
   --rule: #3a4770;
@@ -51,6 +52,10 @@ a, button, summary, label, select { touch-action: manipulation; }
 button, select, textarea, input { font: inherit; color: inherit; }
 button, summary { cursor: pointer; }
 p, li, dd { text-wrap: pretty; overflow-wrap: break-word; }
+.name { white-space: nowrap; }
+pre { font: 400 var(--size-small)/1.6 var(--code); white-space: pre-wrap; overflow-wrap: anywhere; }
+/* CodeLines.tsx passes in how far each line of code is indented */
+pre span { display: block; padding-left: calc(var(--indent) * 1ch + 2ch); text-indent: calc(var(--indent) * -1ch - 2ch); }
 :focus-visible { outline: 3px solid #1c6cff; outline-offset: 3px; box-shadow: 0 0 0 3px var(--paper); }
 [hidden]:not([hidden='until-found']) { display: none !important; }
 body:not(.scene-live) .needs-scene, body .narrow-only { display: none; }
@@ -69,9 +74,11 @@ h3, h4 { font-size: var(--size-heading); line-height: 1.12; }
 .links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s6); margin-top: var(--s5); }
 
 .actions { display: flex; flex-wrap: wrap; gap: var(--s3); }
-.button { display: inline-flex; align-items: center; min-height: 3rem; padding: var(--s2) var(--s5); border: 2px solid var(--ink); border-radius: var(--corner); background: var(--paper); color: var(--ink); font-weight: 700; text-decoration: none; }
+.button { display: inline-flex; align-items: center; min-height: 3rem; padding: var(--s2) var(--s5); border: 2px solid var(--ink); border-radius: var(--corner); background: var(--paper); color: var(--ink); font-weight: 700; text-decoration: none; text-wrap: balance; }
 .button-main { background: var(--chute); }
 .button:hover { background: var(--ink); color: var(--paper); }
+/* Dark panels are the same colour as a button under the mouse, so there it needs a light edge */
+.block .button:hover { border-color: var(--paper); }
 .button:active, .choices button:active { transform: translateY(2px); }
 
 .choices { display: flex; flex-wrap: wrap; gap: var(--s2); }

@@ -1,14 +1,15 @@
 .ask { max-width: 24em; margin: var(--s6) 0 var(--s5); font-size: var(--size-lead); font-weight: 700; line-height: 1.35; }
 .sensors { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--s7); margin-top: var(--s5); border-bottom: 1px solid var(--rule); }
 .sensors li { display: grid; grid-template-columns: 1fr auto; gap: 0 var(--s4); align-content: center; min-height: 4.75rem; padding: var(--s2) 0; border-top: 1px solid var(--rule); line-height: 1.45; }
-.sensors .count { margin-left: var(--s2); font-size: var(--size-small); font-variant-numeric: tabular-nums; color: #c9d4ec; }
+.sensors p:first-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s2); }
+.sensors .count { white-space: nowrap; font-size: var(--size-small); font-variant-numeric: tabular-nums; color: #c9d4ec; }
 .sensors .reading { font-variant-numeric: tabular-nums; }
 .sensors li[data-state='retrying'] .reading { color: var(--tape); }
 .sensors li[data-state='stuck'] { background: var(--hem); box-shadow: -1rem 0 var(--hem), 1rem 0 var(--hem); }
 .sensors li[data-state='stuck'] .count { color: var(--paper); }
 .sensors button { grid-column: 2; grid-row: 1 / span 2; align-self: center; min-width: 6rem; min-height: 2.75rem; border: 2px solid currentColor; border-radius: var(--corner); background: none; font-weight: 700; }
 .sensors button:hover { background: var(--paper); color: var(--ink); }
-.computer pre { margin-top: var(--s5); padding: var(--s4) var(--s5); min-height: 9.6rem; background: var(--paper); color: var(--ink); font: 400 var(--size-small)/1.6 var(--code); overflow-x: auto; }
+.computer pre { margin-top: var(--s5); padding: var(--s4) var(--s5); min-height: 9.6rem; background: var(--paper); color: var(--ink); }
 .verdict { min-height: 3.2em; margin-top: var(--s4); }
 
 .pipeline .choices + .choices { margin-top: var(--s3); }
@@ -17,7 +18,7 @@
 .instruction { display: grid; grid-template-columns: 6.4rem 7.4rem 1fr; gap: var(--s3); align-items: center; min-width: 40rem; }
 .instruction + .instruction { margin-top: var(--s2); }
 .instruction select { min-height: 2.5rem; padding: 0 var(--s2); border: 0; border-radius: var(--corner); background: var(--paper); color: var(--ink); font-size: var(--size-small); }
-.instruction label { display: flex; align-items: center; gap: var(--s2); min-height: 2.5rem; font-size: var(--size-small); }
+.instruction label { display: flex; align-items: center; gap: var(--s2); min-height: 2.5rem; font-size: var(--size-small); white-space: nowrap; }
 .instruction input { width: 1.2rem; height: 1.2rem; accent-color: var(--tape); }
 .instruction:first-child label { visibility: hidden; }
 .instruction ol { display: grid; grid-template-columns: repeat(var(--cycles), 1fr); height: 2.5rem; background: repeating-linear-gradient(90deg, #1c294f 0 1px, transparent 1px calc(100% / var(--cycles))); }
@@ -40,9 +41,96 @@
 .guard textarea, .guard pre { flex: 1; width: 100%; min-height: 15rem; padding: var(--s4); border: 2px solid var(--ink); border-radius: 0; background: var(--paper); font: 400 var(--size-small)/1.7 var(--code); white-space: pre-wrap; overflow-wrap: anywhere; resize: vertical; }
 .guard pre { background: var(--mist); }
 .guard mark { background: none; color: var(--ink); letter-spacing: -.06em; }
-.note { max-width: 36em; margin: var(--s4) 0 0; min-height: 3.2em; }
+.remark { max-width: 36em; margin-top: var(--s4); }
 .media { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s6); margin-top: var(--s5); }
 .media canvas { width: 100%; height: auto; aspect-ratio: 1; image-rendering: pixelated; }
 .media .choices { margin-top: var(--s5); }
 .quality { display: block; margin-top: var(--s4); }
 .quality input { display: block; width: 100%; height: 2.2rem; accent-color: var(--chute); }
+
+/* The wildfire map is drawn in map squares, so one unit is 10 km */
+.wildfire { display: grid; grid-template: 'map ask' auto 'map turn' 1fr / 1.9fr 1fr; gap: var(--s4) var(--s6); margin-top: var(--s5); }
+.wildfire .ask { grid-area: ask; margin: 0; }
+.washington { grid-area: map; }
+.turn { grid-area: turn; }
+.map { position: relative; touch-action: manipulation; }
+.map[data-picking='true'] { cursor: crosshair; }
+.map svg { display: block; width: 100%; height: auto; }
+.map .town ~ svg { position: absolute; inset: 0; }
+.land { fill: #2f3d70; }
+.map pattern path { fill: none; stroke: var(--ink); stroke-width: .14; }
+.pick { fill: var(--tape); }
+.crew { fill: rgb(255 255 255 / .4); stroke: var(--paper); stroke-width: .4; }
+.paw { fill: var(--paper); }
+.fire { fill: var(--fire); stroke: var(--ink); stroke-width: .22; }
+.hit { fill: none; stroke: var(--paper); stroke-width: .4; }
+.cursor { fill: none; stroke: var(--paper); stroke-width: .3; stroke-dasharray: .5 .3; }
+.town { position: absolute; font-size: var(--size-small); line-height: 1.3; color: #c9d4ec; transform: translate(-50%, -130%); pointer-events: none; }
+.beside-town { transform: translate(-150%, -40%); }
+.legend .round::before { border-radius: 50%; }
+
+/* The parking garage and home server puzzles. The question goes on top, with a picture beside what it shows. */
+.puzzle { display: grid; grid-template: 'ask ask' auto 'picture check' auto / 1.5fr 1fr; gap: var(--s5) var(--s6); align-items: start; margin-top: var(--s6); }
+.puzzle .ask { grid-column: 1 / -1; max-width: 34em; margin: 0; }
+.plan { position: relative; background: var(--paper); }
+.plan svg { display: block; width: 100%; height: auto; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.plan .wall { stroke-width: 6; }
+.plan .room { fill: #eef2f9; }
+.plan .gap { stroke: #eef2f9; stroke-width: 8; stroke-linecap: butt; }
+.plan .stall { stroke: #b3bfd6; }
+.plan .car { stroke: #8391b0; fill: var(--paper); }
+.plan img { position: absolute; top: 79.5%; width: 6.2%; height: auto; }
+.plan button { position: absolute; width: 2.25rem; height: 2.25rem; padding: 0; border: 2px solid var(--ink); border-radius: var(--corner); background: var(--paper); color: var(--ink); font-weight: 700; line-height: 1; transform: translate(-50%, -50%); }
+.plan button[data-wrong='true'] { background: var(--hem); color: var(--paper); }
+.plan button:hover { text-decoration: underline; text-underline-offset: .2em; }
+.plan button[aria-pressed='true'] { box-shadow: 0 0 0 4px var(--chute); }
+.fine { margin-top: var(--s3); font-size: var(--size-small); color: #c9d4ec; text-wrap: balance; }
+.check h4 { font-size: var(--size-lead); }
+.check > p { margin-top: var(--s4); }
+.lists { display: grid; grid-template: auto auto / 1fr 1.4fr; column-gap: var(--s4); margin-top: var(--s4); line-height: 1.5; }
+/* When a heading takes two lines, the lists under them still start level */
+.lists > div { display: grid; grid-template-rows: subgrid; grid-row: span 2; }
+.lists b { align-self: end; }
+.lists mark { padding: 0 .3em; margin: 0 -.3em; background: var(--tape); color: var(--ink); }
+.check .choices { flex-direction: column; align-items: stretch; margin-top: var(--s3); }
+.check .choices button { text-align: left; }
+.check .button { margin-top: var(--s4); }
+
+/* The living room at night. Whatever is running lights up. */
+.house { position: relative; }
+.room { position: relative; overflow: clip; background: #24315f; }
+.room svg { display: block; width: 100%; height: auto; fill: none; stroke: #c9d4ec; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.room img { position: absolute; height: auto; }
+.room .floor { fill: #1b264d; stroke: none; }
+.room .skirting { stroke: #5a699a; }
+.room .glass { fill: #0d1a40; stroke: none; }
+.room .moon { fill: #ffe9b8; stroke: none; }
+.room .stars { stroke: #ffe9b8; }
+.room .solid { fill: #35437a; }
+.room .screen, .room .light { fill: #0d1a40; }
+.room .face, .room .play { stroke: none; }
+.room [data-on='true'] .screen, .room [data-on='true'] .light { fill: var(--tape); }
+.room [data-on='true'] .face { stroke: var(--ink); stroke-width: 5; }
+.room [data-on='true'] .copying { stroke: var(--tape); }
+.room [data-on='true'] .play { fill: var(--ink); }
+.room .glow { fill: rgb(246 184 31 / .14); stroke: none; }
+.room[data-dark='true'] svg { filter: brightness(.6); }
+.room[data-dark='true'] img { filter: brightness(.8); }
+.house-switches { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); margin-top: var(--s2); }
+.house-switches button { min-height: 3.5rem; padding: var(--s1); border: 2px solid currentColor; border-radius: var(--corner); background: none; font-weight: 700; line-height: 1.3; }
+.house-switches button[aria-checked='true'] { background: var(--tape); border-color: var(--tape); color: var(--ink); }
+.house-switches button:hover { text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: .15em; }
+.house-switches button[aria-disabled='true'] { cursor: default; text-decoration: none; }
+.house-switches span { display: inline-block; width: 100%; font-size: var(--size-small); font-weight: 400; }
+/* You can press the thing in the picture too */
+.house-switches button::before { content: ''; position: absolute; left: 0; bottom: 4rem; width: 33.3%; height: 45%; }
+.house-switches button:nth-child(2)::before { left: 33.3%; height: 32%; }
+.house-switches button:nth-child(3)::before { left: 66.7%; }
+.asks { margin-top: var(--s3); border-bottom: 1px solid var(--rule); }
+.asks li { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s4); padding: var(--s2) 0; border-top: 1px solid var(--rule); }
+.asks mark, .asks strong { padding: 0 .4em; margin-right: -.4em; font-weight: 700; }
+.asks mark { background: var(--tape); color: var(--ink); }
+.asks strong { background: var(--hem); }
+.ticks { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--s1); margin-top: var(--s2); }
+.ticks span { height: 1rem; border: 2px solid #c9d4ec; }
+.ticks span[data-on='true'] { background: var(--tape); border-color: var(--tape); }

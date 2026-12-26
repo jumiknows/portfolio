@@ -1,5 +1,8 @@
-import { awards, community, jobs, skills, type Job } from '../content'
+import { awards, community, education, jobs, puzzle, skills, workIntro, type Job } from '../content'
+import { DoorsDemo } from './DoorsDemo'
+import { Names } from './Names'
 import { Photo } from './Photo'
+import { Safe } from './Safe'
 
 /* The row says where, when and the best result. Opening it tells the rest, with or without JavaScript. */
 function JobRow({ job }: { job: Job }) {
@@ -25,7 +28,13 @@ export function Work() {
     <section className="sheet" id="work" data-km="17" data-view="sheet" aria-labelledby="work-title">
       <div className="inner">
         <h2 id="work-title">Where I’ve worked</h2>
+        <p className="intro">{workIntro}</p>
         <div className="jobs">{jobs.map((job) => <JobRow key={job.id} job={job} />)}</div>
+      </div>
+      <div className="block" id="find-what-the-ai-missed">
+        <h3>{puzzle.title}</h3>
+        <p className="prose">{puzzle.text}</p>
+        <Safe><DoorsDemo /></Safe>
       </div>
     </section>
   )
@@ -46,8 +55,10 @@ export function Community() {
       </div>
       <div className="inner beside beside-even">
         <div>
+          <h3>School</h3>
+          <dl className="facts">{education.map((school) => <div key={school.title}><dt>{school.title}</dt><dd>{school.detail}</dd></div>)}</dl>
           <h3>Tools</h3>
-          <dl className="facts">{skills.map((group) => <div key={group.label}><dt>{group.label}</dt><dd>{group.value}</dd></div>)}</dl>
+          <dl className="facts">{skills.map((group) => <div key={group.label}><dt>{group.label}</dt><dd><Names>{group.value}</Names></dd></div>)}</dl>
         </div>
         <div>
           <h3>Awards and certifications</h3>

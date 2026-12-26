@@ -3,6 +3,12 @@ import { expect, test, type Page } from '@playwright/test'
 
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 992
 
+/* The page hides whatever sticks out sideways, so no scroll bar gives away words that are cut off */
+const cutOff = (page: Page) => page.evaluate(() => [...document.querySelectorAll('main *, header *')].filter((element) => {
+  const { left, right, width, height } = element.getBoundingClientRect()
+  return width > 1 && height > 1 && (left < -1 || right > window.innerWidth + 1) && element.checkVisibility() && !element.closest('svg, dialog, .timeline, .flyer')
+}).map((element) => `${element.tagName} ${element.textContent?.slice(0, 30)}`))
+
 async function scrollThrough(page: Page) {
   await page.evaluate(async () => {
     for (let y = 0; y < document.documentElement.scrollHeight; y += window.innerHeight) {
@@ -120,9 +126,16 @@ test('you can ride with Stitch to the sea and come back to the same place', asyn
   await expect(ride.getByText('Stitch is ready for launch')).toBeInViewport()
   await expect(page.getByRole('heading', { level: 1 })).toBeHidden()
   for (const button of await ride.getByRole('button').all()) await expect(button).toBeInViewport({ ratio: 1 })
+  // Popping the balloon on the way up starts the fall from the same height. Paused, only the arrow keys move it.
+  // It pauses before the audit, because on a busy machine the balloon would climb too high in the meantime.
+  await ride.getByRole('button', { name: 'Pause motion' }).click()
   const { violations } = await new AxeBuilder({ page }).include('.ride').analyze()
   expect(violations.map((v) => v.id)).toEqual([])
-  await page.keyboard.press('ArrowDown')
+  for (let i = 0; i < 12; i += 1) await page.keyboard.press('ArrowDown')
+  await expect(ride.getByText('Up through the clouds')).toBeVisible()
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent('cue', { detail: 'pop' })))
+  await expect(ride.getByText('Planes fly at this height')).toBeVisible()
+  await ride.getByRole('button', { name: 'Play motion' }).click()
   await ride.getByRole('button', { name: '30 km', exact: true }).click()
   await expect(ride.getByText('Pop! We made it to 30 km')).toBeVisible()
   await ride.getByRole('button', { name: '0 km', exact: true }).click()
@@ -181,11 +194,11 @@ test('nothing jumps while you scroll', async ({ page }) => {
 })
 
 test('meets WCAG 2.2 AA with every project open', async ({ page }) => {
-  test.slow() // Six full audits
+  test.slow() // Nine full audits
   await scrollThrough(page)
   await page.evaluate(() => document.querySelectorAll('details').forEach((details) => { details.open = true }))
   const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']
-  for (const id of ['cpu-simulator', 'wildfire-model', 'arm-flap-game', 'screen-privacy', 'image-lab', 'street-in-3d']) {
+  for (const id of ['wildfire-model', 'arm-flap-game', 'mind-the-nose', 'screen-privacy', 'cpu-simulator', 'home-server', 'cartoon-studio', 'street-in-3d', 'image-lab']) {
     const button = page.locator(`#${id} button`)
     if (await button.getAttribute('aria-expanded') !== 'true') await button.click()
     const { violations } = await new AxeBuilder({ page }).withTags(tags).analyze()
@@ -240,7 +253,7 @@ test('each project has its own link', async ({ page }) => {
   await page.locator('#wildfire-model button').click()
   await expect(page).toHaveURL(/#wildfire-model$/)
   await expect(page.locator('#image-lab button')).toHaveAttribute('aria-expanded', 'false')
-  await expect(page.getByText('nearly twice as many fires')).toBeVisible()
+  await expect(page.locator('#wildfire-model-panel').getByText('nearly twice as many fires')).toBeVisible()
 })
 
 // Closing a tall project further up used to pull the next one out from under the mouse.
@@ -252,7 +265,7 @@ test('a picture stays where you clicked it', async ({ page }) => {
   const before = await next.boundingBox()
   await next.click()
   await expect(page.locator('#wildfire-model button')).toHaveAttribute('aria-expanded', 'false')
-  await expect(page.getByRole('heading', { name: '3D street walkthrough' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 4, name: '3D street' })).toBeVisible()
   // Where the picture is over at least eight frames and half a second. It should never move.
   const tops = await next.evaluate((button) => new Promise<number[]>((done) => {
     const seen: number[] = []
@@ -270,8 +283,59 @@ test('a picture stays where you clicked it', async ({ page }) => {
   await expect(next).toHaveAttribute('aria-expanded', 'false')
 })
 
+test('the strongest projects come first and biggest', async ({ page }) => {
+  await expect(page.locator('.card h3')).toHaveText(['ESPER', 'Flap or Flop', 'Mind the Nose', 'ShareGuard', 'CPU simulator', 'Home server', 'Cartoon studio', '3D street', 'Image lab'])
+  const widths = await page.locator('.card img').evaluateAll((pictures) => pictures.map((picture) => Math.round(picture.getBoundingClientRect().width)))
+  // On a phone only the first one is big, and the rest are a list
+  const steps = isPhone(page) ? [0, 1] : [0, 1, 3]
+  expect(widths, 'pictures only ever get smaller').toEqual(widths.toSorted((a, b) => b - a))
+  expect(new Set(steps.map((i) => widths[i])).size).toBe(steps.length)
+})
+
+for (const project of ['cartoon-studio', 'mind-the-nose']) {
+  test(`the ${project} clip only loads once someone wants it`, async ({ page, request }) => {
+    const clips: string[] = []
+    page.on('request', (sent) => { if (sent.url().includes('/clips/')) clips.push(sent.url()) })
+    await page.reload({ waitUntil: 'networkidle' })
+    expect(clips, 'the page loads without it, and without its still').toEqual([])
+
+    const card = page.locator(`#${project} button`)
+    const panel = page.locator(`#${project}-panel`)
+    const watch = panel.getByRole('link', { name: 'Watch the clip' })
+    const films = () => clips.filter((url) => url.endsWith('.mp4')).length
+    await card.click()
+    await watch.scrollIntoViewIfNeeded()
+    await expect.poll(() => clips.length, 'the still loads when it comes into view').toBe(1)
+    await page.waitForTimeout(300)
+    expect(films(), 'opening the project loads the still, not the film').toBe(0)
+    const file = await request.get(new URL((await watch.getAttribute('href'))!, page.url()).href)
+    expect(file.headers()['content-type']).toContain('mp4')
+    expect((await file.body()).length).toBeLessThan(2_000_000)
+
+    await watch.click()
+    const film = panel.locator('video')
+    await expect(film, 'the keyboard is on the film now').toBeFocused()
+    await expect.poll(films).toBeGreaterThan(0)
+    await card.click()
+    await expect(film, 'closing the project stops it').toHaveJSProperty('paused', true)
+  })
+}
+
+test('the game is shown, but not given away', async ({ page, request }) => {
+  await expect(page.locator('a[href*="mind-the-nose/"]')).toHaveCount(0)
+  const answer = await request.get('/mind-the-nose/')
+  expect(await answer.text()).not.toContain('<title>Mind the Nose</title>')
+})
+
+test('the smaller projects are one click away', async ({ page }) => {
+  const row = page.locator('#more-code')
+  await expect(row.getByRole('link').first()).toBeHidden()
+  await row.locator('summary').click()
+  await expect(row.getByRole('link').filter({ visible: true })).toHaveCount(5)
+})
+
 test('every job shows its best result before you open it', async ({ page }) => {
-  const jobs = page.locator('.job')
+  const jobs = page.locator('#work .job')
   await expect(jobs).toHaveCount(4)
   for (const job of await jobs.all()) {
     await expect(job.locator('.best')).toBeVisible()
@@ -299,6 +363,125 @@ test('flight computer: the 2024 loop hangs, the 2026 one recovers', async ({ pag
   await expect(distance).toHaveAttribute('data-state', 'logging', { timeout: 7000 })
 })
 
+test('the parking garage puzzle goes from 5 of 8 to a building it has never seen', async ({ page }) => {
+  const puzzle = page.locator('.doors')
+  const news = puzzle.locator('.ask')
+  await puzzle.scrollIntoViewIfNeeded()
+  await expect(news).toContainText('5 of the 8')
+  await puzzle.getByRole('button', { name: 'Door 4, storage room, wrong' }).click()
+  await expect(puzzle.getByRole('heading')).toHaveText('Door 4, storage room')
+  await puzzle.getByRole('button', { name: 'It needs a smarter model' }).click()
+  await expect(puzzle.getByText('A smarter model gets the same drawing')).toBeVisible()
+  await expect(puzzle.getByRole('button', { name: 'Teach the AI his rule' })).toHaveCount(0)
+  await puzzle.getByRole('button', { name: 'He knows something it doesn’t' }).click()
+  await puzzle.getByRole('button', { name: 'Teach the AI his rule' }).click()
+  await expect(news).toContainText('Now it gets all 8')
+  await expect(news, 'the news is above the button, so the page goes back up to it').toBeInViewport()
+  await expect(puzzle.locator('[data-wrong="true"]')).toHaveCount(0)
+  await puzzle.getByRole('button', { name: 'Try a building it has never seen' }).click()
+  await expect(news).toContainText('7 of 8')
+  await expect(puzzle.getByRole('button', { name: 'Door 3, dog wash, wrong' })).toBeVisible()
+  await puzzle.getByRole('button', { name: 'Start over' }).click()
+  await expect(news).toContainText('5 of the 8')
+})
+
+test('the door numbers never sit on top of each other', async ({ page }) => {
+  for (const width of isPhone(page) ? [320, 360, 390, 768] : [1000, 1280, 1920]) {
+    await page.setViewportSize({ width, height: 800 })
+    const boxes = await page.locator('.plan button').evaluateAll((doors) => doors.map((door) => { const { left, right, top, bottom } = door.getBoundingClientRect(); return { left, right, top, bottom } }))
+    const clashes = boxes.flatMap((a, i) => boxes.slice(i + 1).filter((b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom))
+    expect(clashes, `${width} wide`).toEqual([])
+  }
+})
+
+test('a button on a dark panel keeps its outline under the mouse', async ({ page }) => {
+  test.skip(isPhone(page), 'Phones have no mouse')
+  await page.locator('#wildfire-model button').click()
+  const see = page.getByRole('button', { name: 'See the fires' })
+  await see.hover()
+  await expect(see).toHaveCSS('border-top-color', 'rgb(255, 255, 255)')
+})
+
+test('beat my model: a tie, a win and a turn for Stitch', async ({ page }) => {
+  await page.locator('#wildfire-model button').click()
+  const news = page.locator('.turn .verdict')
+  const see = page.getByRole('button', { name: 'See the fires' })
+  await see.scrollIntoViewIfNeeded()
+  await see.click()
+  await expect(news).toContainText('so far')
+  await expect(news).toContainText('you tied with my model', { timeout: 20_000 })
+  await expect(page.locator('.map .fire')).toHaveCount(23)
+  await expect(page.locator('.map .hit')).toHaveCount(0)
+
+  // A crew on the spot where a fire just was has to catch it
+  await page.locator('.map').scrollIntoViewIfNeeded()
+  const map = (await page.locator('.map').boundingBox())!
+  const fire = (await page.locator('.map .fire').nth(5).boundingBox())!
+  const position = { x: fire.x + fire.width / 2 - map.x, y: fire.y + fire.height / 2 - map.y }
+  await page.getByRole('button', { name: 'Play again' }).click()
+  await page.locator('.map').click({ position })
+  await expect(page.locator('.map .crew')).toHaveCount(1)
+  await expect(news).toContainText('4 more to send')
+  await see.click()
+  await expect(news).toContainText('You caught 1 of the 23', { timeout: 20_000 })
+
+  await page.getByRole('button', { name: 'Let Stitch pick' }).click()
+  await expect(page.locator('.map .paw')).toHaveCount(5)
+  await expect(news).toContainText('Stitch picked at random', { timeout: 20_000 })
+})
+
+test('beat my model works from the keyboard', async ({ page }) => {
+  test.skip(isPhone(page), 'Phones have no arrow keys')
+  await page.locator('#wildfire-model button').click()
+  await page.getByRole('application', { name: 'Map of Washington' }).focus()
+  for (const key of ['ArrowRight', 'ArrowDown', 'Enter']) await page.keyboard.press(key)
+  await expect(page.locator('.map .crew')).toHaveCount(1)
+  await expect(page.locator('.turn .verdict')).toContainText('4 more to send')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.map .crew'), 'Enter on a crew calls it back').toHaveCount(0)
+})
+
+test('the home server falls asleep once nobody needs it, and an error keeps it on', async ({ page }) => {
+  await page.locator('#home-server button').click()
+  const puzzle = page.locator('.sleep')
+  const news = puzzle.locator('.ask')
+  const movie = puzzle.getByRole('switch', { name: 'Movie' })
+  await expect(news).toContainText('Three things are keeping my server awake')
+  for (const name of ['AI agent', 'Backup']) await puzzle.getByRole('switch', { name }).click()
+  await expect(news).toContainText('Only the movie is keeping it awake')
+  await expect(puzzle.getByText('0 of 6')).toBeVisible()
+  await movie.click()
+  await expect(news).toContainText('Nobody needed it for an hour', { timeout: 20_000 })
+  await expect(puzzle.getByText('6 of 6')).toBeVisible()
+
+  await puzzle.getByRole('button', { name: 'Wake it up' }).click()
+  await expect(news).toContainText('all it gets is an error')
+  await expect(news, 'the news is above the button, so the page goes back up to it').toBeInViewport()
+  await puzzle.getByRole('button', { name: /^Turn off/ }).click()
+  await expect(puzzle.getByText('what my first version would have done')).toBeVisible()
+  await expect(movie, 'the movie stops with the server').not.toBeChecked()
+  await puzzle.getByRole('button', { name: /^Stay on/ }).click()
+  await expect(puzzle.getByText('That’s how it works now')).toBeVisible()
+  await expect(movie).toBeChecked()
+  await puzzle.getByRole('button', { name: 'Start over' }).click()
+  await expect(news).toContainText('Three things')
+})
+
+test('you can press the TV in the picture instead of its switch', async ({ page }) => {
+  await page.locator('#home-server button').click()
+  const room = page.locator('.sleep .room')
+  await room.scrollIntoViewIfNeeded()
+  const box = (await room.boundingBox())!
+  await page.mouse.click(box.x + box.width * 0.83, box.y + box.height * 0.5)
+  await expect(page.locator('.sleep').getByRole('switch', { name: 'Movie' })).not.toBeChecked()
+})
+
+test('jumping to the end leaves no strip of the page above under the header', async ({ page }) => {
+  test.skip(isPhone(page), 'A phone skips past the sunset to the text')
+  await page.locator('.site-header').getByRole('link', { name: 'Contact' }).click()
+  await expect.poll(() => page.evaluate(() => Math.abs(document.querySelector('#contact')!.getBoundingClientRect().top - document.querySelector('.site-header')!.getBoundingClientRect().bottom))).toBeLessThan(1.5)
+})
+
 // The C++ counts one last cycle that empties the pipeline, so 8 simple instructions take 8 + 4 + 1
 test('CPU simulator runs the C++ build', async ({ page }) => {
   await page.locator('#cpu-simulator button').click()
@@ -322,6 +505,8 @@ test('dialogs open, close with Escape and give focus back', async ({ page }) => 
   await expect(page.getByRole('dialog', { name: 'Ernest, in 30 seconds' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Ernest, in 30 seconds' }), 'opens at the top, even on a phone').toBeInViewport()
   await expect(page.locator('.quick img')).toBeInViewport()
+  await page.locator('.quick').evaluate((box) => box.scrollTo(0, box.scrollHeight))
+  await expect(page.locator('.quick').getByRole('button', { name: 'Close' }), 'the way out never scrolls away').toBeInViewport({ ratio: 1 })
   await page.keyboard.press('Escape')
   await expect(page.locator('.quick')).not.toBeVisible()
   await expect(opener).toBeFocused()
@@ -332,6 +517,28 @@ test('nothing scrolls sideways, down to 320 pixels', async ({ page }) => {
     await page.setViewportSize({ width, height: 800 })
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `${width} wide`).toBeLessThanOrEqual(0)
   }
+})
+
+test('nothing is cut off on a small phone, whichever project is open', async ({ page }) => {
+  test.skip(!isPhone(page))
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 800 })
+    expect(await cutOff(page), `${width} wide`).toEqual([])
+    for (const project of await page.locator('.card button').all()) {
+      await project.click()
+      expect(await cutOff(page), `${width} wide`).toEqual([])
+    }
+  }
+})
+
+test('a phone shows the sunset before the text, and Contact skips to the text', async ({ page }) => {
+  test.skip(!isPhone(page))
+  const thanks = page.getByRole('heading', { name: 'Thanks for falling with us!' })
+  const gap = await thanks.evaluate((heading) => heading.getBoundingClientRect().top - document.querySelector('#contact')!.getBoundingClientRect().top)
+  expect(gap / page.viewportSize()!.height).toBeGreaterThan(0.7)
+  await page.getByRole('banner').getByRole('link', { name: 'Contact' }).click()
+  await expect(thanks).toBeInViewport({ ratio: 1 })
+  await expect(page.getByRole('link', { name: 'ernest_wong@sfu.ca' })).toBeInViewport({ ratio: 1 })
 })
 
 test('code on a phone is never cut off', async ({ page }) => {
@@ -366,7 +573,7 @@ test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
   test('every project is readable', async ({ page }) => {
     let end = 0
-    for (const title of ['ESPER', 'Flap or Flop', 'Processor pipeline simulator', 'ShareGuard', '3D street walkthrough', 'Multimedia Lab']) {
+    for (const title of ['ESPER', 'Flap or Flop', 'Mind the Nose', 'ShareGuard', 'CPU simulator', 'Home server', 'Cartoon studio', '3D street', 'Image lab']) {
       const heading = page.getByRole('heading', { level: 4, name: title, exact: true })
       await expect(heading).toBeVisible()
       // They were all written on top of each other once

@@ -13,6 +13,8 @@
   "flap-crowd": [1280, 705],
   "flap-game": [1280, 720],
   "flap-team": [374, 249],
+  "nose-games": [1280, 705],
+  "nose-pounce": [1280, 705],
   "glasgow-cloisters": [1400, 664],
   "golden-gate": [900, 1388],
   "ised-trophy": [1400, 1050],
@@ -41,6 +43,5 @@
   "times-square": [1400, 992],
   "unity-day": [1132, 561],
   "unity-rain": [1400, 618],
-  "wildfire-map": [1400, 900],
   "y-combinator": [1400, 998]
 }

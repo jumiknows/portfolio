@@ -12,11 +12,12 @@ if (!page.includes(empty)) throw new Error('dist/index.html has no empty root to
 
 /* The two fonts in the first screen load with the page instead of after the stylesheet. */
 const assets = await readdir('dist/assets')
-const font = (start) => {
+const fontFile = (start) => {
   const file = assets.find((name) => name.startsWith(start) && name.endsWith('.woff2'))
   if (!file) throw new Error(`No built font starts with ${start}`)
-  return `<link rel="preload" as="font" type="font/woff2" crossorigin href="./assets/${file}" />`
+  return file
 }
+const font = (start) => `<link rel="preload" as="font" type="font/woff2" crossorigin href="./assets/${fontFile(start)}" />`
 /* GitHub Pages can't send headers, so the policy goes in the page. Nothing loads from other sites. */
 const policy = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'"
 const head = [
@@ -32,6 +33,14 @@ await writeFile('dist/index.html', page
 
 /* The resume used to be called resume.pdf. Links already sent out still open it. */
 await copyFile('dist/Ernest-Wong-Resume.pdf', 'dist/resume.pdf')
+
+/* A broken link can be any address, so this page asks for its fonts by their full path */
+const face = (family, start, range) => `@font-face { font-family: '${family}'; font-display: swap; ${range} src: url('/portfolio/assets/${fontFile(start)}') format('woff2'); }`
+const lost = await readFile('dist/404.html', 'utf8')
+if (!lost.includes('<style>')) throw new Error('404.html has nowhere to put its fonts')
+await writeFile('dist/404.html', lost.replace('<style>', `<style>
+      ${face('Site heading', 'anybody-latin-standard', 'font-weight: 100 900; font-stretch: 50% 150%;')}
+      ${face('Site body', 'atkinson-hyperlegible-next-latin-wght', 'font-weight: 200 800;')}`))
 
 /* Notes are finished pages. They carry no script, so they open fast and read anywhere. */
 const site = 'https://jumiknows.github.io/portfolio/'

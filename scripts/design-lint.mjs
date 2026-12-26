@@ -44,7 +44,7 @@ const clipped = prose.filter((p) => {
 const sizes = [...css.matchAll(/font(?:-size)?:\s*([^;}]+)/g)].map((m) => m[1]).filter((v) => !/^inherit|var\(--size-/.test(v))
 
 const spaces = [...css.matchAll(/(?<![a-z-])(?:margin|padding|gap|column-gap|row-gap)(?:-[a-z]+)*:\s*([^;}]+)/g)].map((m) => m[1])
-  .filter((v) => v.replace(/calc\([^;]*\)|max\([^;]*\)/g, (f) => (/var\(--|vh/.test(f) ? '' : f)).split(/\s+/).some((part) => part && !/^(0|auto|-?[0-9.]+em|[0-9]+ch|2px|[0-9]+vh|var\(--(s[1-8]|gutter|bar)\)|!important|\)|\+|-|\*|1)$/.test(part)))
+  .filter((v) => v.replace(/calc\([^;]*\)|max\([^;]*\)/g, (f) => (/var\(--|vh/.test(f) ? '' : f)).split(/\s+/).some((part) => part && !/^(0|auto|-?[0-9.]+em|[0-9]+ch|2px|[0-9]+s?vh|var\(--(s[1-8]|gutter|bar)\)|!important|\)|\+|-|\*|1)$/.test(part)))
 
 const checks = [
   ['1. Purple to blue gradient', !gradients.some((g) => (g.match(/#[0-9a-f]{6}/gi) ?? []).some((h) => hue(h) > 245 && hue(h) < 320))],
@@ -54,7 +54,8 @@ const checks = [
   ['5. Coloured border cards', !rules.some((r) => /border-left:\s*[2-9]px/.test(r.body))],
   ['6. Glass panels', !/backdrop-filter/.test(css)],
   ['7. Low contrast', pairs.every(([a, b]) => contrast(token[a], token[b]) >= 4.5)],
-  ['8. Three icon boxes in a row', (html.match(/<svg/g) ?? []).length < 3],
+  // Maps and floor plans are marked class="drawing". Everything else drawn as SVG counts as an icon.
+  ['8. Three icon boxes in a row', (html.match(/<svg(?! class="drawing")/g) ?? []).length < 3],
   ['9. Badge above the headline', !/<(p|span|div)[^>]*class="[^"]*(badge|eyebrow|kicker|pill|tag)/.test(html) && !/<section class="hero"[^>]*>(?!<h1)/.test(html)],
   ['10. Lucide icons', !Object.keys(dependencies).some((d) => /lucide|icon/.test(d))],
   ['11. shadcn UI', !Object.keys(dependencies).some((d) => /radix|shadcn|tailwind/.test(d))],

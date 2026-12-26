@@ -38,19 +38,23 @@ export function Hero() {
       </div>
       <dialog className="quick" ref={dialog} aria-labelledby="quick-title" onClick={(event) => { if (event.target === dialog.current) dialog.current.close() }}>
         <div>
-          <img src="./photos/ernest.webp" alt="Ernest Wong, smiling in a red SFU shirt" width="900" height="900" loading="lazy" />
-          <h2 id="quick-title" ref={title} tabIndex={-1}>Ernest, in 30 seconds</h2>
-          <dl>
-            {quick.map((row) => <div key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}
-            <div><dt>Read</dt><dd><a className="link" href={links.waitingNote}>The bug I found two years later</a>, about our balloon’s flight software</dd></div>
-          </dl>
-          <div className="actions">
-            <a className="button button-main" href={links.resume}>Resume (PDF)</a>
-            <a className="button" href={links.github}>GitHub</a>
-            <a className="button" href={links.linkedin}>LinkedIn</a>
-            <a className="button" href={`mailto:${links.email}`}>Email</a>
+          <div className="quick-top">
+            <h2 id="quick-title" ref={title} tabIndex={-1}>Ernest, in 30 seconds</h2>
             <button className="button" type="button" onClick={() => dialog.current?.close()}>Close</button>
           </div>
+          <div className="quick-side">
+            <img src="./photos/ernest.webp" alt="Ernest Wong, smiling in a red SFU shirt" width="900" height="900" loading="lazy" />
+            <div className="actions">
+              <a className="button button-main" href={links.resume}>Resume (PDF)</a>
+              <a className="button" href={links.github}>GitHub</a>
+              <a className="button" href={links.linkedin}>LinkedIn</a>
+              <a className="button" href={`mailto:${links.email}`}>Email</a>
+            </div>
+          </div>
+          <dl>
+            {quick.map((row) => <div key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}
+            <div><dt>Read</dt><dd><a className="link" href={links.wildfireNote}>My wildfire model went 0 for 23</a>, and <a className="link" href={links.waitingNote}>the bug I found two years later</a> in our balloon’s flight software</dd></div>
+          </dl>
         </div>
       </dialog>
     </section>

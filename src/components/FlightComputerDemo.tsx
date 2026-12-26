@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { altitude } from '../lib/descent'
 import { FlightComputer, sensors, type SensorName, type Status, type Version } from '../lib/flightComputer'
+import { CodeLines } from './CodeLines'
 
 const labels: Record<SensorName, string> = {
   temperature: 'Temperature', environment: 'Pressure', imu: 'Acceleration',
@@ -85,7 +86,7 @@ export function FlightComputerDemo({ ask }: { ask: string }) {
           )
         })}
       </ul>
-      <pre tabIndex={0} role="group" aria-label={`The ${version} code that waits for the echo`}><code>{code[version]}</code></pre>
+      <pre role="group" aria-label={`The ${version} code that waits for the echo`}><CodeLines>{code[version]}</CodeLines></pre>
       <p className="verdict" role="status">
         {stuck ? 'The old code is still waiting for an echo that got lost, so plugging the sensor back in does nothing. Only a restart fixes it.' : 'The readings follow your height on this page, so they change as you scroll.'}
       </p>

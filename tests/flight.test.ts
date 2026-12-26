@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { air } from '../src/lib/air.ts'
+import { air, balloonWidth } from '../src/lib/air.ts'
 import { FlightComputer } from '../src/lib/flightComputer.ts'
 import { Pace } from '../src/lib/pace.ts'
-import { alongStops, flightHeight, heightAt, progressAt, STOPS } from '../src/lib/ride.ts'
+import { climbNotes, fallNotes } from '../src/content.ts'
+import { alongStops, flightHeight, heightAt, nearestStop, progressAt, ridePace, STOPS } from '../src/lib/ride.ts'
 import { loadPipeline, type Step } from '../src/lib/pipeline.ts'
 
 const near = (a: number, b: number, within: number) => assert.ok(Math.abs(a - b) <= within, `${a} is not within ${within} of ${b}`)
@@ -93,6 +94,21 @@ test('a ride falls the whole way and its stops land where they say', () => {
   for (let i = 0; i < 50; i += 1) assert.ok(heightAt(i / 50) > heightAt((i + 1) / 50))
   assert.deepEqual(STOPS.map(alongStops), [0, 0.25, 0.5, 0.75, 1])
   near(alongStops(24.5), 0.125, 1e-9)
+  assert.deepEqual([29, 21, 13, 5, 0.6].map(nearestStop), [...STOPS])
+})
+
+test('every line on the ride stays up long enough to read', () => {
+  const shown = new Map<string, number>()
+  for (let flight = -1; flight < 1; flight += ridePace(flight) / 60) {
+    const km = flightHeight(flight)
+    const { title } = flight < 0 ? climbNotes.findLast((note) => km >= note.km)! : fallNotes.findLast((note) => km <= note.km)!
+    shown.set(title, (shown.get(title) ?? 0) + 1 / 60)
+  }
+  // Four words a second. The last line stays until you leave.
+  for (const { title, text } of [...climbNotes, ...fallNotes.slice(0, -1)]) {
+    const seconds = shown.get(title) ?? 0
+    assert.ok(seconds > `${title} ${text}`.split(' ').length / 4, `${title}: ${seconds.toFixed(1)} s`)
+  }
 })
 
 test('the facts on the ride match the air model', () => {
@@ -100,6 +116,10 @@ test('the facts on the ride match the air model', () => {
   assert.ok(air(22).hpa < 62.8 && air(17.1).hpa > 62.8)
   assert.equal(Math.round(air(17).celsius), -56)
   near(air(5.5).hpa / 1013.25, 0.5, 0.01)
+  // The balloon only ever grows on the way up, from about a quarter of its final width
+  near(balloonWidth(0), 0.25, 0.01)
+  assert.equal(balloonWidth(30), 1)
+  for (let km = 0; km < 30; km += 1) assert.ok(balloonWidth(km + 1) > balloonWidth(km))
 })
 
 test('a middling laptop gets a softer picture until it runs smoothly, and then it stays put', () => {

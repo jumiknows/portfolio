@@ -1,14 +1,25 @@
 import * as THREE from 'three'
-import { cloudMaterial, fanGeometry, skyMaterial, terrainMaterial, towers, type Uniforms } from './terrain'
+import { cloudMaterial, fanGeometry, mistMaterial, skyMaterial, terrainMaterial, towers, type Uniforms } from './terrain'
+import { balloonWidth } from '../lib/air'
 import type { Look } from '../lib/ride'
 import { createPicture } from './picture'
 import { createRig } from './rig'
 
 /* Real-time view from a parachute over Vancouver. The page sets an altitude, this draws it. */
 
-// Late afternoon sun in the west-north-west, matching the light baked into the maps
-export const SUN = new THREE.Vector3(-0.8, 0.4, -0.28).normalize()
+/* The sun is in the west-north-west and goes down as you fall. Down to 9 km it matches the light baked
+   into the maps. The gold is kept for the landing, where you turn around and face it. Degrees. */
+const SUN_BEARING = -70.7
+const SUNSET = [[9, 25.3], [1.4, 15], [0.4, 5.4], [0.05, 4.4]]
 const R = 6371
+
+function sunHeight(km: number): number {
+  const i = SUNSET.findIndex(([at]) => km >= at)
+  if (i === 0) return SUNSET[0][1]
+  if (i === -1) return SUNSET[SUNSET.length - 1][1]
+  const [[above, high], [below, low]] = [SUNSET[i - 1], SUNSET[i]]
+  return low + ((high - low) * (km - below)) / (above - below)
+}
 
 interface Key { km: number; heading: number; pitch: number; x: number; y: number }
 const PATH: Key[] = [
@@ -18,7 +29,8 @@ const PATH: Key[] = [
   { km: 8, heading: 30, pitch: -19, x: -8, y: -5 },
   { km: 4, heading: 44, pitch: -15, x: -6, y: -3.4 },
   { km: 1.4, heading: 56, pitch: -9, x: -3, y: -1.2 },
-  { km: 0.05, heading: 60, pitch: 3, x: -0.6, y: -0.3 },
+  { km: 0.4, heading: -58, pitch: -2, x: -1.4, y: -0.6 },
+  { km: 0.05, heading: -60, pitch: 3, x: -0.6, y: -0.3 },
 ]
 
 function along(km: number): Key {
@@ -90,9 +102,10 @@ export async function createFlight(canvas: HTMLCanvasElement, base: string, qual
   const textures = await load(base, quality)
 
   const camera = new THREE.PerspectiveCamera(50, 1, 0.005, 2000)
+  const sun = new THREE.Vector3(0, 1, 0)
   const uniforms: Uniforms = {
-    uSun: { value: SUN }, uEye: { value: 30 }, uTime: { value: 0 }, uExposure: { value: 1.5 }, uCentre: { value: new THREE.Vector2() },
-    uHeading: { value: 0 }, uSpread: { value: 1.2 }, uNearRing: { value: 1 }, uFarRing: { value: 900 },
+    uSun: { value: sun }, uDusk: { value: 0 }, uEye: { value: 30 }, uTime: { value: 0 }, uExposure: { value: 1.5 }, uCentre: { value: new THREE.Vector2() },
+    uHeading: { value: 0 }, uPitch: { value: 0 }, uMist: { value: 0 }, uSpread: { value: 1.2 }, uNearRing: { value: 1 }, uFarRing: { value: 900 },
     uColor0: { value: textures.c0 }, uColor1: { value: textures.c1 }, uColor2: { value: textures.c2 },
     uHeight0: { value: textures.d0 }, uHeight1: { value: textures.d1 }, uHeight2: { value: textures.d2 }, uClouds: { value: textures.clouds }, uWaves: { value: textures.waves },
   }
@@ -125,12 +138,14 @@ export async function createFlight(canvas: HTMLCanvasElement, base: string, qual
     { km: 8.8, floor: 0.56, scale: 95, opacity: 0.22 },
   ].map((c) => ({ ...c, mesh: add(cloudFan, cloudMaterial(uniforms, c.km, c.floor, c.scale, c.opacity), 3) }))
 
+  const screen = new THREE.PlaneGeometry(2, 2)
+  const mist = add(screen, mistMaterial(uniforms, 0.97), 6)
+
   // The rig is drawn in its own pass, in metres, so nothing fights for depth precision
   const close = new THREE.Scene()
-  const rig = createRig(SUN, { awake: textures.awake, asleep: textures.asleep })
+  const rig = createRig(sun, { awake: textures.awake, asleep: textures.asleep })
   close.add(rig.root)
-  const sunLight = new THREE.DirectionalLight('#fff1dc', 3.4)
-  sunLight.position.copy(SUN).multiplyScalar(6)
+  const sunLight = new THREE.DirectionalLight()
   if (fine) {
     renderer.shadowMap.enabled = true
     renderer.shadowMap.type = THREE.PCFSoftShadowMap
@@ -139,10 +154,21 @@ export async function createFlight(canvas: HTMLCanvasElement, base: string, qual
     Object.assign(sunLight.shadow.camera, { left: -1.2, right: 1.2, top: 1.2, bottom: -1.2, near: 1, far: 12 })
     sunLight.shadow.bias = -0.002
   }
-  const bounce = new THREE.HemisphereLight('#8aa4d4', '#b9bcc0', 1.35)
-  const fill = new THREE.DirectionalLight('#fff3e4', 1.25)
+  const bounce = new THREE.HemisphereLight()
+  const fill = new THREE.DirectionalLight()
+  // Shadows take the colour of the sky, so at dusk they're violet and never grey
+  const light = {
+    sun: [new THREE.Color('#fff1dc'), new THREE.Color('#ff9440')], sunPower: [3.4, 4.6],
+    above: [new THREE.Color('#8aa4d4'), new THREE.Color('#8f86c4')], below: [new THREE.Color('#b9bcc0'), new THREE.Color('#d08a55')], around: [1.35, 1.15],
+    fill: [new THREE.Color('#fff3e4'), new THREE.Color('#ffc79a')], fillPower: [1.25, 0.95],
+  } as const
   close.add(sunLight, sunLight.target, bounce, fill)
   const closeCamera = new THREE.PerspectiveCamera(50, 1, 0.1, 80)
+  // A little of the cloud drifts in front of the box as well
+  const veil = new THREE.Mesh(screen, mistMaterial(uniforms, 0.3))
+  veil.frustumCulled = false
+  veil.renderOrder = 9
+  close.add(veil)
 
   // Ice crystals drifting up past the camera sell the fall
   const flakes = new THREE.BufferGeometry()
@@ -161,6 +187,7 @@ export async function createFlight(canvas: HTMLCanvasElement, base: string, qual
   let width = 1
   let height = 1
   let previousKm = 30
+  let facing = along(30).heading
   let factor = 1
   let hidden = 0
 
@@ -168,11 +195,29 @@ export async function createFlight(canvas: HTMLCanvasElement, base: string, qual
     const k = along(now.km)
     const { lerp, degToRad } = THREE.MathUtils
     const turn = now.turn * now.ride
-    const heading = degToRad(k.heading + now.lookX * 4 + now.steer * 3 + turn)
+    // However fast you fall or scroll, the parachute swings round at a calm speed
+    const most = dt * lerp(75, 26, now.ride)
+    facing += THREE.MathUtils.clamp((k.heading - facing) * (1 - Math.exp(-dt * 4)), -most, most)
+    const heading = degToRad(facing + now.lookX * 4 + now.steer * 3 + turn)
     const pitch = degToRad(lerp(k.pitch + now.tilt + now.lookY * 2, now.pitch, now.ride))
     uniforms.uEye.value = k.km
     uniforms.uTime.value = time
     uniforms.uHeading.value = heading
+    uniforms.uPitch.value = pitch
+    const high = degToRad(sunHeight(k.km))
+    const bearing = degToRad(SUN_BEARING)
+    sun.set(Math.sin(bearing) * Math.cos(high), Math.sin(high), -Math.cos(bearing) * Math.cos(high))
+    const dusk = 1 - THREE.MathUtils.smoothstep(high, degToRad(5), degToRad(15))
+    uniforms.uDusk.value = dusk
+    uniforms.uExposure.value = lerp(1.5, 1.24, dusk)
+    sunLight.color.lerpColors(light.sun[0], light.sun[1], dusk)
+    sunLight.intensity = lerp(light.sunPower[0], light.sunPower[1], dusk)
+    bounce.color.lerpColors(light.above[0], light.above[1], dusk)
+    bounce.groundColor.lerpColors(light.below[0], light.below[1], dusk)
+    bounce.intensity = lerp(light.around[0], light.around[1], dusk)
+    fill.color.lerpColors(light.fill[0], light.fill[1], dusk)
+    fill.intensity = lerp(light.fillPower[0], light.fillPower[1], dusk)
+    rig.glow(dusk)
     uniforms.uCentre.value.set(k.x, k.y)
     const horizon = Math.sqrt(2 * R * k.km)
     uniforms.uNearRing.value = Math.max(0.03 * (1 - now.ride) + 0.0002, k.km * lerp(0.32, 0.0005, now.ride))
@@ -196,6 +241,9 @@ export async function createFlight(canvas: HTMLCanvasElement, base: string, qual
     camera.updateProjectionMatrix()
     closeCamera.position.set(0, 0, 0)
 
+    // You fall through the middle of a cloud just above 2 km, and it opens up on the way out
+    uniforms.uMist.value = THREE.MathUtils.smoothstep(k.km, 1.8, 2) * (1 - THREE.MathUtils.smoothstep(k.km, 2.3, 3.1))
+    mist.visible = veil.visible = uniforms.uMist.value > 0.001
     city.visible = k.km < 9
     for (const c of layers) c.mesh.renderOrder = k.km > c.km ? 3 + c.km * 0.01 : 4 - c.km * 0.01
 
@@ -214,8 +262,10 @@ export async function createFlight(canvas: HTMLCanvasElement, base: string, qual
     }
     rig.root.rotation.y = -heading + degToRad(turn)
     rig.face(-degToRad(turn), now.ride * pitch)
+    rig.swell(balloonWidth(k.km))
+    rig.aside(now.ride * THREE.MathUtils.smoothstep(-now.pitch, 32, 60) * 1.2)
     sunLight.target.position.copy(rig.root.position)
-    sunLight.position.copy(rig.root.position).addScaledVector(SUN, 6)
+    sunLight.position.copy(rig.root.position).addScaledVector(sun, 6)
     fill.position.copy(new THREE.Vector3(0.4, 0.3, 1).applyEuler(closeCamera.rotation))
     const rate = dt > 0 ? Math.min(6, Math.abs(previousKm - now.km) / dt) : 0
     previousKm = now.km
@@ -240,7 +290,7 @@ export async function createFlight(canvas: HTMLCanvasElement, base: string, qual
     get popped() { return rig.popped },
     get info() { return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles } },
     set(target) { Object.assign(state, target) },
-    jump() { Object.assign(now, state); previousKm = now.km },
+    jump() { Object.assign(now, state); previousKm = now.km; facing = along(now.km).heading; rig.settle() },
     look(x, y) { state.lookX = x; state.lookY = y },
     steer(x) { state.steer = x },
     ride(look) {

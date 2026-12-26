@@ -82,7 +82,7 @@ export function terrainMaterial(uniforms: Uniforms, markWater: boolean) {
       }`,
     fragmentShader: /* glsl */ `
       ${atmosphere}${maps}
-      uniform float uEye, uTime;
+      uniform float uEye, uTime, uDusk;
       uniform sampler2D uWaves;
       varying vec2 vMap;
       varying vec3 vPos, vRay, vMie, vTrans;
@@ -123,11 +123,17 @@ export function terrainMaterial(uniforms: Uniforms, markWater: boolean) {
         float ruffle = texture2D(uClouds, vMap / 21.0 + 0.6).r * 0.7 + texture2D(uClouds, vMap / 4.7).r * 0.5;
         float glint = pow(max(0.0, dot(normalize(uSun - view), n)), mix(150.0, 260.0, chop)) * mix(smoothstep(0.25, 0.95, ruffle) * 1.2, 1.0, chop);
         vec3 sunLight = sunlightAt(vPos);
-        vec3 sky = mix(vec3(0.46, 0.56, 0.66), vec3(0.10, 0.22, 0.46), clamp(mirrored.y * 1.7, 0.0, 1.0)) * 0.62;
+        float facing = pow(max(0.0, dot(normalize(mirrored.xz), normalize(uSun.xz))), 9.0);
+        vec3 low = mix(vec3(0.46, 0.56, 0.66), mix(vec3(0.52, 0.42, 0.56), vec3(1.30, 0.70, 0.34), facing), uDusk);
+        vec3 high = mix(vec3(0.10, 0.22, 0.46), vec3(0.16, 0.17, 0.44), uDusk);
+        vec3 sky = mix(low, high, clamp(mirrored.y * 1.7, 0.0, 1.0)) * 0.62;
         colour = mix(colour, colour * 0.62 + sky * min(fresnel, 0.72) + sunLight * vec3(1.0, 0.86, 0.66) * glint * 1.1, water);
 
         colour *= 1.0 - 0.45 * cloudShadow(vMap) * smoothstep(0.0, 1.5, uEye);
         colour *= mix(vec3(1.0), sunLight * 1.25, 0.55);
+        // At dusk, land in front of the sun shows its dark side. With the sun behind you it turns gold.
+        float toSun = smoothstep(-0.4, 0.7, dot(normalize(view.xz), normalize(uSun.xz)));
+        colour *= mix(vec3(1.0), mix(vec3(1.10, 0.84, 0.74), vec3(0.50, 0.40, 0.44), toSun), uDusk * (1.0 - water));
         float mu = dot(view, uSun);
         // Slightly clearer than real air, so the ground keeps its colour from 30 km up
         colour = mix(colour, colour * vec3(1.22, 1.0, 0.74), 1.0 - water);
@@ -160,7 +166,7 @@ export function skyMaterial(uniforms: Uniforms) {
       }`,
     fragmentShader: /* glsl */ `
       ${atmosphere}
-      uniform float uEye;
+      uniform float uEye, uDusk;
       varying vec3 vDir, vRay, vMie;
       void main() {
         vec3 dir = normalize(vDir);
@@ -169,6 +175,8 @@ export function skyMaterial(uniforms: Uniforms) {
         float haze = exp(-uEye / 7.0);
         vec3 c = phased(vRay, vMie, mu);
         c += vec3(1.0, 0.94, 0.84) * (smoothstep(0.99985, 0.99993, mu) * 12.0 + pow(max(mu, 0.0), 900.0) * 0.9 * haze + pow(max(mu, 0.0), 60.0) * 0.05 * haze);
+        // Light that bounces more than once isn't worked out here. At dusk that leaves the horizon green, so correct it.
+        c *= mix(vec3(1.0), mix(vec3(1.16, 0.88, 0.98), vec3(1.12, 0.80, 0.98), smoothstep(0.2, -0.8, mu)), uDusk * exp(-uEye / 4.0));
         float grain = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
         gl_FragColor = vec4(toScreen(c) + grain / 255.0, 1.0);
       }`,
@@ -201,7 +209,7 @@ export function cloudMaterial(uniforms: Uniforms, altitude: number, floor: numbe
     fragmentShader: /* glsl */ `
       ${atmosphere}
       uniform sampler2D uClouds;
-      uniform float uEye, uAltitude, uFloor, uScale, uOpacity, uTime;
+      uniform float uEye, uAltitude, uFloor, uScale, uOpacity, uTime, uDusk;
       varying vec2 vMap;
       varying vec3 vPos, vRay, vMie, vTrans;
       varying float vDist;
@@ -218,12 +226,46 @@ export function cloudMaterial(uniforms: Uniforms, altitude: number, floor: numbe
         if (body < 0.004) discard; // Mostly clear sky, so stop here
         float toSun = field(p + vec2(uSun.x, -uSun.z) * uScale * 0.035);
         float lit = clamp(0.72 + (c - toSun) * 4.2, 0.18, 1.25);
-        vec3 colour = mix(vec3(0.42, 0.50, 0.66), vec3(1.35, 1.24, 1.10), lit) * 0.92;
+        vec3 view = normalize(vPos - vec3(0.0, uEye, 0.0));
+        // Pink clouds, and orange ones around the sun
+        vec3 glow = mix(vec3(0.86, 0.46, 0.46), vec3(1.30, 0.68, 0.30), pow(max(0.0, dot(view, uSun)), 4.0));
+        vec3 dark = mix(vec3(0.42, 0.50, 0.66), vec3(0.30, 0.27, 0.46), uDusk);
+        vec3 colour = mix(dark, mix(vec3(1.35, 1.24, 1.10), glow, uDusk), lit) * 0.92;
         float nearFade = smoothstep(0.15, 1.6, vDist);
         float through = smoothstep(0.02, 0.22, abs(uEye - uAltitude));
-        vec3 view = normalize(vPos - vec3(0.0, uEye, 0.0));
         colour = colour * vTrans + phased(vRay, vMie, dot(view, uSun));
         gl_FragColor = vec4(toScreen(colour), body * uOpacity * nearFade * through * mix(1.0, exp(-vDist / 320.0), step(5.0, uAltitude)));
+      }`,
+  })
+}
+
+/* What you see from inside a cloud. It covers the whole view and thins out into wisps at the top and bottom. */
+export function mistMaterial(uniforms: Uniforms, thick: number) {
+  return new THREE.ShaderMaterial({
+    uniforms: { ...uniforms, uThick: { value: thick } },
+    transparent: true,
+    depthTest: false,
+    depthWrite: false,
+    vertexShader: /* glsl */ `
+      uniform float uHeading, uPitch;
+      varying vec2 vLook;
+      void main() {
+        // Fixed to the world and not the screen, so it stays put when you look around
+        vLook = position.xy / vec2(projectionMatrix[0][0], projectionMatrix[1][1]) + vec2(uHeading, uPitch);
+        gl_Position = vec4(position.xy, 0.0, 1.0);
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform sampler2D uClouds;
+      uniform float uMist, uEye, uTime, uThick;
+      varying vec2 vLook;
+      void main() {
+        // Near cloud rushes up past you faster than far cloud
+        float far = texture2D(uClouds, vLook * 0.42 + vec2(uTime * 0.004, uEye * 0.7)).r;
+        float near = texture2D(uClouds, vLook * 0.19 + vec2(0.3 - uTime * 0.007, uEye * 1.1)).r;
+        float body = far * 0.5 + near * 0.62;
+        float edge = 1.05 - uMist * 1.15;
+        vec3 colour = mix(vec3(0.70, 0.77, 0.86), vec3(0.98, 0.97, 0.95), clamp(0.35 + vLook.y * 0.45 + (body - 0.5) * 1.1, 0.0, 1.0));
+        gl_FragColor = vec4(colour, smoothstep(edge, edge + 0.42, body) * uThick);
       }`,
   })
 }
@@ -258,7 +300,7 @@ export function towers(uniforms: Uniforms) {
       attribute vec4 spot;
       uniform float uEye;
       uniform vec2 uCentre;
-      varying vec3 vRay, vMie, vTrans, vNormalW, vView;
+      varying vec3 vRay, vMie, vTrans, vNormalW, vView, vSunny;
       varying vec2 vWall;
       varying float vShade;
       void main() {
@@ -272,19 +314,25 @@ export function towers(uniforms: Uniforms) {
         vec3 eye = vec3(0.0, uEye, 0.0);
         vec3 ray = p - eye; float len = length(ray); vView = ray / len;
         scatter(eye, vView, len, 6, vRay, vMie, vTrans);
+        // White in the afternoon, then the same gold as the rest of the view
+        vSunny = sunlightAt(p) / vec3(0.87, 0.73, 0.54);
         gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
       }`,
     fragmentShader: /* glsl */ `
       ${atmosphere}
-      varying vec3 vRay, vMie, vTrans, vNormalW, vView;
+      uniform float uDusk;
+      varying vec3 vRay, vMie, vTrans, vNormalW, vView, vSunny;
       varying vec2 vWall;
       varying float vShade;
       void main() {
         vec3 n = normalize(vNormalW);
-        vec3 glass = mix(vec3(0.16, 0.24, 0.30), vec3(0.42, 0.44, 0.44), vShade);
+        vec3 walls = mix(vec3(0.13, 0.19, 0.23), vec3(0.38, 0.35, 0.31), vShade); // From glass to concrete
         float floors = smoothstep(0.35, 0.5, abs(fract(vWall.y / 8.0) - 0.5));
-        vec3 colour = glass * (0.42 + 1.9 * max(0.0, dot(n, uSun))) * (1.0 - 0.25 * floors);
-        colour += vec3(1.0, 0.86, 0.62) * pow(max(0.0, dot(reflect(vView, n), uSun)), 18.0) * 1.4;
+        // At dusk the walls facing the sun get the same orange light as the box, and the others go violet
+        vec3 sunny = mix(vSunny * 1.15, vec3(2.7, 0.88, 0.24), uDusk);
+        vec3 shade = mix(vec3(0.30, 0.32, 0.35), vec3(0.22, 0.15, 0.23), uDusk);
+        vec3 colour = walls * (shade + sunny * max(0.0, dot(n, uSun))) * (1.0 - 0.25 * floors);
+        colour += vSunny * vec3(1.0, 0.86, 0.62) * pow(max(0.0, dot(reflect(vView, n), uSun)), 18.0) * 1.4;
         gl_FragColor = vec4(toScreen(colour * vTrans + phased(vRay, vMie, dot(vView, uSun))), 1.0);
       }`,
   })
