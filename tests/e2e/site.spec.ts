@@ -298,15 +298,26 @@ for (const project of ['cartoon-studio', 'mind-the-nose']) {
     page.on('request', (sent) => { if (sent.url().includes('/clips/')) clips.push(sent.url()) })
     await page.reload({ waitUntil: 'networkidle' })
     expect(clips, 'the page loads without it, and without its still').toEqual([])
-    await page.locator(`#${project} button`).click()
-    const video = page.locator(`#${project}-panel video`)
-    await expect(video).toHaveAttribute('poster', /\.webp$/)
-    await expect(video).not.toHaveAttribute('autoplay')
-    await page.waitForLoadState('networkidle')
-    expect(clips.filter((url) => url.endsWith('.mp4'))).toEqual([])
-    const file = await request.get(new URL((await video.getAttribute('src'))!, page.url()).href)
+
+    const card = page.locator(`#${project} button`)
+    const panel = page.locator(`#${project}-panel`)
+    const watch = panel.getByRole('link', { name: 'Watch the clip' })
+    const films = () => clips.filter((url) => url.endsWith('.mp4')).length
+    await card.click()
+    await watch.scrollIntoViewIfNeeded()
+    await expect.poll(() => clips.length, 'the still loads when it comes into view').toBe(1)
+    await page.waitForTimeout(300)
+    expect(films(), 'opening the project loads the still, not the film').toBe(0)
+    const file = await request.get(new URL((await watch.getAttribute('href'))!, page.url()).href)
     expect(file.headers()['content-type']).toContain('mp4')
     expect((await file.body()).length).toBeLessThan(2_000_000)
+
+    await watch.click()
+    const film = panel.locator('video')
+    await expect(film, 'the keyboard is on the film now').toBeFocused()
+    await expect.poll(films).toBeGreaterThan(0)
+    await card.click()
+    await expect(film, 'closing the project stops it').toHaveJSProperty('paused', true)
   })
 }
 

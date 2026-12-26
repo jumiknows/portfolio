@@ -15,7 +15,7 @@
 
 .photo { display: block; width: 100%; border: 0; background: #dbe3ef; cursor: zoom-in; overflow: clip; }
 .photo img { width: 100%; height: auto; }
-.photo:focus-visible { outline-offset: -6px; }
+.photo:focus-visible, a.clip:focus-visible { outline-offset: -6px; }
 figcaption { padding-top: var(--s2); font-size: var(--size-small); line-height: 1.4; color: var(--quiet); text-wrap: balance; }
 /* Photos side by side share one height and are never cropped. A fixed box cuts off the tallest people. */
 .photos { display: flex; align-items: flex-start; gap: var(--s4); margin-top: var(--s6); }
@@ -78,7 +78,10 @@ figcaption { padding-top: var(--s2); font-size: var(--size-small); line-height: 
 .facts { display: grid; gap: var(--s4); margin-top: var(--s5); }
 .facts dt { font-weight: 700; }
 .facts + h3 { margin-top: var(--s7); }
-.clip { width: 100%; height: auto; background: var(--ink); }
+.clip { display: grid; place-items: center; width: 100%; height: auto; background: var(--ink); text-decoration: none; }
+.clip > * { grid-area: 1 / 1; }
+.clip img { width: 100%; height: auto; }
+.clip:hover .button { background: var(--ink); border-color: var(--paper); color: var(--paper); }
 .more-code { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5) var(--s7); }
 .more-code p { margin-top: var(--s1); }
 
